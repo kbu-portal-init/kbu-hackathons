@@ -1,266 +1,246 @@
 import { format } from "date-fns";
-import Image from "next/image";
+import { ExternalLink, Github, Globe } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { getTeam } from "@/actions/management/teams";
 import { BackButton } from "@/components/back-button";
-import { DashboardDetailSkeleton } from "@/components/dashboard-skeletons";
-import { PosterPanel } from "@/components/poster-panel";
+import { PanelDetailSkeleton } from "@/components/dashboard-skeletons";
 import { Badge } from "@/components/ui/badge";
-import { formatRole } from "@/lib/util";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
+import { getTeamDetail } from "@/lib/data/teams";
+import { formatProgram, formatRole } from "@/lib/util";
 import { TeamActions } from "../_components/team-actions";
 import { ReopenSubmissionButton } from "./_components/reopen-submission-button";
 
-export default function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
+export default async function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
+    await requireOrganizerOrAdmin();
+
     return (
-        <main className="space-y-8">
-            <Suspense fallback={<DashboardDetailSkeleton />}>
-                {params.then(({ teamId }) => (
-                    <TeamDetailContent teamId={teamId} />
-                ))}
-            </Suspense>
-        </main>
+        <Suspense
+            fallback={
+                <main className="space-y-8">
+                    <PanelDetailSkeleton />
+                </main>
+            }
+        >
+            {params.then(({ teamId }) => (
+                <TeamDetailContent teamId={teamId} />
+            ))}
+        </Suspense>
     );
 }
 
 async function TeamDetailContent({ teamId }: { teamId: string }) {
-    const result = await getTeam({ teamId });
-    if (!result.ok) notFound();
-    const team = result.data;
+    const team = await getTeamDetail(teamId);
+    if (!team) notFound();
+
+    const submission = team.submission;
+    const verifiedCount = team.members.filter((m) => m.verifiedAt).length;
+
     return (
-        <>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-4">
+        <main className="space-y-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                     <BackButton fallbackHref="/panel/teams" />
-                    <div className="flex items-center gap-3">
-                        {team.imageUrl ? (
-                            <Image
-                                src={team.imageUrl}
-                                alt={`${team.displayName} avatar`}
-                                width={40}
-                                height={40}
-                                className="size-10 object-cover"
-                                unoptimized
-                            />
-                        ) : (
-                            <div
-                                className="flex size-10 shrink-0 items-center justify-center bg-accent font-display text-sm font-bold text-accent-foreground"
-                                aria-hidden="true"
-                            >
-                                {getInitials(team.displayName)}
-                            </div>
-                        )}
-                        <div className="min-w-0">
-                            <h1 className="truncate font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[0.95] tracking-tight text-foreground">
-                                {team.displayName}
-                            </h1>
-                            <p className="truncate text-sm text-muted-foreground">@{team.loginName}</p>
+                    <div className="min-w-0 space-y-1">
+                        <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight break-words text-foreground">
+                            {team.displayName}
+                        </h1>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                            <Badge variant={team.banned ? "destructive" : "outline"}>
+                                {team.banned ? "Banned" : "Active"}
+                            </Badge>
+                            <span className="truncate">{team.loginName}</span>
                         </div>
                     </div>
                 </div>
-                <TeamActions team={team} />
+                <div className="flex flex-wrap gap-2 sm:shrink-0">
+                    <TeamActions team={team} />
+                </div>
             </div>
-            <div className="grid gap-6 lg:grid-cols-2">
-                <Panel title="Team information">
-                    <div className="grid gap-3 text-sm sm:grid-cols-2">
-                        <Info label="Registration" value={team.registrationStatus} />
-                        <Info label="Account" value={team.banned ? "Banned" : "Active"} />
-                        <Info label="Program" value={formatRole(team.program)} />
-                        <Info label="Created" value={format(new Date(team.createdAt), "PPP p")} />
-                        <Info label="Updated" value={format(new Date(team.updatedAt), "PPP p")} />
-                        <Info
-                            label="Submitted"
-                            value={team.submittedAt ? format(new Date(team.submittedAt), "PPP p") : "Not submitted"}
-                        />
-                        <Info label="Members" value={String(team.memberCount)} />
-                    </div>
-                </Panel>
-                <Panel title="Registration notes">
-                    <p className="text-sm text-muted-foreground">{team.applicationNotes || "No application notes."}</p>
-                </Panel>
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-2 border-border/15 bg-card p-4 sm:grid-cols-3">
+                <DetailField label="Program" value={formatProgram(team.program)} />
+                <DetailField label="Members" value={String(team.memberCount)} />
+                <DetailField label="Submissions" value={String(team.submissionCount)} />
+                <DetailField label="Registration" value={team.registrationStatus} />
+                <DetailField
+                    label="Submitted"
+                    value={team.submittedAt ? format(new Date(team.submittedAt), "PPP") : "Not submitted"}
+                />
+                <DetailField label="Created" value={format(new Date(team.createdAt), "PPP")} />
             </div>
-            <Panel title={`Roster (${team.members.length})`}>
-                <div className="divide-y">
-                    {team.members.map((member) => (
-                        <div key={member.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                            <div className="flex min-w-0 items-center gap-3">
-                                {member.imageUrl ? (
-                                    <Image
-                                        src={member.imageUrl}
-                                        alt={`${member.name} avatar`}
-                                        width={40}
-                                        height={40}
-                                        className="size-10 object-cover"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <div
-                                        className="flex size-10 shrink-0 items-center justify-center bg-accent font-display font-bold text-accent-foreground"
-                                        aria-hidden="true"
-                                    >
-                                        {getInitials(member.name)}
-                                    </div>
-                                )}
+
+            {team.banned && team.banReason ? (
+                <div className="space-y-1 border-2 border-destructive/30 bg-destructive/5 p-4">
+                    <p className="text-xs font-medium text-destructive">Ban reason</p>
+                    <p className="text-sm">{team.banReason}</p>
+                    {team.banExpires ? (
+                        <p className="text-xs text-muted-foreground">
+                            Expires {format(new Date(team.banExpires), "PPP 'at' h:mm a")}
+                        </p>
+                    ) : null}
+                </div>
+            ) : null}
+
+            <div className="space-y-2">
+                <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-xs font-medium text-muted-foreground">Team members ({team.members.length})</p>
+                    <p className="text-xs text-muted-foreground">
+                        {verifiedCount} of {team.members.length} verified
+                    </p>
+                </div>
+                <ul className="divide-y-2 divide-border/15 border-2 border-border bg-card md:hidden">
+                    {team.members.map((m) => (
+                        <li key={m.id} className="p-3">
+                            <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                    <p className="truncate font-medium">{member.name}</p>
-                                    <p className="truncate text-sm text-muted-foreground">{member.email}</p>
+                                    <p className="truncate font-medium">{m.name}</p>
+                                    <p className="text-xs text-muted-foreground">{formatRole(m.role)}</p>
                                 </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="border-border/20">
-                                    {member.role}
-                                </Badge>
-                                <Badge
-                                    variant={member.verifiedAt ? "default" : "secondary"}
-                                    className="border-border/20"
-                                >
-                                    {member.verifiedAt ? "Verified" : "Unverified"}
+                                <Badge variant={m.verifiedAt ? "outline" : "accent"}>
+                                    {m.verifiedAt ? "Verified" : "Pending"}
                                 </Badge>
                             </div>
-                        </div>
+                            <p className="mt-1 truncate text-xs text-muted-foreground">{m.email}</p>
+                        </li>
                     ))}
+                </ul>
+                <div className="hidden border-2 border-border bg-card md:block">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Role</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Verification</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {team.members.map((m) => (
+                                <TableRow key={m.id}>
+                                    <TableCell className="font-medium">{m.name}</TableCell>
+                                    <TableCell>{formatRole(m.role)}</TableCell>
+                                    <TableCell className="text-muted-foreground">{m.email}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={m.verifiedAt ? "outline" : "accent"}>
+                                            {m.verifiedAt ? "Verified" : "Pending"}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </div>
-            </Panel>
-            <Panel title="Submission">
-                {team.submission ? (
-                    <div className="space-y-4 text-sm">
-                        <div>
-                            <h3 className="font-display text-lg font-bold text-foreground">{team.submission.title}</h3>
-                            <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
-                                {team.submission.summary || "No summary."}
-                            </p>
-                        </div>
-                        <div className="grid gap-4 border-t-2 border-border/15 pt-4 text-sm sm:grid-cols-2">
-                            <Info label="Problem" value={team.submission.problem} />
-                            <Info label="Target users" value={team.submission.targetUsers} />
-                            <Info label="Solution" value={team.submission.solution} />
-                            <Info label="Technology" value={team.submission.technologyStack} />
-                            <Info label="Additional notes" value={team.submission.additionalNotes || "None"} />
-                        </div>
-                        <div className="flex flex-wrap gap-3">
-                            {team.submission.repositoryUrl && (
-                                <a
-                                    className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4"
-                                    href={team.submission.repositoryUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    Repository
-                                </a>
-                            )}
-                            {team.submission.demoUrl && (
-                                <a
-                                    className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4"
-                                    href={team.submission.demoUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    Demo
-                                </a>
-                            )}
-                            {team.submission.presentationUrl && (
-                                <a
-                                    className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4"
-                                    href={team.submission.presentationUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    Presentation
-                                </a>
-                            )}
-                            {team.submission.demoVideoUrl && (
-                                <a
-                                    className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4"
-                                    href={team.submission.demoVideoUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    Demo video
-                                </a>
-                            )}
-                        </div>
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <Badge
-                                    variant={
-                                        team.submission.status === "SUBMITTED"
-                                            ? "default"
-                                            : team.submission.status === "REOPENED"
-                                              ? "outline"
-                                              : "secondary"
-                                    }
-                                >
-                                    {team.submission.status === "SUBMITTED"
-                                        ? "Final submission"
-                                        : team.submission.status === "REOPENED"
-                                          ? "Reopened for editing"
-                                          : "Draft"}
+            </div>
+
+            <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Submission</p>
+                {submission ? (
+                    <div className="space-y-4 border-2 border-border/15 bg-card p-4">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0 space-y-1">
+                                <p className="font-display text-lg font-semibold break-words">{submission.title}</p>
+                                <Badge variant={submission.status === "SUBMITTED" ? "accent" : "outline"}>
+                                    {submission.status}
                                 </Badge>
-                                <p className="text-sm text-muted-foreground">
-                                    {team.submission.status === "SUBMITTED" && team.submission.submittedAt
-                                        ? `Submitted ${format(new Date(team.submission.submittedAt), "PPP p")}`
-                                        : "Not finalized"}
-                                </p>
                             </div>
-                            {team.submission.status === "SUBMITTED" && (
-                                <ReopenSubmissionButton submissionId={team.submission.id} />
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    <p className="text-sm text-muted-foreground">This team has not submitted a project yet.</p>
-                )}
-            </Panel>
-            <Panel title="Review history">
-                {team.reviews.length ? (
-                    <div className="divide-y">
-                        {team.reviews.map((review) => (
-                            <div key={review.id} className="py-3 text-sm">
-                                <div className="flex justify-between gap-2">
-                                    <Badge variant="outline">{review.decision}</Badge>
-                                    <span className="text-muted-foreground">
-                                        {format(new Date(review.createdAt), "PPP p")}
-                                    </span>
+                            {submission.status === "SUBMITTED" ? (
+                                <div className="sm:shrink-0">
+                                    <ReopenSubmissionButton submissionId={submission.id} />
                                 </div>
-                                {review.reason && <p className="mt-1 text-muted-foreground">{review.reason}</p>}
-                            </div>
-                        ))}
+                            ) : null}
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <TextField label="Summary" value={submission.summary} />
+                            <TextField label="Problem" value={submission.problem} />
+                            <TextField label="Target users" value={submission.targetUsers} />
+                            <TextField label="Solution" value={submission.solution} />
+                            <TextField label="Technology stack" value={submission.technologyStack} />
+                            {submission.additionalNotes ? (
+                                <TextField label="Additional notes" value={submission.additionalNotes} />
+                            ) : null}
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {submission.repositoryUrl ? (
+                                <LinkChip
+                                    href={submission.repositoryUrl}
+                                    icon={<Github className="size-4" />}
+                                    label="Repository"
+                                />
+                            ) : null}
+                            {submission.demoUrl ? (
+                                <LinkChip href={submission.demoUrl} icon={<Globe className="size-4" />} label="Demo" />
+                            ) : null}
+                            {submission.presentationUrl ? (
+                                <LinkChip
+                                    href={submission.presentationUrl}
+                                    icon={<ExternalLink className="size-4" />}
+                                    label="Presentation"
+                                />
+                            ) : null}
+                            {submission.demoVideoUrl ? (
+                                <LinkChip
+                                    href={submission.demoVideoUrl}
+                                    icon={<ExternalLink className="size-4" />}
+                                    label="Demo video"
+                                />
+                            ) : null}
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">
+                            {submission.submittedAt
+                                ? `Submitted ${format(new Date(submission.submittedAt), "PPP")}`
+                                : `Created ${format(new Date(submission.createdAt), "PPP")}`}
+                        </p>
                     </div>
                 ) : (
-                    <p className="text-sm text-muted-foreground">No reviews recorded.</p>
+                    <div className="border-2 border-border/15 bg-card p-4 text-sm text-muted-foreground">
+                        No submission yet.
+                    </div>
                 )}
-            </Panel>
-        </>
+            </div>
+
+            <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+                <span>Updated {format(new Date(team.updatedAt), "PPP")}</span>
+                <span>Created {format(new Date(team.createdAt), "PPP")}</span>
+            </div>
+        </main>
     );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function DetailField({ label, value }: { label: string; value: string }) {
     return (
-        <div>
-            <dt className="font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                {label}
-            </dt>
-            <dd className="mt-1 font-medium text-foreground">{value}</dd>
+        <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="text-sm break-words">{value}</p>
         </div>
     );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function TextField({ label, value }: { label: string; value: string }) {
     return (
-        <PosterPanel className="p-6">
-            <h2 className="font-display text-lg font-bold tracking-tight text-foreground">{title}</h2>
-            <div className="mt-4">{children}</div>
-        </PosterPanel>
+        <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{value}</p>
+        </div>
     );
 }
 
-function getInitials(name: string) {
-    return name
-        .trim()
-        .split(/\s+/)
-        .map((part) => part[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
+function LinkChip({ href, icon, label }: { href: string; icon: ReactNode; label: string }) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center gap-2 border-2 border-border/20 px-3 py-2 text-sm hover:bg-accent/20"
+        >
+            {icon}
+            {label}
+            <ExternalLink className="size-3.5 text-muted-foreground" />
+        </a>
+    );
 }

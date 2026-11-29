@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
-import { DashboardDetailSkeleton } from "@/components/dashboard-skeletons";
+import { PanelDetailSkeleton } from "@/components/dashboard-skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
@@ -31,7 +31,7 @@ export default async function RegistrationDetailPage({ params }: { params: Promi
         <Suspense
             fallback={
                 <main className="space-y-8">
-                    <DashboardDetailSkeleton />
+                    <PanelDetailSkeleton />
                 </main>
             }
         >

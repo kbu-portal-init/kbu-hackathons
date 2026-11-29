@@ -5,7 +5,7 @@ import {
     listRegistrationRequests,
 } from "@/actions/management/registrations";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
-import { DashboardListSkeleton } from "@/components/dashboard-skeletons";
+import { PanelListSkeleton } from "@/components/dashboard-skeletons";
 import type { EducationProgram } from "@/lib/contracts/registration";
 import { RegistrationManagement } from "./_components/registration-management";
 
@@ -23,7 +23,7 @@ export default function PanelRegistrationsPage({
                 title="Registrations"
                 description="Review team applications and manage approval decisions."
             />
-            <Suspense fallback={<DashboardListSkeleton />}>
+            <Suspense fallback={<PanelListSkeleton statusCount={4} showExport />}>
                 {searchParams.then(({ status, page, program }) => (
                     <RegistrationListContent status={status} page={page} program={program} />
                 ))}
