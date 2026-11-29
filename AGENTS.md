@@ -63,10 +63,6 @@ Pull requests targeting `dev` also use the separate `Vercel Preview` workflow, w
 - Release `dev` → `main` through a separate pull request. Squash-and-merge feature PRs into `dev`; use a merge commit for `dev` → `main` so `dev` stays an ancestor of `main`.
 - Link issues with `Closes #<issue-number>` and run the quality checks before handing off. Details, workflows, and the PR body template: [`docs/git-workflow.md`](docs/git-workflow.md).
 
-## AI coding agents
-
-This repo is shared by several AI coding agents with assigned roles, model mappings, branch rules (`agent/<tool-name>/<short-task-name>`), one-agent-per-file/branch rules, and review expectations. Read [`docs/ai-workflow.md`](docs/ai-workflow.md) before starting a task.
-
 When using GitHub CLI, distinguish between tool availability, authentication, and authorization. If a command fails, report the exact failure before concluding what is unavailable. For example, `gh` may be installed and available while its stored GitHub token is invalid or lacks permission; describe that as an authentication or permission failure, not as an unavailable CLI.
 
 ## Documentation Routing
@@ -82,7 +78,6 @@ When using GitHub CLI, distinguish between tool availability, authentication, an
 | Local development / quality checks | `docs/development-workflow.md` |
 | Docker / production / deployment | `docs/deployment.md` |
 | Branches / PRs / commits | `docs/git-workflow.md` |
-| AI coding agents | `docs/ai-workflow.md` |
 | Implemented features / remaining work | `docs/project-status.md` |
 
 Agents should only need to read the detailed document relevant to their task.
