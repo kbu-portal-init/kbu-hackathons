@@ -22,7 +22,7 @@ Better Auth resolves the client IP from Cloudflare's `cf-connecting-ip` header s
 ## Verification and reset links
 
 - Organizer/team onboarding links are single-use and valid for seven days; ordinary password-reset links remain valid for one hour.
-- Student email verification uses random hashed tokens with expiry, replacement of outstanding tokens, and atomic single-use consumption.
+- Student email verification links are valid for seven days from issuance. Tokens are random and hashed, outstanding links are replaced, and consumption is atomic and single-use.
 
 Notification delivery details (templates, SMTP, `sendNotification`) are covered in `docs/project-status.md` and `lib/services/email-templates.ts`.
 

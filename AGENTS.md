@@ -27,7 +27,7 @@ lib/: auth/ contracts/ data/ services/ mappers/
 
 ## Authentication summary
 
-Better Auth is configured in `lib/auth/config.ts` with the Prisma adapter, email/password authentication, username support, and admin capabilities. Supported `User.role` values: `team` (one shared username/password account per team), `organizer` (staff email/password), `admin` (elevated staff email/password). Team members are roster records, not Better Auth users; their `studentEmail` is used for notifications and organizer-triggered verification (hashed, expiring, single-use tokens setting `studentEmailVerifiedAt`). `lib/auth/guards.ts` is the access-control boundary: it checks sessions, active bans, roles, and approved team registration status; banned accounts are denied while a ban is active, an expired ban no longer blocks. Details: [`docs/authentication.md`](docs/authentication.md).
+Better Auth is configured in `lib/auth/config.ts` with the Prisma adapter, email/password authentication, username support, and admin capabilities. Supported `User.role` values: `team` (one shared username/password account per team), `organizer` (staff email/password), `admin` (elevated staff email/password). Team members are roster records, not Better Auth users; their `studentEmail` is used for notifications and organizer-triggered verification (hashed, single-use tokens valid for seven days, setting `studentEmailVerifiedAt`). `lib/auth/guards.ts` is the access-control boundary: it checks sessions, active bans, roles, and approved team registration status; banned accounts are denied while a ban is active, an expired ban no longer blocks. Details: [`docs/authentication.md`](docs/authentication.md).
 
 ## Backend boundaries summary
 

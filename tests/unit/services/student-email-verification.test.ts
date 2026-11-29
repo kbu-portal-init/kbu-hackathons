@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
+import { mockModule as mock } from "@/tests/helpers/mocks";
+
+mock("@/lib/services/notifications", { sendNotification: async () => ({ sent: true, recipients: [] }) });
+mock("@/lib/services/rate-limit", { checkVerificationRateLimit: async () => ({ success: true }) });
 
 let prisma: typeof import("@/lib/prisma").default;
+let send: typeof import("@/lib/services/student-email-verification").sendStudentEmailVerification;
 let consume: typeof import("@/lib/services/student-email-verification").consumeStudentEmailVerification;
 let allMembersVerified: typeof import("@/lib/services/student-email-verification").allMembersVerified;
 
@@ -10,12 +15,49 @@ before(async () => {
     const serverOnlyPath = require.resolve("server-only");
     require.cache[serverOnlyPath] = { exports: {} } as NodeJS.Module;
     ({ default: prisma } = await import("@/lib/prisma"));
-    ({ consumeStudentEmailVerification: consume, allMembersVerified } = await import(
-        "@/lib/services/student-email-verification"
-    ));
+    ({
+        sendStudentEmailVerification: send,
+        consumeStudentEmailVerification: consume,
+        allMembersVerified,
+    } = await import("@/lib/services/student-email-verification"));
 });
 
 describe("student email verification", () => {
+    it("creates verification tokens with a seven-day expiry", async () => {
+        const originalMemberFind = prisma.teamMember.findUnique;
+        const originalTransaction = prisma.$transaction;
+        const originalNow = Date.now;
+        const now = new Date("2026-01-01T00:00:00.000Z").getTime();
+        let expiresAt: Date | undefined;
+
+        prisma.teamMember.findUnique = (async () => ({
+            id: "member-1",
+            name: "Test Member",
+            studentEmail: "u123456789012@ms.kbu.ac.th",
+            team: { displayName: "Test Team" },
+        })) as unknown as typeof prisma.teamMember.findUnique;
+        prisma.$transaction = (async (callback: (tx: typeof prisma) => Promise<unknown>) =>
+            callback({
+                studentEmailVerification: {
+                    deleteMany: async () => ({ count: 0 }),
+                    create: async ({ data }: { data: { expiresAt: Date } }) => {
+                        expiresAt = data.expiresAt;
+                        return {};
+                    },
+                },
+            } as unknown as typeof prisma)) as unknown as typeof prisma.$transaction;
+        Date.now = () => now;
+
+        try {
+            await send("member-1", { rateLimit: false });
+            assert.equal(expiresAt?.getTime(), now + 7 * 24 * 60 * 60 * 1000);
+        } finally {
+            prisma.teamMember.findUnique = originalMemberFind;
+            prisma.$transaction = originalTransaction;
+            Date.now = originalNow;
+        }
+    });
+
     it("hashes tokens before lookup and rejects unknown tokens", async () => {
         const originalFind = prisma.studentEmailVerification.findUnique;
         let tokenHash: string | undefined;
