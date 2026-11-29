@@ -24,6 +24,18 @@ pnpm db:push
 
 `db:migrate`, `db:migrate:deploy`, `db:push`, and `db:seed` mutate database state. Confirm the target database before running them. The development seed resets data and recreates fixture accounts, so it must never run against production.
 
+### One-off student verification expiry update
+
+The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.
+
+Back up the production database and verify the target connection before running this update. From an operator environment with `DATABASE_URL` explicitly set to the intended production database, run:
+
+```bash
+pnpm exec prisma db execute --file scripts/extend-student-email-verifications.sql
+```
+
+The script does not send replacement emails and does not restore links whose seven-day-from-issuance expiry has already passed.
+
 Production administrators are provisioned separately with `pnpm admin:provision`. Set `ADMIN_USERS` and a temporary `ADMIN_DEFAULT_PASSWORD` in `/opt/hackathon/.env.production`, then run the command manually through the released migration image. This is not part of deployment.
 
 Run the provisioning command on the production host from `/opt/hackathon`:
