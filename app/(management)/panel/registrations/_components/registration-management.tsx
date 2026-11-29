@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { format } from "date-fns";
-import { Check, Eye, ListFilter } from "lucide-react";
+import { Check, Eye, FileSpreadsheet, ListFilter } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -186,6 +186,13 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
         REJECTED: statusCounts.rejected,
     } as const;
 
+    const exportParams = new URLSearchParams();
+    if (statusFilter !== "ALL") exportParams.set("status", statusFilter);
+    if (programFilter !== "ALL") exportParams.set("program", programFilter);
+    const exportQuery = exportParams.toString();
+    const exportHref =
+        meta.total > 0 ? `/panel/registrations/export${exportQuery ? `?${exportQuery}` : ""}` : undefined;
+
     return (
         <>
             <section aria-labelledby="program-filter-label">
@@ -246,6 +253,29 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                     </div>
                 </div>
             </section>
+
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                <p className="text-xs text-muted-foreground sm:mr-auto">
+                    Exports all {meta.total} filtered results to Excel.
+                </p>
+                {exportHref ? (
+                    <Button
+                        variant="outline"
+                        className="min-h-11 w-full sm:w-auto"
+                        render={
+                            <a href={exportHref} download>
+                                <FileSpreadsheet className="size-4" />
+                                Export Excel
+                            </a>
+                        }
+                    />
+                ) : (
+                    <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled aria-disabled>
+                        <FileSpreadsheet className="size-4" />
+                        Export Excel
+                    </Button>
+                )}
+            </div>
 
             <ul className="mt-4 space-y-2 md:hidden">
                 {items.length === 0 ? (
@@ -394,7 +424,10 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                 itemsShown={items.length}
                 hasNextPage={meta.hasNextPage}
                 getPageHref={(page) => {
-                    const params = new URLSearchParams({ page: String(page), pageSize: String(meta.pageSize) });
+                    const params = new URLSearchParams({
+                        page: String(page),
+                        pageSize: String(meta.pageSize),
+                    });
                     if (status) params.set("status", status);
                     if (program) params.set("program", program);
                     return `/panel/registrations?${params.toString()}`;

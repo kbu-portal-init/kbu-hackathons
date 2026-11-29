@@ -96,6 +96,8 @@ export const listRegistrationsSchema = z.object({
 
 export type ListRegistrationsInput = z.infer<typeof listRegistrationsSchema> & PageInput;
 
+export const exportRegistrationsSchema = listRegistrationsSchema.pick({ status: true, program: true });
+
 export const registrationIdSchema = z.object({
     registrationId: z.string().min(1),
 });
@@ -128,6 +130,25 @@ export type RegistrationStatusCounts = {
     pending: number;
     approved: number;
     rejected: number;
+};
+
+export type RegistrationExportRow = {
+    registrationId: string;
+    teamName: string;
+    loginName: string;
+    program: string;
+    status: string;
+    submittedAt: Date | null;
+    createdAt: Date | null;
+    memberName: string;
+    memberRole: string;
+    memberEmail: string;
+    emailVerified: string;
+    verifiedAt: Date | null;
+    isLeader: string;
+    applicationNotes: string;
+    latestReviewDecision: string;
+    latestReviewReason: string;
 };
 
 export type RegistrationMemberDTO = {
