@@ -90,6 +90,7 @@ describe("data query boundaries", () => {
         const originalFind = prisma.registration.findMany;
         const originalGroupBy = prisma.registration.groupBy;
         let findArgs!: { where: unknown };
+        let groupByArgs!: unknown;
         const countArgs: unknown[] = [];
         try {
             prisma.registration.count = (async (input: unknown) => {
@@ -100,10 +101,13 @@ describe("data query boundaries", () => {
                 findArgs = input as typeof findArgs;
                 return [];
             }) as unknown as typeof prisma.registration.findMany;
-            prisma.registration.groupBy = (async () => [
-                { status: "PENDING", _count: { _all: 2 } },
-                { status: "APPROVED", _count: { _all: 5 } },
-            ]) as unknown as typeof prisma.registration.groupBy;
+            prisma.registration.groupBy = (async (input: unknown) => {
+                groupByArgs = input;
+                return [
+                    { status: "PENDING", _count: { _all: 2 } },
+                    { status: "APPROVED", _count: { _all: 5 } },
+                ];
+            }) as unknown as typeof prisma.registration.groupBy;
 
             await registrations.listRegistrations({
                 page: 1,
@@ -127,6 +131,11 @@ describe("data query boundaries", () => {
 
             const statusCounts = await registrations.getRegistrationStatusCounts({ program: "THAI_PROGRAM" });
             assert.deepEqual(statusCounts, { all: 7, pending: 2, approved: 5, rejected: 0 });
+            assert.deepEqual(groupByArgs, {
+                by: ["status"],
+                where: { team: { is: { program: "THAI_PROGRAM" } } },
+                _count: { _all: true },
+            });
         } finally {
             prisma.registration.count = originalCount;
             prisma.registration.findMany = originalFind;
