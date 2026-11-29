@@ -13,9 +13,7 @@ import { formatProgram, formatRole } from "@/lib/util";
 import { TeamActions } from "../_components/team-actions";
 import { ReopenSubmissionButton } from "./_components/reopen-submission-button";
 
-export default async function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
-    await requireOrganizerOrAdmin();
-
+export default function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
     return (
         <Suspense
             fallback={
@@ -32,6 +30,7 @@ export default async function PanelTeamDetailPage({ params }: { params: Promise<
 }
 
 async function TeamDetailContent({ teamId }: { teamId: string }) {
+    await requireOrganizerOrAdmin();
     const team = await getTeamDetail(teamId);
     if (!team) notFound();
 
