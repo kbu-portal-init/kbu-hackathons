@@ -84,6 +84,13 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                 </div>
             ) : null}
 
+            {team.applicationNotes ? (
+                <div className="space-y-1 border-2 border-border/15 bg-card p-4">
+                    <p className="text-xs font-medium text-muted-foreground">Application notes</p>
+                    <p className="text-sm">{team.applicationNotes}</p>
+                </div>
+            ) : null}
+
             <div className="space-y-2">
                 <div className="flex items-baseline justify-between gap-3">
                     <p className="text-xs font-medium text-muted-foreground">Team members ({team.members.length})</p>
@@ -134,6 +141,25 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                     </Table>
                 </div>
             </div>
+
+            {team.reviews.length > 0 ? (
+                <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">Review history</p>
+                    <div className="space-y-2">
+                        {team.reviews.map((r) => (
+                            <div key={r.id} className="flex items-start gap-3 text-sm">
+                                <ReviewBadge decision={r.decision} />
+                                <div>
+                                    {r.reason ? <p>{r.reason}</p> : null}
+                                    <p className="text-xs text-muted-foreground">
+                                        {format(new Date(r.createdAt), "MMM d, yyyy 'at' h:mm a")}
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ) : null}
 
             <div className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground">Submission</p>
@@ -243,4 +269,17 @@ function LinkChip({ href, icon, label }: { href: string; icon: ReactNode; label:
             <ExternalLink className="size-3.5 text-muted-foreground" />
         </a>
     );
+}
+
+function ReviewBadge({ decision }: { decision: string }) {
+    switch (decision) {
+        case "PENDING":
+            return <Badge variant="accent">Pending</Badge>;
+        case "APPROVED":
+            return <Badge variant="outline">Approved</Badge>;
+        case "REJECTED":
+            return <Badge variant="destructive">Rejected</Badge>;
+        default:
+            return <Badge variant="secondary">{decision}</Badge>;
+    }
 }

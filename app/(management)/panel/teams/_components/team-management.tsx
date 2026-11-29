@@ -2,11 +2,12 @@
 
 import { cn } from "cn";
 import { format } from "date-fns";
-import { Check, Eye, ListFilter } from "lucide-react";
+import { Eye, ListFilter } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { PaginationFooter } from "@/components/pagination-footer";
+import { PanelFilterOption } from "@/components/panel-filter-option";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -39,61 +40,6 @@ const programTabs = [
     { value: "THAI_PROGRAM", label: "Thai program", short: "Thai" },
     { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
 ] as const;
-
-function FilterOption({
-    active,
-    label,
-    shortLabel,
-    count,
-    onClick,
-}: {
-    active: boolean;
-    label: string;
-    shortLabel: string;
-    count: number;
-    onClick: () => void;
-}) {
-    return (
-        // biome-ignore lint/a11y/useSemanticElements: custom radio-styled filter button
-        <button
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={onClick}
-            className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-between gap-2 border-2 px-2.5 py-2 text-left transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                active
-                    ? "border-border bg-foreground text-background"
-                    : "border-border/30 bg-card text-foreground hover:border-border hover:bg-accent/30 active:translate-y-px",
-            )}
-        >
-            <span className="flex min-w-0 items-center gap-2">
-                <span
-                    aria-hidden
-                    className={cn(
-                        "grid size-4 shrink-0 place-items-center border-2",
-                        active ? "border-background bg-background text-foreground" : "border-border/50",
-                    )}
-                >
-                    {active && <Check className="size-3" strokeWidth={3} />}
-                </span>
-                <span className="truncate font-display text-xs font-semibold tracking-wide uppercase">
-                    <span className="sm:hidden">{shortLabel}</span>
-                    <span className="hidden sm:inline">{label}</span>
-                </span>
-            </span>
-            <span
-                className={cn(
-                    "shrink-0 px-1.5 py-0.5 font-display text-xs font-semibold tabular-nums",
-                    active ? "bg-background/20" : "bg-muted text-muted-foreground",
-                )}
-            >
-                {count}
-            </span>
-        </button>
-    );
-}
 
 export function TeamManagement({ items, meta, status, program, counts, statusCounts }: Props) {
     const router = useRouter();
@@ -142,7 +88,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                     className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
                 >
                     {programTabs.map((tab) => (
-                        <FilterOption
+                        <PanelFilterOption
                             key={tab.value}
                             active={programFilter === tab.value}
                             label={tab.label}
@@ -171,7 +117,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                         )}
                     >
                         {statusFilters.map((s) => (
-                            <FilterOption
+                            <PanelFilterOption
                                 key={s.value}
                                 active={statusFilter === s.value}
                                 label={s.label}
