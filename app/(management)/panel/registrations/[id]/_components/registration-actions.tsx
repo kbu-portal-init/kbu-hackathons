@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { RejectRegistrationInput } from "@/lib/contracts/registration";
 import { rejectRegistrationSchema } from "@/lib/contracts/registration";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
@@ -48,6 +47,7 @@ export function RegistrationActions({
                 return;
             }
             toast.success("Registration approved. Password setup link sent to leader");
+            setApproveOpen(false);
             router.refresh();
         });
     };
@@ -71,34 +71,17 @@ export function RegistrationActions({
     const approveDisabled = isPending || hasUnverified;
 
     return (
-        <TooltipProvider>
-            <div className="flex gap-2">
-                <Tooltip>
-                    <TooltipTrigger
-                        render={
-                            <Button onClick={() => setApproveOpen(true)} disabled={approveDisabled}>
-                                {isPending ? (
-                                    <>
-                                        <Loader2 className="size-4 animate-spin" />
-                                        Approving...
-                                    </>
-                                ) : (
-                                    "Approve registration"
-                                )}
-                            </Button>
-                        }
-                    />
-                    {hasUnverified && (
-                        <TooltipContent side="top" align="center">
-                            <div className="flex items-center gap-1">
-                                <AlertCircle className="size-3.5" />
-                                <span>
-                                    {unverifiedCount} member{unverifiedCount > 1 ? "s" : ""} need email verification
-                                </span>
-                            </div>
-                        </TooltipContent>
-                    )}
-                </Tooltip>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-border bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0">
+            {hasUnverified && (
+                <p role="status" className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <AlertCircle className="size-3.5 shrink-0" />
+                    {unverifiedCount} member{unverifiedCount > 1 ? "s" : ""} must verify their email before approval.
+                </p>
+            )}
+            <div className="grid grid-cols-2 gap-2 md:flex">
+                <Button onClick={() => setApproveOpen(true)} disabled={approveDisabled}>
+                    {isPending ? <Loader2 className="size-4 animate-spin" /> : "Approve"}
+                </Button>
                 <Button variant="destructive" onClick={() => setRejectOpen(true)} disabled={isPending}>
                     Reject
                 </Button>
@@ -129,7 +112,7 @@ export function RegistrationActions({
                                 )}
                             />
                         </FieldGroup>
-                        <DialogFooter className="mt-4">
+                        <DialogFooter className="mt-4 flex-col-reverse sm:flex-row">
                             <Button
                                 variant="outline"
                                 type="button"
@@ -154,7 +137,7 @@ export function RegistrationActions({
                             This provisions the team account and sends a password setup link to the leader.
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className="mt-4">
+                    <DialogFooter className="mt-4 flex-col-reverse sm:flex-row">
                         <Button
                             variant="outline"
                             type="button"
@@ -163,19 +146,12 @@ export function RegistrationActions({
                         >
                             Cancel
                         </Button>
-                        <Button
-                            type="button"
-                            disabled={isPending}
-                            onClick={() => {
-                                setApproveOpen(false);
-                                onApprove();
-                            }}
-                        >
+                        <Button type="button" disabled={isPending} onClick={onApprove}>
                             {isPending ? "Approving..." : "Approve registration"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </TooltipProvider>
+        </div>
     );
 }
