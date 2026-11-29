@@ -91,6 +91,7 @@ export const listRegistrationsSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
     status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
+    program: educationProgramSchema.optional(),
 });
 
 export type ListRegistrationsInput = z.infer<typeof listRegistrationsSchema> & PageInput;
@@ -114,6 +115,19 @@ export type RegistrationListItem = {
     leaderEmail: string;
     submittedAt: string | null;
     createdAt: string;
+};
+
+export type RegistrationProgramCounts = {
+    total: number;
+    thaiProgram: number;
+    internationalProgram: number;
+};
+
+export type RegistrationStatusCounts = {
+    all: number;
+    pending: number;
+    approved: number;
+    rejected: number;
 };
 
 export type RegistrationMemberDTO = {

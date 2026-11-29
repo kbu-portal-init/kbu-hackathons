@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { cn } from "cn";
 import { format } from "date-fns";
-import { Eye } from "lucide-react";
+import { Check, Eye, ListFilter } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -24,34 +25,122 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import type { PaginationMeta } from "@/lib/contracts/common";
 import {
+    type EducationProgram,
     type RegistrationListItem,
+    type RegistrationProgramCounts,
+    type RegistrationStatusCounts,
     type RejectRegistrationInput,
     rejectRegistrationSchema,
 } from "@/lib/contracts/registration";
-import { formatRole } from "@/lib/util";
+import { formatProgram } from "@/lib/util";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
+
+type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+type ProgramFilter = "ALL" | EducationProgram;
 
 type Props = {
     items: RegistrationListItem[];
     meta: PaginationMeta;
     status?: "PENDING" | "APPROVED" | "REJECTED";
+    program?: EducationProgram;
+    counts: RegistrationProgramCounts;
+    statusCounts: RegistrationStatusCounts;
 };
 
-const statusFilters = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
+const statusFilters: { value: StatusFilter; label: string }[] = [
+    { value: "ALL", label: "All" },
+    { value: "PENDING", label: "Pending" },
+    { value: "APPROVED", label: "Approved" },
+    { value: "REJECTED", label: "Rejected" },
+];
 
-export function RegistrationManagement({ items, meta, status }: Props) {
+const programTabs = [
+    { value: "ALL", label: "All teams", short: "All" },
+    { value: "THAI_PROGRAM", label: "Thai program", short: "Thai" },
+    { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
+] as const;
+
+function FilterOption({
+    active,
+    label,
+    shortLabel,
+    count,
+    onClick,
+}: {
+    active: boolean;
+    label: string;
+    shortLabel: string;
+    count: number;
+    onClick: () => void;
+}) {
+    return (
+        // biome-ignore lint/a11y/useSemanticElements: custom radio-styled filter button
+        <button
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={onClick}
+            className={cn(
+                "flex min-h-11 cursor-pointer items-center justify-between gap-2 border-2 px-2.5 py-2 text-left transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                active
+                    ? "border-border bg-foreground text-background"
+                    : "border-border/30 bg-card text-foreground hover:border-border hover:bg-accent/30 active:translate-y-px",
+            )}
+        >
+            <span className="flex min-w-0 items-center gap-2">
+                <span
+                    aria-hidden
+                    className={cn(
+                        "grid size-4 shrink-0 place-items-center border-2",
+                        active ? "border-background bg-background text-foreground" : "border-border/50",
+                    )}
+                >
+                    {active && <Check className="size-3" strokeWidth={3} />}
+                </span>
+                <span className="truncate font-display text-xs font-semibold tracking-wide uppercase">
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                </span>
+            </span>
+            <span
+                className={cn(
+                    "shrink-0 px-1.5 py-0.5 font-display text-xs font-semibold tabular-nums",
+                    active ? "bg-background/20" : "bg-muted text-muted-foreground",
+                )}
+            >
+                {count}
+            </span>
+        </button>
+    );
+}
+
+export function RegistrationManagement({ items, meta, status, program, counts, statusCounts }: Props) {
     const router = useRouter();
-    const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">(status ?? "ALL");
     const [rejectItem, setRejectItem] = useState<RegistrationListItem | null>(null);
     const [approveItem, setApproveItem] = useState<RegistrationListItem | null>(null);
     const [isPending, startTransition] = useTransition();
+    const [isNavigating, startNavigation] = useTransition();
+
+    const statusFilter: StatusFilter = status ?? "ALL";
+    const programFilter: ProgramFilter = program ?? "ALL";
 
     const rejectForm = useForm<RejectRegistrationInput>({
         resolver: zodResolver(rejectRegistrationSchema),
         defaultValues: { registrationId: "", reason: "" },
     });
 
-    const onApprove = async (id: string) => {
+    const setFilters = (next: { status?: StatusFilter; program?: ProgramFilter }) => {
+        const s = next.status ?? statusFilter;
+        const p = next.program ?? programFilter;
+        const params = new URLSearchParams();
+        if (s !== "ALL") params.set("status", s);
+        if (p !== "ALL") params.set("program", p);
+        params.set("page", "1");
+        startNavigation(() => router.replace(`/panel/registrations?${params.toString()}`, { scroll: false }));
+    };
+
+    const onApprove = (id: string) => {
         startTransition(async () => {
             const result = await approveRegistrationRequest({ registrationId: id });
             if (!result.ok) {
@@ -59,6 +148,7 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                 return;
             }
             toast.success("Registration approved. Password setup link sent to leader");
+            setApproveItem(null);
             router.refresh();
         });
     };
@@ -78,35 +168,149 @@ export function RegistrationManagement({ items, meta, status }: Props) {
         });
     };
 
-    const handleFilterChange = (status: "ALL" | "PENDING" | "APPROVED" | "REJECTED") => {
-        setStatusFilter(status);
-        const params = new URLSearchParams();
-        if (status !== "ALL") params.set("status", status);
-        params.set("page", "1");
-        router.push(`/panel/registrations?${params.toString()}`);
+    const openReject = (item: RegistrationListItem) => {
+        rejectForm.reset({ registrationId: item.id, reason: "" });
+        setRejectItem(item);
     };
+
+    const programCountFor = {
+        ALL: counts.total,
+        THAI_PROGRAM: counts.thaiProgram,
+        INTERNATIONAL_PROGRAM: counts.internationalProgram,
+    } as const;
+
+    const statusCountFor = {
+        ALL: statusCounts.all,
+        PENDING: statusCounts.pending,
+        APPROVED: statusCounts.approved,
+        REJECTED: statusCounts.rejected,
+    } as const;
 
     return (
         <>
-            <div className="flex flex-wrap items-center gap-2">
-                {statusFilters.map((s) => (
-                    <Button
-                        key={s}
-                        variant={statusFilter === s ? "default" : "outline"}
-                        size="sm"
-                        className={
-                            statusFilter === s
-                                ? "border-2 border-border bg-foreground font-display text-xs font-semibold text-background hover:bg-foreground"
-                                : "border-2 border-border/20 font-display text-xs font-semibold text-foreground hover:bg-accent hover:text-accent-foreground"
-                        }
-                        onClick={() => handleFilterChange(s)}
+            <section aria-labelledby="program-filter-label">
+                <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
+                    <ListFilter className="size-3.5" aria-hidden />
+                    <h2
+                        id="program-filter-label"
+                        className="font-display text-xs font-semibold tracking-wide uppercase"
                     >
-                        {s.charAt(0) + s.slice(1).toLowerCase()}
-                    </Button>
-                ))}
-            </div>
+                        Filter by program
+                    </h2>
+                </div>
 
-            <div className="mt-4 border-2 border-border bg-card">
+                <div
+                    role="radiogroup"
+                    aria-labelledby="program-filter-label"
+                    className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
+                >
+                    {programTabs.map((tab) => (
+                        <FilterOption
+                            key={tab.value}
+                            active={programFilter === tab.value}
+                            label={tab.label}
+                            shortLabel={tab.short}
+                            count={programCountFor[tab.value]}
+                            onClick={() => setFilters({ program: tab.value })}
+                        />
+                    ))}
+                </div>
+            </section>
+
+            <section aria-labelledby="status-filter-label" className="mt-4">
+                <h2
+                    id="status-filter-label"
+                    className="mb-2 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                >
+                    Status
+                </h2>
+                <div className="overflow-x-auto [scrollbar-width:none]">
+                    <div
+                        role="radiogroup"
+                        aria-labelledby="status-filter-label"
+                        className={cn(
+                            "flex w-max gap-2 sm:w-auto sm:flex-wrap",
+                            isNavigating && "pointer-events-none opacity-60",
+                        )}
+                    >
+                        {statusFilters.map((s) => (
+                            <FilterOption
+                                key={s.value}
+                                active={statusFilter === s.value}
+                                label={s.label}
+                                shortLabel={s.label}
+                                count={statusCountFor[s.value]}
+                                onClick={() => setFilters({ status: s.value })}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <ul className="mt-4 space-y-2 md:hidden">
+                {items.length === 0 ? (
+                    <li className="border-2 border-border bg-card py-10 text-center text-sm text-muted-foreground">
+                        No registrations found.
+                    </li>
+                ) : (
+                    items.map((item) => (
+                        <li key={item.id} className="border-2 border-border bg-card p-3">
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <p className="truncate font-medium">{item.teamName}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {formatProgram(item.program)} · {item.memberCount} members
+                                    </p>
+                                </div>
+                                <StatusBadge status={item.status} />
+                            </div>
+                            <p className="mt-2 truncate text-xs text-muted-foreground">
+                                {item.leaderName || "Not set"} ·{" "}
+                                {item.submittedAt ? format(new Date(item.submittedAt), "MMM d, yyyy") : "Not submitted"}
+                            </p>
+                            <div
+                                className={cn(
+                                    "mt-3 grid gap-2",
+                                    item.status === "PENDING" ? "grid-cols-3" : "grid-cols-1",
+                                )}
+                            >
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="text-xs"
+                                    onClick={() => router.push(`/panel/registrations/${item.id}`)}
+                                >
+                                    <Eye className="size-4" />
+                                    View
+                                </Button>
+                                {item.status === "PENDING" && (
+                                    <>
+                                        <Button
+                                            size="sm"
+                                            className="text-xs"
+                                            onClick={() => setApproveItem(item)}
+                                            disabled={isPending}
+                                        >
+                                            Approve
+                                        </Button>
+                                        <Button
+                                            variant="destructive"
+                                            size="sm"
+                                            className="text-xs"
+                                            onClick={() => openReject(item)}
+                                            disabled={isPending}
+                                        >
+                                            Reject
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
+                        </li>
+                    ))
+                )}
+            </ul>
+
+            <div className="mt-4 hidden border-2 border-border bg-card md:block">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -130,7 +334,7 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                             items.map((item) => (
                                 <TableRow className="hover:bg-accent/20" key={item.id}>
                                     <TableCell className="font-medium">{item.teamName}</TableCell>
-                                    <TableCell>{formatRole(item.program)}</TableCell>
+                                    <TableCell>{formatProgram(item.program)}</TableCell>
                                     <TableCell>{item.leaderName || "Not set"}</TableCell>
                                     <TableCell>{item.memberCount}</TableCell>
                                     <TableCell>
@@ -166,13 +370,8 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                                                     <Button
                                                         variant="destructive"
                                                         size="sm"
-                                                        onClick={() => {
-                                                            rejectForm.reset({
-                                                                registrationId: item.id,
-                                                                reason: "",
-                                                            });
-                                                            setRejectItem(item);
-                                                        }}
+                                                        className="text-xs"
+                                                        onClick={() => openReject(item)}
                                                         disabled={isPending}
                                                     >
                                                         Reject
@@ -197,6 +396,7 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                 getPageHref={(page) => {
                     const params = new URLSearchParams({ page: String(page), pageSize: String(meta.pageSize) });
                     if (status) params.set("status", status);
+                    if (program) params.set("program", program);
                     return `/panel/registrations?${params.toString()}`;
                 }}
             />
@@ -210,7 +410,7 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                             password setup link to the leader.
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className="mt-4 border-t-2 border-border/15 pt-4">
+                    <DialogFooter className="mt-4 flex-col-reverse border-t-2 border-border/15 pt-4 sm:flex-row">
                         <Button
                             variant="outline"
                             type="button"
@@ -224,7 +424,6 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                             disabled={isPending}
                             onClick={() => {
                                 if (approveItem) onApprove(approveItem.id);
-                                setApproveItem(null);
                             }}
                         >
                             {isPending ? "Approving..." : "Approve registration"}
@@ -262,7 +461,7 @@ export function RegistrationManagement({ items, meta, status }: Props) {
                                 )}
                             />
                         </FieldGroup>
-                        <DialogFooter className="mt-4 border-t-2 border-border/15 pt-4">
+                        <DialogFooter className="mt-4 flex-col-reverse border-t-2 border-border/15 pt-4 sm:flex-row">
                             <Button
                                 variant="outline"
                                 type="button"

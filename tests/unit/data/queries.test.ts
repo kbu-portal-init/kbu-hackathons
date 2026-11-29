@@ -85,6 +85,55 @@ describe("data query boundaries", () => {
         }
     });
 
+    it("filters registrations by program and returns program and status counts", async () => {
+        const originalCount = prisma.registration.count;
+        const originalFind = prisma.registration.findMany;
+        const originalGroupBy = prisma.registration.groupBy;
+        let findArgs!: { where: unknown };
+        const countArgs: unknown[] = [];
+        try {
+            prisma.registration.count = (async (input: unknown) => {
+                countArgs.push(input);
+                return countArgs.length;
+            }) as typeof prisma.registration.count;
+            prisma.registration.findMany = (async (input: unknown) => {
+                findArgs = input as typeof findArgs;
+                return [];
+            }) as unknown as typeof prisma.registration.findMany;
+            prisma.registration.groupBy = (async () => [
+                { status: "PENDING", _count: { _all: 2 } },
+                { status: "APPROVED", _count: { _all: 5 } },
+            ]) as unknown as typeof prisma.registration.groupBy;
+
+            await registrations.listRegistrations({
+                page: 1,
+                pageSize: 20,
+                status: "APPROVED",
+                program: "INTERNATIONAL_PROGRAM",
+            });
+            assert.deepEqual(findArgs.where, {
+                status: "APPROVED",
+                team: { is: { program: "INTERNATIONAL_PROGRAM" } },
+            });
+
+            countArgs.length = 0;
+            const counts = await registrations.getRegistrationProgramCounts({ status: "PENDING" });
+            assert.deepEqual(counts, { total: 1, thaiProgram: 2, internationalProgram: 3 });
+            assert.deepEqual(countArgs, [
+                { where: { status: "PENDING" } },
+                { where: { status: "PENDING", team: { is: { program: "THAI_PROGRAM" } } } },
+                { where: { status: "PENDING", team: { is: { program: "INTERNATIONAL_PROGRAM" } } } },
+            ]);
+
+            const statusCounts = await registrations.getRegistrationStatusCounts({ program: "THAI_PROGRAM" });
+            assert.deepEqual(statusCounts, { all: 7, pending: 2, approved: 5, rejected: 0 });
+        } finally {
+            prisma.registration.count = originalCount;
+            prisma.registration.findMany = originalFind;
+            prisma.registration.groupBy = originalGroupBy;
+        }
+    });
+
     it("restricts public announcements and searches title or content case-insensitively", async () => {
         const originalFind = prisma.announcement.findMany;
         const originalCount = prisma.announcement.count;
