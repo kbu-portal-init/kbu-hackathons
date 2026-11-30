@@ -82,7 +82,7 @@ export function ShareButton({ title, text = title, url, className, disabled = fa
             type="button"
             disabled={disabled}
             className={cn(
-                "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:!border-border hover:!bg-accent hover:!text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:border-border! hover:bg-accent! hover:text-accent-foreground! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 className,
             )}
         >
@@ -100,7 +100,7 @@ export function ShareButton({ title, text = title, url, className, disabled = fa
                 disabled={disabled}
                 onClick={handleShare}
                 className={cn(
-                    "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:!border-border hover:!bg-accent hover:!text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                    "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:border-border! hover:bg-accent! hover:text-accent-foreground! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                     className,
                 )}
             >
