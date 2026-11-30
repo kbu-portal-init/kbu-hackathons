@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { format } from "date-fns";
 import { Eye, FileSpreadsheet, ListFilter } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -34,6 +33,7 @@ import {
     rejectRegistrationSchema,
 } from "@/lib/contracts/registration";
 import { formatProgram } from "@/lib/util";
+import { formatDateForDisplay } from "@/lib/utils/date-format";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
 
 type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
@@ -243,7 +243,7 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                             </div>
                             <p className="mt-2 truncate text-xs text-muted-foreground">
                                 {item.leaderName || "Not set"} ·{" "}
-                                {item.submittedAt ? format(new Date(item.submittedAt), "MMM d, yyyy") : "Not submitted"}
+                                {item.submittedAt ? formatDateForDisplay(item.submittedAt) : "Not submitted"}
                             </p>
                             <div
                                 className={cn(
@@ -318,9 +318,7 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                                         <StatusBadge status={item.status} />
                                     </TableCell>
                                     <TableCell>
-                                        {item.submittedAt
-                                            ? format(new Date(item.submittedAt), "MMM d, yyyy")
-                                            : "Not submitted"}
+                                        {item.submittedAt ? formatDateForDisplay(item.submittedAt) : "Not submitted"}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex justify-end gap-2">

@@ -1,6 +1,5 @@
 "use client";
 
-import { format } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
 import { ConfirmActionAlertDialog } from "@/components/confirm-action-alert-dialog";
@@ -8,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { AnnouncementDTO } from "@/lib/contracts/announcements";
+import { formatDateForDisplay } from "@/lib/utils/date-format";
 
 type Props = {
     items: AnnouncementDTO[];
@@ -64,12 +64,10 @@ export function AnnouncementTable({ items, isPending, onEdit, onPublish, onArchi
                                 </TableCell>
 
                                 <TableCell>
-                                    {item.publishedAt
-                                        ? format(new Date(item.publishedAt), "MMM d, yyyy")
-                                        : "Not published"}
+                                    {item.publishedAt ? formatDateForDisplay(item.publishedAt) : "Not published"}
                                 </TableCell>
 
-                                <TableCell>{format(new Date(item.createdAt), "MMM d, yyyy")}</TableCell>
+                                <TableCell>{formatDateForDisplay(item.createdAt)}</TableCell>
 
                                 <TableCell>
                                     <div className="flex justify-end gap-2">

@@ -32,6 +32,7 @@ import {
     type UpdateOrganizerInput,
     updateOrganizerSchema,
 } from "@/lib/contracts/organizers";
+import { formatDateForDisplay, formatDateTimeForDisplay } from "@/lib/utils/date-format";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
 
 type Props = { items: OrganizerListItem[] };
@@ -348,7 +349,7 @@ function OrganizerTable({
                             <TableRow className="hover:bg-accent/20" key={item.id}>
                                 <TableCell className="font-medium">{item.name}</TableCell>
                                 <TableCell>{item.email}</TableCell>
-                                <TableCell>{new Date(item.createdAt).toLocaleDateString()}</TableCell>
+                                <TableCell>{formatDateForDisplay(item.createdAt)}</TableCell>
                                 <TableCell>
                                     <span
                                         className={
@@ -365,7 +366,7 @@ function OrganizerTable({
                                         <>
                                             {item.banReason ?? "No reason"}
                                             {item.banExpires
-                                                ? ` · until ${new Date(item.banExpires).toLocaleString()}`
+                                                ? ` · until ${formatDateTimeForDisplay(item.banExpires)}`
                                                 : " · permanent"}
                                         </>
                                     ) : (
