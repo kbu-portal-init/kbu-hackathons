@@ -110,7 +110,7 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                                         variant="outline"
                                         size="lg"
                                         className="border-2 border-border font-display text-sm font-semibold text-foreground hover:bg-accent hover:text-accent-foreground"
-                                        disabled={downloadingId === member.id}
+                                        disabled={busyId === member.id || downloadingId === member.id}
                                         onClick={() => handleDownload(member)}
                                     >
                                         {downloadingId === member.id ? (
@@ -125,6 +125,7 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                                     <ShareButton
                                         title="KBU Hackathon 2026 participant card"
                                         url={getShareUrl(member)}
+                                        disabled={busyId === member.id}
                                         className="border-2 border-border/20 text-sm font-semibold text-foreground hover:border-border hover:bg-accent hover:text-accent-foreground"
                                     />
                                 ) : null}

@@ -19,19 +19,25 @@ type ShareButtonProps = {
     text?: string;
     url?: string;
     className?: string;
+    disabled?: boolean;
 };
 
 function isMobileDevice() {
     return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 }
 
-export function ShareButton({ title, text = title, url, className }: ShareButtonProps) {
+export function ShareButton({ title, text = title, url, className, disabled = false }: ShareButtonProps) {
     const [copied, setCopied] = useState(false);
     const [canUseNativeShare, setCanUseNativeShare] = useState(false);
+    const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
     useEffect(() => {
         setCanUseNativeShare(isMobileDevice() && "share" in navigator && typeof navigator.share === "function");
     }, []);
+
+    useEffect(() => {
+        if (disabled) setIsPopoverOpen(false);
+    }, [disabled]);
 
     async function copyLink() {
         const shareUrl = url ?? window.location.href;
@@ -74,6 +80,7 @@ export function ShareButton({ title, text = title, url, className }: ShareButton
             variant="outline"
             size="lg"
             type="button"
+            disabled={disabled}
             className={cn(
                 "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:!border-border hover:!bg-accent hover:!text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 className,
@@ -90,6 +97,7 @@ export function ShareButton({ title, text = title, url, className }: ShareButton
                 variant="outline"
                 size="lg"
                 type="button"
+                disabled={disabled}
                 onClick={handleShare}
                 className={cn(
                     "border-2 border-border bg-transparent font-display text-sm font-semibold text-accent-foreground hover:!border-border hover:!bg-accent hover:!text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -103,7 +111,12 @@ export function ShareButton({ title, text = title, url, className }: ShareButton
     }
 
     return (
-        <Popover>
+        <Popover
+            open={!disabled && isPopoverOpen}
+            onOpenChange={(open) => {
+                if (!disabled) setIsPopoverOpen(open);
+            }}
+        >
             <PopoverTrigger render={trigger} />
             <PopoverContent className="border-2 border-border">
                 <PopoverHeader>
@@ -114,6 +127,7 @@ export function ShareButton({ title, text = title, url, className }: ShareButton
                     <Button
                         variant="outline"
                         type="button"
+                        disabled={disabled}
                         onClick={handleCopy}
                         className="border-2 border-border font-display text-foreground hover:bg-accent hover:text-accent-foreground"
                     >
@@ -122,6 +136,7 @@ export function ShareButton({ title, text = title, url, className }: ShareButton
                     </Button>
                     <Button
                         variant="outline"
+                        disabled={disabled}
                         render={
                             <a
                                 href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url ?? (typeof window !== "undefined" ? window.location.href : ""))}`}
