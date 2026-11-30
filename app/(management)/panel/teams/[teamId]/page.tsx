@@ -47,7 +47,7 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                     <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                         <TeamLogo imageUrl={team.imageUrl} name={team.displayName} size="large" />
                         <div className="min-w-0 space-y-1">
-                            <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight break-words text-foreground">
+                            <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight wrap-break-word text-foreground">
                                 {team.displayName}
                             </h1>
                             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -179,7 +179,7 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                     <div className="space-y-4 border-2 border-border/15 bg-card p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 space-y-1">
-                                <p className="font-display text-lg font-semibold break-words">{submission.title}</p>
+                                <p className="font-display text-lg font-semibold wrap-break-word">{submission.title}</p>
                                 <Badge variant={submission.status === "SUBMITTED" ? "accent" : "outline"}>
                                     {submission.status}
                                 </Badge>
@@ -273,7 +273,7 @@ function DetailField({ label, value }: { label: string; value: string }) {
     return (
         <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className="text-sm break-words">{value}</p>
+            <p className="text-sm wrap-break-word">{value}</p>
         </div>
     );
 }
@@ -282,7 +282,7 @@ function TextField({ label, value }: { label: string; value: string }) {
     return (
         <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{value}</p>
+            <p className="text-sm whitespace-pre-wrap wrap-break-word text-muted-foreground">{value}</p>
         </div>
     );
 }
