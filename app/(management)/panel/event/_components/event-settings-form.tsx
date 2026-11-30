@@ -14,36 +14,35 @@ import {
     type UpsertEventSettingsInput,
     upsertEventSettingsSchema,
 } from "@/lib/contracts/event-settings";
+import { combineDateTimeInTimeZone, getDateTimeInputParts } from "@/lib/utils/date-format";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
 import { DateSection } from "./date-section";
-import { combineDateTime } from "./date-time-field";
 import { EventImagesSection } from "./event-images-section";
 import { GeneralInfoSection } from "./general-info-section";
 import { TeamConfigurationSection } from "./team-configuration-section";
 
 type Props = {
     settings: EventSettingsDTO | null;
+    defaultDate: string;
 };
 
-function toDateTime(iso: string) {
-    const d = new Date(iso);
-    return {
-        date: d,
-        time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
-    };
-}
-
-export function EventSettingsForm({ settings }: Props) {
+export function EventSettingsForm({ settings, defaultDate }: Props) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
     const [imageUrls, setImageUrls] = useState<string[]>(settings?.imageUrls ?? []);
 
-    const regOpen = settings ? toDateTime(settings.registrationOpensAt) : { date: new Date(), time: "09:00" };
-    const regClose = settings ? toDateTime(settings.registrationClosesAt) : { date: new Date(), time: "17:00" };
-    const evtStart = settings ? toDateTime(settings.startsAt) : { date: new Date(), time: "09:00" };
-    const evtEnd = settings ? toDateTime(settings.endsAt) : { date: new Date(), time: "17:00" };
-    const subOpen = settings ? toDateTime(settings.submissionOpensAt) : { date: new Date(), time: "09:00" };
-    const subDeadline = settings ? toDateTime(settings.submissionDeadline) : { date: new Date(), time: "17:00" };
+    const regOpen = settings
+        ? getDateTimeInputParts(settings.registrationOpensAt)
+        : { date: defaultDate, time: "09:00" };
+    const regClose = settings
+        ? getDateTimeInputParts(settings.registrationClosesAt)
+        : { date: defaultDate, time: "17:00" };
+    const evtStart = settings ? getDateTimeInputParts(settings.startsAt) : { date: defaultDate, time: "09:00" };
+    const evtEnd = settings ? getDateTimeInputParts(settings.endsAt) : { date: defaultDate, time: "17:00" };
+    const subOpen = settings ? getDateTimeInputParts(settings.submissionOpensAt) : { date: defaultDate, time: "09:00" };
+    const subDeadline = settings
+        ? getDateTimeInputParts(settings.submissionDeadline)
+        : { date: defaultDate, time: "17:00" };
 
     const form = useForm<UpsertEventSettingsInput>({
         // biome-ignore lint/suspicious/noExplicitAny: zodResolver preprocess causes input/output type mismatch
@@ -54,12 +53,12 @@ export function EventSettingsForm({ settings }: Props) {
             venue: settings?.venue ?? "",
             imageUrls: settings?.imageUrls ?? [],
             promoUrl: settings?.promoUrl ?? "",
-            registrationOpensAt: combineDateTime(regOpen.date, regOpen.time),
-            registrationClosesAt: combineDateTime(regClose.date, regClose.time),
-            startsAt: combineDateTime(evtStart.date, evtStart.time),
-            endsAt: combineDateTime(evtEnd.date, evtEnd.time),
-            submissionOpensAt: combineDateTime(subOpen.date, subOpen.time),
-            submissionDeadline: combineDateTime(subDeadline.date, subDeadline.time),
+            registrationOpensAt: combineDateTimeInTimeZone(regOpen.date, regOpen.time),
+            registrationClosesAt: combineDateTimeInTimeZone(regClose.date, regClose.time),
+            startsAt: combineDateTimeInTimeZone(evtStart.date, evtStart.time),
+            endsAt: combineDateTimeInTimeZone(evtEnd.date, evtEnd.time),
+            submissionOpensAt: combineDateTimeInTimeZone(subOpen.date, subOpen.time),
+            submissionDeadline: combineDateTimeInTimeZone(subDeadline.date, subDeadline.time),
             maxThaiTeams: settings?.maxThaiTeams ?? 5,
             maxInternationalTeams: settings?.maxInternationalTeams ?? 5,
             minTeamSize: settings?.minTeamSize ?? 2,

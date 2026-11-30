@@ -15,7 +15,7 @@ type DateField = {
         | "submissionOpensAt"
         | "submissionDeadline";
     label: string;
-    date: Date;
+    date: string;
     time: string;
 };
 

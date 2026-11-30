@@ -11,6 +11,7 @@ import { PosterPanel } from "@/components/poster-panel";
 import { Badge } from "@/components/ui/badge";
 import type { TeamMemberCard } from "@/lib/contracts/team-members";
 import { formatRole } from "@/lib/util";
+import { formatDateForDisplay } from "@/lib/utils/date-format";
 
 type TeamSettingsFormProps = {
     team: { displayName: string; imageUrl: string | null; loginName: string; approvalDate: string | null };
@@ -102,9 +103,7 @@ export function TeamSettingsForm({ team, members }: TeamSettingsFormProps) {
                                 <p className="font-medium text-foreground">Approved</p>
                                 <p className="text-muted-foreground">
                                     {team.approvalDate
-                                        ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(
-                                              new Date(team.approvalDate),
-                                          )
+                                        ? formatDateForDisplay(team.approvalDate)
                                         : "Approval date unavailable"}
                                 </p>
                             </div>
