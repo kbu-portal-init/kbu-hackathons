@@ -12,30 +12,37 @@ import { formatRole } from "@/lib/util";
 
 export function MemberCards({ members }: { members: TeamMemberCard[] }) {
     const [items, setItems] = useState(members);
-    const [busyId, setBusyId] = useState<string | null>(null);
+    const [pendingMemberIds, setPendingMemberIds] = useState<Set<string>>(() => new Set());
     const [downloadingId, setDownloadingId] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     async function handleGenerate(memberId: string) {
-        setBusyId(memberId);
+        setPendingMemberIds((current) => new Set(current).add(memberId));
         setError(null);
-        const result = await generateMemberCard({ memberId });
-        if (result.ok) {
-            setItems((current) =>
-                current.map((member) =>
-                    member.id === result.data.id
-                        ? {
-                              ...member,
-                              cardUrl: result.data.cardUrl,
-                              cardShareToken: result.data.cardShareToken,
-                          }
-                        : member,
-                ),
-            );
-        } else {
-            setError(result.error.message);
+        try {
+            const result = await generateMemberCard({ memberId });
+            if (result.ok) {
+                setItems((current) =>
+                    current.map((member) =>
+                        member.id === result.data.id
+                            ? {
+                                  ...member,
+                                  cardUrl: result.data.cardUrl,
+                                  cardShareToken: result.data.cardShareToken,
+                              }
+                            : member,
+                    ),
+                );
+            } else {
+                setError(result.error.message);
+            }
+        } finally {
+            setPendingMemberIds((current) => {
+                const next = new Set(current);
+                next.delete(memberId);
+                return next;
+            });
         }
-        setBusyId(null);
     }
 
     function getShareUrl(member: TeamMemberCard) {
@@ -81,7 +88,7 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                         className="flex h-full flex-col overflow-hidden border-2 border-border bg-card"
                         key={member.id}
                     >
-                        {busyId === member.id ? (
+                        {pendingMemberIds.has(member.id) ? (
                             <div className="flex aspect-1600/960 items-center justify-center bg-secondary text-secondary-foreground">
                                 Generating new card...
                             </div>
@@ -110,7 +117,7 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                                         variant="outline"
                                         size="lg"
                                         className="border-2 border-border font-display text-sm font-semibold text-foreground hover:bg-accent hover:text-accent-foreground"
-                                        disabled={busyId === member.id || downloadingId === member.id}
+                                        disabled={pendingMemberIds.has(member.id) || downloadingId === member.id}
                                         onClick={() => handleDownload(member)}
                                     >
                                         {downloadingId === member.id ? (
@@ -125,7 +132,7 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                                     <ShareButton
                                         title="KBU Hackathon 2026 participant card"
                                         url={getShareUrl(member)}
-                                        disabled={busyId === member.id}
+                                        disabled={pendingMemberIds.has(member.id)}
                                         className="border-2 border-border/20 text-sm font-semibold text-foreground hover:border-border hover:bg-accent hover:text-accent-foreground"
                                     />
                                 ) : null}
@@ -133,11 +140,11 @@ export function MemberCards({ members }: { members: TeamMemberCard[] }) {
                                     variant="default"
                                     size="lg"
                                     className="border-2 border-border bg-foreground font-display text-sm font-semibold text-background hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                                    disabled={busyId === member.id}
+                                    disabled={pendingMemberIds.has(member.id)}
                                     onClick={() => handleGenerate(member.id)}
                                 >
                                     <Sparkles />
-                                    {busyId === member.id
+                                    {pendingMemberIds.has(member.id)
                                         ? "Generating..."
                                         : member.cardUrl
                                           ? "Regenerate"
