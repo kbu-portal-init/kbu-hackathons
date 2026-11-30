@@ -75,7 +75,7 @@ export function AuditFilters({ userId, userKind, action }: Props) {
             query.set("userKind", selected?.kind ?? userKind ?? "user");
         }
         if (actionValue && actionValue !== ALL_ACTIONS) query.set("action", actionValue);
-        router.push(`${pathname}?${query}`);
+        router.replace(`${pathname}?${query}`);
     }
     function clear() {
         setSelected(undefined);
