@@ -1,10 +1,12 @@
 import { format } from "date-fns";
-import { ExternalLink, Github, Globe } from "lucide-react";
+import { ExternalLink, Github, Globe, UserRound } from "lucide-react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
 import { PanelDetailSkeleton } from "@/components/dashboard-skeletons";
+import { TeamLogo } from "@/components/team-logo";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
@@ -39,23 +41,26 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
 
     return (
         <main className="space-y-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-3 sm:items-center sm:gap-4">
-                    <BackButton fallbackHref="/panel/teams" />
-                    <div className="min-w-0 space-y-1">
-                        <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight break-words text-foreground">
-                            {team.displayName}
-                        </h1>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                            <Badge variant={team.banned ? "destructive" : "outline"}>
-                                {team.banned ? "Banned" : "Active"}
-                            </Badge>
-                            <span className="truncate">{team.loginName}</span>
+            <div className="space-y-3">
+                <BackButton fallbackHref="/panel/teams" />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-3 sm:items-center sm:gap-4">
+                        <TeamLogo imageUrl={team.imageUrl} name={team.displayName} size="large" />
+                        <div className="min-w-0 space-y-1">
+                            <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight break-words text-foreground">
+                                {team.displayName}
+                            </h1>
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                <Badge variant={team.banned ? "destructive" : "outline"}>
+                                    {team.banned ? "Banned" : "Active"}
+                                </Badge>
+                                <span className="truncate">{team.loginName}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div className="flex flex-wrap gap-2 sm:shrink-0">
-                    <TeamActions team={team} />
+                    <div className="flex flex-wrap gap-2 sm:shrink-0">
+                        <TeamActions team={team} />
+                    </div>
                 </div>
             </div>
 
@@ -100,10 +105,13 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                 <ul className="divide-y-2 divide-border/15 border-2 border-border bg-card md:hidden">
                     {team.members.map((m) => (
                         <li key={m.id} className="p-3">
-                            <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                    <p className="truncate font-medium">{m.name}</p>
-                                    <p className="text-xs text-muted-foreground">{formatRole(m.role)}</p>
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <MemberAvatar imageUrl={m.imageUrl} name={m.name} />
+                                    <div className="min-w-0">
+                                        <p className="truncate font-medium">{m.name}</p>
+                                        <p className="text-xs text-muted-foreground">{formatRole(m.role)}</p>
+                                    </div>
                                 </div>
                                 <Badge variant={m.verifiedAt ? "outline" : "accent"}>
                                     {m.verifiedAt ? "Verified" : "Pending"}
@@ -126,7 +134,12 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                         <TableBody>
                             {team.members.map((m) => (
                                 <TableRow key={m.id}>
-                                    <TableCell className="font-medium">{m.name}</TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-3">
+                                            <MemberAvatar imageUrl={m.imageUrl} name={m.name} />
+                                            <span className="font-medium">{m.name}</span>
+                                        </div>
+                                    </TableCell>
                                     <TableCell>{formatRole(m.role)}</TableCell>
                                     <TableCell className="text-muted-foreground">{m.email}</TableCell>
                                     <TableCell>
@@ -234,6 +247,25 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                 <span>Created {format(new Date(team.createdAt), "PPP")}</span>
             </div>
         </main>
+    );
+}
+
+function MemberAvatar({ imageUrl, name }: { imageUrl: string | null; name: string }) {
+    return (
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden border-2 border-border bg-accent text-accent-foreground">
+            {imageUrl ? (
+                <Image
+                    alt={`${name} profile photo`}
+                    className="size-full object-cover"
+                    height={40}
+                    src={imageUrl}
+                    unoptimized
+                    width={40}
+                />
+            ) : (
+                <UserRound aria-hidden className="size-5" />
+            )}
+        </span>
     );
 }
 
