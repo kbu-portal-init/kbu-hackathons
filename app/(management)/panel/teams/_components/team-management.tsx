@@ -1,7 +1,7 @@
 "use client";
 
-import { format } from "date-fns";
-import { Eye } from "lucide-react";
+import { cn } from "cn";
+import { Eye, ListFilter } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -16,6 +16,7 @@ import type { PaginationMeta } from "@/lib/contracts/common";
 import type { EducationProgram } from "@/lib/contracts/registration";
 import type { TeamListItem, TeamProgramCounts, TeamStatusCounts } from "@/lib/contracts/teams";
 import { formatProgram } from "@/lib/util";
+import { formatDateForDisplay } from "@/lib/utils/date-format";
 import { TeamActions } from "./team-actions";
 
 type StatusFilter = "ALL" | "ACTIVE" | "BANNED";
@@ -147,7 +148,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                             </div>
                             <p className="mt-2 truncate text-xs text-muted-foreground">
                                 {team.loginName} · {team.submissionCount} submissions ·{" "}
-                                {format(new Date(team.createdAt), "MMM d, yyyy")}
+                                {formatDateForDisplay(team.createdAt)}
                             </p>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Link
@@ -202,7 +203,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                                     <TableCell>
                                         <TeamStatusBadge team={team} />
                                     </TableCell>
-                                    <TableCell>{format(new Date(team.createdAt), "MMM d, yyyy")}</TableCell>
+                                    <TableCell>{formatDateForDisplay(team.createdAt)}</TableCell>
                                     <TableCell>
                                         <div className="flex justify-end gap-2">
                                             <Link
