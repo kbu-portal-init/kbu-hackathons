@@ -9,6 +9,7 @@ import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { approveRegistrationRequest, rejectRegistrationRequest } from "@/actions/management/registrations";
+import type { ProgramSlot } from "@/app/(public)/register/_components/types";
 import { PaginationFooter } from "@/components/pagination-footer";
 import { PanelFilterOption } from "@/components/panel-filter-option";
 import { Badge } from "@/components/ui/badge";
@@ -35,17 +36,24 @@ import {
 } from "@/lib/contracts/registration";
 import { formatProgram } from "@/lib/util";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
+import { CreateRegistrationDialog } from "./create-registration-dialog";
 
-type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+type RegistrationStatus = "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+type StatusFilter = "ALL" | RegistrationStatus;
 type ProgramFilter = "ALL" | EducationProgram;
 
 type Props = {
     items: RegistrationListItem[];
     meta: PaginationMeta;
-    status?: "PENDING" | "APPROVED" | "REJECTED";
+    status?: RegistrationStatus;
     program?: EducationProgram;
     counts: RegistrationProgramCounts;
     statusCounts: RegistrationStatusCounts;
+    creationConfig: {
+        minTeamSize: number;
+        maxTeamSize: number;
+        programSlots: ProgramSlot[];
+    } | null;
 };
 
 const statusFilters: { value: StatusFilter; label: string }[] = [
@@ -53,6 +61,7 @@ const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: "PENDING", label: "Pending" },
     { value: "APPROVED", label: "Approved" },
     { value: "REJECTED", label: "Rejected" },
+    { value: "WITHDRAWN", label: "Withdrawn" },
 ];
 
 const programTabs = [
@@ -61,7 +70,7 @@ const programTabs = [
     { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
 ] as const;
 
-export function RegistrationManagement({ items, meta, status, program, counts, statusCounts }: Props) {
+export function RegistrationManagement({ items, meta, status, program, counts, statusCounts, creationConfig }: Props) {
     const router = useRouter();
     const [rejectItem, setRejectItem] = useState<RegistrationListItem | null>(null);
     const [approveItem, setApproveItem] = useState<RegistrationListItem | null>(null);
@@ -130,6 +139,7 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
         PENDING: statusCounts.pending,
         APPROVED: statusCounts.approved,
         REJECTED: statusCounts.rejected,
+        WITHDRAWN: statusCounts.withdrawn,
     } as const;
 
     const exportParams = new URLSearchParams();
@@ -141,6 +151,10 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
 
     return (
         <>
+            <div className="flex justify-end">
+                <CreateRegistrationDialog creationConfig={creationConfig} />
+            </div>
+
             <div className="flex flex-col gap-4 md:flex-row">
                 <section aria-labelledby="program-filter-label" className="min-w-0 flex-1">
                     <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
@@ -414,7 +428,13 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                 </DialogContent>
             </Dialog>
 
-            <Dialog open={!!rejectItem} onOpenChange={(open) => !open && setRejectItem(null)}>
+            <Dialog
+                open={!!rejectItem}
+                onOpenChange={(open) => {
+                    if (!open && isPending) return;
+                    if (!open) setRejectItem(null);
+                }}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle className="font-display">Reject registration</DialogTitle>
@@ -476,6 +496,12 @@ function StatusBadge({ status }: { status: string }) {
             return <Badge variant="outline">Approved</Badge>;
         case "REJECTED":
             return <Badge variant="destructive">Rejected</Badge>;
+        case "WITHDRAWN":
+            return (
+                <Badge variant="secondary" className="border-border/15">
+                    Withdrawn
+                </Badge>
+            );
         default:
             return (
                 <Badge variant="secondary" className="border-border/15">

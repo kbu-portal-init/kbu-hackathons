@@ -90,7 +90,7 @@ export type RejectRegistrationData = { registrationId: string };
 export const listRegistrationsSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
-    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
+    status: z.enum(["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"]).optional(),
     program: educationProgramSchema.optional(),
 });
 
@@ -130,6 +130,7 @@ export type RegistrationStatusCounts = {
     pending: number;
     approved: number;
     rejected: number;
+    withdrawn: number;
 };
 
 export type RegistrationExportRow = {
@@ -170,4 +171,37 @@ export type RegistrationDetailDTO = RegistrationListItem & {
         reason: string | null;
         createdAt: string;
     }[];
+};
+
+// ── Management registration CRUD ──────────────────────────────────
+
+const applicationNotesSchema = z.string().trim().max(2000, "Application notes must not exceed 2000 characters");
+
+export const createManagementRegistrationSchema = submitRegistrationSchema.extend({
+    applicationNotes: applicationNotesSchema.nullable().optional(),
+});
+
+export type CreateManagementRegistrationInput = z.infer<typeof createManagementRegistrationSchema>;
+
+export type CreateManagementRegistrationData = SubmitRegistrationData;
+
+export const updateRegistrationSchema = z.object({
+    registrationId: z.string().min(1, "Registration ID is required"),
+    applicationNotes: applicationNotesSchema.nullable(),
+});
+
+export type UpdateRegistrationInput = z.infer<typeof updateRegistrationSchema>;
+
+export type UpdateRegistrationData = {
+    registrationId: string;
+};
+
+export const deleteRegistrationSchema = z.object({
+    registrationId: z.string().min(1, "Registration ID is required"),
+});
+
+export type DeleteRegistrationInput = z.infer<typeof deleteRegistrationSchema>;
+
+export type DeleteRegistrationData = {
+    registrationId: string;
 };

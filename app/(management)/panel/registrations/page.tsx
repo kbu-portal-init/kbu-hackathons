@@ -7,9 +7,11 @@ import {
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
 import { PanelListSkeleton } from "@/components/dashboard-skeletons";
 import type { EducationProgram } from "@/lib/contracts/registration";
+import { getEventSettings } from "@/lib/data/event-settings";
+import { countApprovedTeams } from "@/lib/data/registrations";
 import { RegistrationManagement } from "./_components/registration-management";
 
-const VALID_STATUSES = new Set(["PENDING", "APPROVED", "REJECTED"]);
+const VALID_STATUSES = new Set(["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"]);
 const VALID_PROGRAMS = new Set(["THAI_PROGRAM", "INTERNATIONAL_PROGRAM"]);
 
 export default function PanelRegistrationsPage({
@@ -41,10 +43,12 @@ async function RegistrationListContent({
     page?: string;
     program?: string;
 }) {
-    const typedStatus = VALID_STATUSES.has(status ?? "") ? (status as "PENDING" | "APPROVED" | "REJECTED") : undefined;
+    const typedStatus = VALID_STATUSES.has(status ?? "")
+        ? (status as "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN")
+        : undefined;
     const typedProgram = VALID_PROGRAMS.has(program ?? "") ? (program as EducationProgram) : undefined;
 
-    const [result, countsResult, statusCountsResult] = await Promise.all([
+    const [result, countsResult, statusCountsResult, settings] = await Promise.all([
         listRegistrationRequests({
             status: typedStatus,
             program: typedProgram,
@@ -53,6 +57,7 @@ async function RegistrationListContent({
         }),
         getRegistrationProgramCounts({ status: typedStatus }),
         getRegistrationStatusCounts({ program: typedProgram }),
+        getEventSettings(),
     ]);
 
     if (!result.ok || !countsResult.ok || !statusCountsResult.ok) {
@@ -63,11 +68,38 @@ async function RegistrationListContent({
         );
     }
 
+    let creationConfig = null;
+
+    if (settings) {
+        const [thaiApproved, internationalApproved] = await Promise.all([
+            countApprovedTeams("THAI_PROGRAM"),
+            countApprovedTeams("INTERNATIONAL_PROGRAM"),
+        ]);
+
+        creationConfig = {
+            minTeamSize: settings.minTeamSize,
+            maxTeamSize: settings.maxTeamSize,
+            programSlots: [
+                {
+                    program: "THAI_PROGRAM" as const,
+                    remaining: Math.max(0, settings.maxThaiTeams - thaiApproved),
+                    limit: settings.maxThaiTeams,
+                },
+                {
+                    program: "INTERNATIONAL_PROGRAM" as const,
+                    remaining: Math.max(0, settings.maxInternationalTeams - internationalApproved),
+                    limit: settings.maxInternationalTeams,
+                },
+            ],
+        };
+    }
+
     return (
         <RegistrationManagement
             items={result.data.items}
             meta={result.data.meta}
             status={typedStatus}
+            creationConfig={creationConfig}
             program={typedProgram}
             counts={countsResult.data}
             statusCounts={statusCountsResult.data}

@@ -201,6 +201,13 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                                     <TableCell>{team.memberCount}</TableCell>
                                     <TableCell>{team.submissionCount}</TableCell>
                                     <TableCell>
+                                        {team.archivedAt ? (
+                                            <Badge variant="secondary">Archived</Badge>
+                                        ) : team.banned ? (
+                                            <Badge variant="destructive">Banned</Badge>
+                                        ) : (
+                                            <Badge variant="outline">Active</Badge>
+                                        )}
                                         <TeamStatusBadge team={team} />
                                     </TableCell>
                                     <TableCell>{format(new Date(team.createdAt), "MMM d, yyyy")}</TableCell>
