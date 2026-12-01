@@ -19,13 +19,6 @@ import type { TeamListItem, TeamProgramCounts, TeamStatusCounts } from "@/lib/co
 import { formatProgram } from "@/lib/util";
 import { TeamActions } from "./team-actions";
 
-type Props = {
-    items: TeamListItem[];
-    meta: PaginationMeta;
-    status?: "ACTIVE" | "BANNED" | "ARCHIVED";
-};
-
-const filters = ["ALL", "ACTIVE", "BANNED", "ARCHIVED"] as const;
 type StatusFilter = "ALL" | "ACTIVE" | "BANNED";
 type ProgramFilter = "ALL" | EducationProgram;
 type FilterOption<T extends string> = { value: T; label: string };
@@ -208,9 +201,9 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                                     <TableCell>{team.memberCount}</TableCell>
                                     <TableCell>{team.submissionCount}</TableCell>
                                     <TableCell>
-                                        {item.archivedAt ? (
+                                        {team.archivedAt ? (
                                             <Badge variant="secondary">Archived</Badge>
-                                        ) : item.banned ? (
+                                        ) : team.banned ? (
                                             <Badge variant="destructive">Banned</Badge>
                                         ) : (
                                             <Badge variant="outline">Active</Badge>
