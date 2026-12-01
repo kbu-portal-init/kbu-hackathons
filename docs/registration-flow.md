@@ -61,7 +61,7 @@ Important:
 
 Each member receives a verification email.
 
-The verification link uses the application's custom `StudentEmailVerification` flow.
+The verification link uses the application's custom `StudentEmailVerification` flow and is valid for seven days from issuance. Sending a replacement link invalidates any outstanding unverified link for that member.
 
 When a member clicks the link:
 

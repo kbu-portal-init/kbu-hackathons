@@ -6,6 +6,8 @@ export const listTeamsSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
     status: z.enum(["ACTIVE", "BANNED", "ARCHIVED"]).optional(),
+    status: z.enum(["ACTIVE", "BANNED"]).optional(),
+    program: z.enum(["THAI_PROGRAM", "INTERNATIONAL_PROGRAM"]).optional(),
 });
 
 export const teamIdSchema = z.object({ teamId: z.string().min(1, "Team ID is required") });
@@ -117,6 +119,16 @@ export type ArchiveTeamData = {
 export type UnarchiveTeamData = {
     teamId: string;
     archivedAt: null;
+export type TeamProgramCounts = {
+    total: number;
+    thaiProgram: number;
+    internationalProgram: number;
+};
+
+export type TeamStatusCounts = {
+    all: number;
+    active: number;
+    banned: number;
 };
 
 export type TeamListActionResult = ListActionResult<TeamListItem>;

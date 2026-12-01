@@ -137,4 +137,18 @@ describe("server action boundaries", () => {
         const { listRegistrationRequests } = await import("@/actions/management/registrations");
         await assert.rejects(() => listRegistrationRequests({}), /redirect:\/login/);
     });
+
+    it("requires an organizer or admin for registration program counts", async () => {
+        organizerSession = null;
+        adminSession = null;
+        const { getRegistrationProgramCounts } = await import("@/actions/management/registrations");
+        await assert.rejects(() => getRegistrationProgramCounts({}), /redirect:\/login/);
+    });
+
+    it("requires an organizer or admin for registration status counts", async () => {
+        organizerSession = null;
+        adminSession = null;
+        const { getRegistrationStatusCounts } = await import("@/actions/management/registrations");
+        await assert.rejects(() => getRegistrationStatusCounts({}), /redirect:\/login/);
+    });
 });

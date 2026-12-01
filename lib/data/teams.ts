@@ -1,7 +1,13 @@
 import "server-only";
 
 import type { ListResult } from "@/lib/contracts/common";
-import type { ListTeamsInput, TeamDetailDTO, TeamListItem } from "@/lib/contracts/teams";
+import type {
+    ListTeamsInput,
+    TeamDetailDTO,
+    TeamListItem,
+    TeamProgramCounts,
+    TeamStatusCounts,
+} from "@/lib/contracts/teams";
 import { toTeamDetail, toTeamListItem } from "@/lib/mappers/teams";
 import prisma from "@/lib/prisma";
 
@@ -36,6 +42,12 @@ export async function listTeams(input: ListTeamsInput): Promise<ListResult<TeamL
                       },
                   }
                 : {}),
+        ...(input.status === "BANNED"
+            ? { user: { banned: true, OR: [{ banExpires: null }, { banExpires: { gt: now } }] } }
+            : input.status === "ACTIVE"
+              ? { user: { OR: [{ banned: false }, { banned: true, banExpires: { lte: now } }] } }
+              : {}),
+        ...(input.program ? { program: input.program } : {}),
     };
 
     const [total, records] = await Promise.all([
@@ -53,6 +65,41 @@ export async function listTeams(input: ListTeamsInput): Promise<ListResult<TeamL
         items: records.map(toTeamListItem),
         meta: { total, page, pageSize, hasNextPage: page * pageSize < total },
     };
+}
+
+export async function getTeamProgramCounts(input: Pick<ListTeamsInput, "status">): Promise<TeamProgramCounts> {
+    const now = new Date();
+    const statusWhere =
+        input.status === "BANNED"
+            ? { user: { banned: true, OR: [{ banExpires: null }, { banExpires: { gt: now } }] } }
+            : input.status === "ACTIVE"
+              ? { user: { OR: [{ banned: false }, { banned: true, banExpires: { lte: now } }] } }
+              : {};
+    const baseWhere = { registration: { status: "APPROVED" as const }, ...statusWhere };
+    const [total, thaiProgram, internationalProgram] = await Promise.all([
+        prisma.team.count({ where: baseWhere }),
+        prisma.team.count({ where: { ...baseWhere, program: "THAI_PROGRAM" } }),
+        prisma.team.count({ where: { ...baseWhere, program: "INTERNATIONAL_PROGRAM" } }),
+    ]);
+    return { total, thaiProgram, internationalProgram };
+}
+
+export async function getTeamStatusCounts(input: Pick<ListTeamsInput, "program">): Promise<TeamStatusCounts> {
+    const now = new Date();
+    const baseWhere = {
+        registration: { status: "APPROVED" as const },
+        ...(input.program ? { program: input.program } : {}),
+    };
+    const [all, banned] = await Promise.all([
+        prisma.team.count({ where: baseWhere }),
+        prisma.team.count({
+            where: {
+                ...baseWhere,
+                user: { banned: true, OR: [{ banExpires: null }, { banExpires: { gt: now } }] },
+            },
+        }),
+    ]);
+    return { all, active: all - banned, banned };
 }
 
 export async function getTeamDetail(teamId: string): Promise<TeamDetailDTO | null> {

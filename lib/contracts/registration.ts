@@ -91,9 +91,13 @@ export const listRegistrationsSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
     status: z.enum(["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"]).optional(),
+    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
+    program: educationProgramSchema.optional(),
 });
 
 export type ListRegistrationsInput = z.infer<typeof listRegistrationsSchema> & PageInput;
+
+export const exportRegistrationsSchema = listRegistrationsSchema.pick({ status: true, program: true });
 
 export const registrationIdSchema = z.object({
     registrationId: z.string().min(1),
@@ -114,6 +118,38 @@ export type RegistrationListItem = {
     leaderEmail: string;
     submittedAt: string | null;
     createdAt: string;
+};
+
+export type RegistrationProgramCounts = {
+    total: number;
+    thaiProgram: number;
+    internationalProgram: number;
+};
+
+export type RegistrationStatusCounts = {
+    all: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+};
+
+export type RegistrationExportRow = {
+    registrationId: string;
+    teamName: string;
+    loginName: string;
+    program: string;
+    status: string;
+    submittedAt: Date | null;
+    createdAt: Date | null;
+    memberName: string;
+    memberRole: string;
+    memberEmail: string;
+    emailVerified: string;
+    verifiedAt: Date | null;
+    isLeader: string;
+    applicationNotes: string;
+    latestReviewDecision: string;
+    latestReviewReason: string;
 };
 
 export type RegistrationMemberDTO = {

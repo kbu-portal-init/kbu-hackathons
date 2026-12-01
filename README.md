@@ -43,3 +43,5 @@ Open [http://localhost:3000](http://localhost:3000).
 | Uploads and Cloudflare R2 | [Storage](docs/storage.md) |
 | Production containers and deployment | [Deployment](docs/deployment.md) |
 | Branches and pull requests | [Git workflow](docs/git-workflow.md) |
+
+Production database maintenance scripts and their safety requirements are documented in the [Database guide](docs/database.md).

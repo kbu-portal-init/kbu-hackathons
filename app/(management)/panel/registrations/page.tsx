@@ -1,15 +1,24 @@
 import { Suspense } from "react";
-import { listRegistrationRequests } from "@/actions/management/registrations";
+import {
+    getRegistrationProgramCounts,
+    getRegistrationStatusCounts,
+    listRegistrationRequests,
+} from "@/actions/management/registrations";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
 import { DashboardListSkeleton } from "@/components/dashboard-skeletons";
 import { getEventSettings } from "@/lib/data/event-settings";
 import { countApprovedTeams } from "@/lib/data/registrations";
+import { PanelListSkeleton } from "@/components/dashboard-skeletons";
+import type { EducationProgram } from "@/lib/contracts/registration";
 import { RegistrationManagement } from "./_components/registration-management";
+
+const VALID_STATUSES = new Set(["PENDING", "APPROVED", "REJECTED"]);
+const VALID_PROGRAMS = new Set(["THAI_PROGRAM", "INTERNATIONAL_PROGRAM"]);
 
 export default function PanelRegistrationsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ status?: string; page?: string }>;
+    searchParams: Promise<{ status?: string; page?: string; program?: string }>;
 }) {
     return (
         <main className="space-y-8">
@@ -17,9 +26,9 @@ export default function PanelRegistrationsPage({
                 title="Registrations"
                 description="Review team applications and manage approval decisions."
             />
-            <Suspense fallback={<DashboardListSkeleton />}>
-                {searchParams.then(({ status, page }) => (
-                    <RegistrationListContent status={status} page={page} />
+            <Suspense fallback={<PanelListSkeleton statusCount={4} showExport />}>
+                {searchParams.then(({ status, page, program }) => (
+                    <RegistrationListContent status={status} page={page} program={program} />
                 ))}
             </Suspense>
         </main>
@@ -37,9 +46,30 @@ async function RegistrationListContent({ status, page }: { status?: string; page
             pageSize: 20,
         }),
         getEventSettings(),
+async function RegistrationListContent({
+    status,
+    page,
+    program,
+}: {
+    status?: string;
+    page?: string;
+    program?: string;
+}) {
+    const typedStatus = VALID_STATUSES.has(status ?? "") ? (status as "PENDING" | "APPROVED" | "REJECTED") : undefined;
+    const typedProgram = VALID_PROGRAMS.has(program ?? "") ? (program as EducationProgram) : undefined;
+
+    const [result, countsResult, statusCountsResult] = await Promise.all([
+        listRegistrationRequests({
+            status: typedStatus,
+            program: typedProgram,
+            page: page ? Number(page) : 1,
+            pageSize: 20,
+        }),
+        getRegistrationProgramCounts({ status: typedStatus }),
+        getRegistrationStatusCounts({ program: typedProgram }),
     ]);
 
-    if (!result.ok) {
+    if (!result.ok || !countsResult.ok || !statusCountsResult.ok) {
         return (
             <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
                 Failed to load registrations.
@@ -79,6 +109,9 @@ async function RegistrationListContent({ status, page }: { status?: string; page
             meta={result.data.meta}
             status={typedStatus}
             creationConfig={creationConfig}
+            program={typedProgram}
+            counts={countsResult.data}
+            statusCounts={statusCountsResult.data}
         />
     );
 }

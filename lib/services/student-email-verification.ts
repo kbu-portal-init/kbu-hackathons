@@ -8,7 +8,7 @@ import prisma from "@/lib/prisma";
 import { sendNotification } from "@/lib/services/notifications";
 import { checkVerificationRateLimit } from "@/lib/services/rate-limit";
 
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export async function sendStudentEmailVerification(teamMemberId: string, options: { rateLimit?: boolean } = {}) {
     const member = await prisma.teamMember.findUnique({

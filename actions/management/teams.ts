@@ -32,6 +32,14 @@ import {
     updateTeamSchema,
 } from "@/lib/contracts/teams";
 import { getTeamDetail, listTeams as listTeamsData } from "@/lib/data/teams";
+import type { TeamDetailDTO, TeamListItem, TeamProgramCounts, TeamStatusCounts } from "@/lib/contracts/teams";
+import { listTeamsSchema, teamIdSchema } from "@/lib/contracts/teams";
+import {
+    getTeamDetail,
+    getTeamProgramCounts as getTeamProgramCountsData,
+    getTeamStatusCounts as getTeamStatusCountsData,
+    listTeams as listTeamsData,
+} from "@/lib/data/teams";
 import { banAccount, unbanAccount } from "@/lib/services/account-banning";
 import { isNotificationDeliveryError } from "@/lib/services/notifications";
 import { sendStudentEmailVerification } from "@/lib/services/student-email-verification";
@@ -232,6 +240,38 @@ export async function listTeams(input: unknown): Promise<ListActionResult<TeamLi
         };
     }
     return { ok: true, data: await listTeamsData(parsed.data) };
+}
+
+export async function getTeamProgramCounts(input: unknown): Promise<ActionResult<TeamProgramCounts>> {
+    await requireOrganizerOrAdmin();
+    const parsed = listTeamsSchema.pick({ status: true }).safeParse(input ?? {});
+    if (!parsed.success) {
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.VALIDATION_ERROR,
+                message: "Invalid team filters",
+                fieldErrors: toFieldErrors(parsed.error),
+            },
+        };
+    }
+    return { ok: true, data: await getTeamProgramCountsData(parsed.data) };
+}
+
+export async function getTeamStatusCounts(input: unknown): Promise<ActionResult<TeamStatusCounts>> {
+    await requireOrganizerOrAdmin();
+    const parsed = listTeamsSchema.pick({ program: true }).safeParse(input ?? {});
+    if (!parsed.success) {
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.VALIDATION_ERROR,
+                message: "Invalid team filters",
+                fieldErrors: toFieldErrors(parsed.error),
+            },
+        };
+    }
+    return { ok: true, data: await getTeamStatusCountsData(parsed.data) };
 }
 
 export async function getTeam(input: unknown): Promise<ActionResult<TeamDetailDTO>> {

@@ -111,6 +111,13 @@ describe("application contracts", () => {
             false,
         );
         assert.deepEqual(listRegistrationsSchema.parse({}), { page: 1, pageSize: 20 });
+        assert.deepEqual(listRegistrationsSchema.parse({ status: "PENDING", program: "THAI_PROGRAM", page: 1 }), {
+            page: 1,
+            pageSize: 20,
+            status: "PENDING",
+            program: "THAI_PROGRAM",
+        });
+        assert.equal(listRegistrationsSchema.safeParse({ program: "INVALID" }).success, false);
     });
 
     it("validates event chronology and team-size bounds", () => {

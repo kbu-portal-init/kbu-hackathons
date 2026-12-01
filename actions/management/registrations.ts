@@ -10,6 +10,8 @@ import type {
     DeleteRegistrationData,
     RegistrationDetailDTO,
     RegistrationListItem,
+    RegistrationProgramCounts,
+    RegistrationStatusCounts,
     RejectRegistrationData,
     SubmitRegistrationData,
     UpdateRegistrationData,
@@ -24,7 +26,12 @@ import {
     submitRegistrationSchema,
     updateRegistrationSchema,
 } from "@/lib/contracts/registration";
-import { getRegistrationDetail, listRegistrations } from "@/lib/data/registrations";
+import {
+    getRegistrationDetail,
+    getRegistrationProgramCounts as getRegistrationProgramCountsData,
+    getRegistrationStatusCounts as getRegistrationStatusCountsData,
+    listRegistrations,
+} from "@/lib/data/registrations";
 import prisma from "@/lib/prisma";
 import {
     approveRegistration as approveRegistrationService,
@@ -184,6 +191,38 @@ export async function listRegistrationRequests(input: unknown): Promise<ListActi
             },
         };
     }
+}
+
+export async function getRegistrationProgramCounts(input: unknown): Promise<ActionResult<RegistrationProgramCounts>> {
+    await requireOrganizerOrAdmin();
+    const parsed = listRegistrationsSchema.pick({ status: true }).safeParse(input ?? {});
+    if (!parsed.success) {
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.VALIDATION_ERROR,
+                message: "Invalid filters",
+                fieldErrors: toFieldErrors(parsed.error),
+            },
+        };
+    }
+    return { ok: true, data: await getRegistrationProgramCountsData(parsed.data) };
+}
+
+export async function getRegistrationStatusCounts(input: unknown): Promise<ActionResult<RegistrationStatusCounts>> {
+    await requireOrganizerOrAdmin();
+    const parsed = listRegistrationsSchema.pick({ program: true }).safeParse(input ?? {});
+    if (!parsed.success) {
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.VALIDATION_ERROR,
+                message: "Invalid filters",
+                fieldErrors: toFieldErrors(parsed.error),
+            },
+        };
+    }
+    return { ok: true, data: await getRegistrationStatusCountsData(parsed.data) };
 }
 
 export async function getRegistrationRequest(input: unknown): Promise<ActionResult<RegistrationDetailDTO>> {
