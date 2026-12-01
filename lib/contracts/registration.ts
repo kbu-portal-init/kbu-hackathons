@@ -91,7 +91,6 @@ export const listRegistrationsSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
     status: z.enum(["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"]).optional(),
-    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
     program: educationProgramSchema.optional(),
 });
 
@@ -131,6 +130,7 @@ export type RegistrationStatusCounts = {
     pending: number;
     approved: number;
     rejected: number;
+    withdrawn: number;
 };
 
 export type RegistrationExportRow = {

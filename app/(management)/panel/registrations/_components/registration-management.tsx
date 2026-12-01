@@ -39,12 +39,16 @@ import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
 import { CreateRegistrationDialog } from "./create-registration-dialog";
 
 type RegistrationStatus = "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+type StatusFilter = "ALL" | RegistrationStatus;
+type ProgramFilter = "ALL" | EducationProgram;
 
-type RegistrationFilter = "ALL" | RegistrationStatus;
 type Props = {
     items: RegistrationListItem[];
     meta: PaginationMeta;
     status?: RegistrationStatus;
+    program?: EducationProgram;
+    counts: RegistrationProgramCounts;
+    statusCounts: RegistrationStatusCounts;
     creationConfig: {
         minTeamSize: number;
         maxTeamSize: number;
@@ -52,28 +56,12 @@ type Props = {
     } | null;
 };
 
-const statusFilters = ["ALL", "PENDING", "APPROVED", "REJECTED", "WITHDRAWN"] as const;
-
-export function RegistrationManagement({ items, meta, status, creationConfig }: Props) {
-    const router = useRouter();
-    const [statusFilter, setStatusFilter] = useState<RegistrationFilter>(status ?? "ALL");
-type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
-type ProgramFilter = "ALL" | EducationProgram;
-
-type Props = {
-    items: RegistrationListItem[];
-    meta: PaginationMeta;
-    status?: "PENDING" | "APPROVED" | "REJECTED";
-    program?: EducationProgram;
-    counts: RegistrationProgramCounts;
-    statusCounts: RegistrationStatusCounts;
-};
-
 const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: "ALL", label: "All" },
     { value: "PENDING", label: "Pending" },
     { value: "APPROVED", label: "Approved" },
     { value: "REJECTED", label: "Rejected" },
+    { value: "WITHDRAWN", label: "Withdrawn" },
 ];
 
 const programTabs = [
@@ -82,7 +70,7 @@ const programTabs = [
     { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
 ] as const;
 
-export function RegistrationManagement({ items, meta, status, program, counts, statusCounts }: Props) {
+export function RegistrationManagement({ items, meta, status, program, counts, statusCounts, creationConfig }: Props) {
     const router = useRouter();
     const [rejectItem, setRejectItem] = useState<RegistrationListItem | null>(null);
     const [approveItem, setApproveItem] = useState<RegistrationListItem | null>(null);
@@ -135,14 +123,6 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
         });
     };
 
-    const handleFilterChange = (nextStatus: RegistrationFilter) => {
-        setStatusFilter(nextStatus);
-
-        const params = new URLSearchParams();
-        if (nextStatus !== "ALL") params.set("status", nextStatus);
-        params.set("page", "1");
-
-        router.push(`/panel/registrations?${params.toString()}`);
     const openReject = (item: RegistrationListItem) => {
         rejectForm.reset({ registrationId: item.id, reason: "" });
         setRejectItem(item);
@@ -159,6 +139,7 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
         PENDING: statusCounts.pending,
         APPROVED: statusCounts.approved,
         REJECTED: statusCounts.rejected,
+        WITHDRAWN: statusCounts.withdrawn,
     } as const;
 
     const exportParams = new URLSearchParams();
@@ -170,26 +151,10 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
 
     return (
         <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    {statusFilters.map((s) => (
-                        <Button
-                            key={s}
-                            variant={statusFilter === s ? "default" : "outline"}
-                            size="sm"
-                            className={
-                                statusFilter === s
-                                    ? "border-2 border-border bg-foreground font-display text-xs font-semibold text-background hover:bg-foreground"
-                                    : "border-2 border-border/20 font-display text-xs font-semibold text-foreground hover:bg-accent hover:text-accent-foreground"
-                            }
-                            onClick={() => handleFilterChange(s)}
-                        >
-                            {s.charAt(0) + s.slice(1).toLowerCase()}
-                        </Button>
-                    ))}
-                </div>
-
+            <div className="flex justify-end">
                 <CreateRegistrationDialog creationConfig={creationConfig} />
+            </div>
+
             <div className="flex flex-col gap-4 md:flex-row">
                 <section aria-labelledby="program-filter-label" className="min-w-0 flex-1">
                     <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">

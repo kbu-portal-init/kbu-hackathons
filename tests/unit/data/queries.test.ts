@@ -106,6 +106,7 @@ describe("data query boundaries", () => {
                 return [
                     { status: "PENDING", _count: { _all: 2 } },
                     { status: "APPROVED", _count: { _all: 5 } },
+                    { status: "WITHDRAWN", _count: { _all: 4 } },
                 ];
             }) as unknown as typeof prisma.registration.groupBy;
 
@@ -130,7 +131,7 @@ describe("data query boundaries", () => {
             ]);
 
             const statusCounts = await registrations.getRegistrationStatusCounts({ program: "THAI_PROGRAM" });
-            assert.deepEqual(statusCounts, { all: 7, pending: 2, approved: 5, rejected: 0 });
+            assert.deepEqual(statusCounts, { all: 11, pending: 2, approved: 5, rejected: 0, withdrawn: 4 });
             assert.deepEqual(groupByArgs, {
                 by: ["status"],
                 where: { team: { is: { program: "THAI_PROGRAM" } } },

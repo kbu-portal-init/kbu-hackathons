@@ -21,6 +21,8 @@ import type {
     ArchiveTeamData,
     TeamDetailDTO,
     TeamListItem,
+    TeamProgramCounts,
+    TeamStatusCounts,
     UnarchiveTeamData,
     UpdateTeamData,
 } from "@/lib/contracts/teams";
@@ -31,9 +33,6 @@ import {
     unarchiveTeamSchema,
     updateTeamSchema,
 } from "@/lib/contracts/teams";
-import { getTeamDetail, listTeams as listTeamsData } from "@/lib/data/teams";
-import type { TeamDetailDTO, TeamListItem, TeamProgramCounts, TeamStatusCounts } from "@/lib/contracts/teams";
-import { listTeamsSchema, teamIdSchema } from "@/lib/contracts/teams";
 import {
     getTeamDetail,
     getTeamProgramCounts as getTeamProgramCountsData,
