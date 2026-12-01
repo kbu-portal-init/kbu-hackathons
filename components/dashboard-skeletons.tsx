@@ -205,36 +205,35 @@ export function DashboardStatGridSkeleton({
 }
 
 export function PanelListSkeleton({
-    statusCount = 4,
+    showCreate = false,
     showExport = false,
 }: {
-    statusCount?: number;
+    showCreate?: boolean;
     showExport?: boolean;
 }) {
     return (
         <StatusRegion label="Loading list">
             <div className="space-y-4">
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-32 bg-foreground/10" />
-                    <div className="grid grid-cols-3 gap-2">
-                        {["one", "two", "three"].map((key) => (
-                            <Skeleton className="h-11 w-full bg-foreground/10" key={key} />
-                        ))}
+                {showCreate ? (
+                    <div className="flex justify-end">
+                        <Skeleton className="h-11 w-44 bg-foreground/10" />
                     </div>
-                </div>
+                ) : null}
 
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-16 bg-foreground/10" />
-                    <div className="flex gap-2">
-                        {Array.from({ length: statusCount }, (_, index) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder
-                            <Skeleton className="h-11 w-24 bg-foreground/10" key={index} />
-                        ))}
-                    </div>
+                <div className="flex flex-col gap-4 md:flex-row">
+                    <section className="min-w-0 flex-1">
+                        <Skeleton className="mb-2 h-4 w-20 bg-foreground/10" />
+                        <Skeleton className="h-11 w-full bg-foreground/10" />
+                    </section>
+                    <section className="min-w-0 flex-1">
+                        <Skeleton className="mb-2 h-4 w-16 bg-foreground/10" />
+                        <Skeleton className="h-11 w-full bg-foreground/10" />
+                    </section>
                 </div>
 
                 {showExport ? (
-                    <div className="flex justify-end">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                        <Skeleton className="h-4 w-56 bg-foreground/10 sm:mr-auto" />
                         <Skeleton className="h-11 w-full bg-foreground/10 sm:w-36" />
                     </div>
                 ) : null}

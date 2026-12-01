@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
 import Link from "next/link";
@@ -62,7 +61,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
 
     return (
         <>
-            <div className={cn("flex flex-col gap-3 md:flex-row", isNavigating && "opacity-60")}>
+            <div className="flex flex-col gap-4 md:flex-row">
                 <section className="min-w-0 flex-1">
                     <Label
                         htmlFor="program-filter"
@@ -201,13 +200,6 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                                     <TableCell>{team.memberCount}</TableCell>
                                     <TableCell>{team.submissionCount}</TableCell>
                                     <TableCell>
-                                        {team.archivedAt ? (
-                                            <Badge variant="secondary">Archived</Badge>
-                                        ) : team.banned ? (
-                                            <Badge variant="destructive">Banned</Badge>
-                                        ) : (
-                                            <Badge variant="outline">Active</Badge>
-                                        )}
                                         <TeamStatusBadge team={team} />
                                     </TableCell>
                                     <TableCell>{format(new Date(team.createdAt), "MMM d, yyyy")}</TableCell>
@@ -255,6 +247,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
 }
 
 function TeamStatusBadge({ team }: { team: TeamListItem }) {
+    if (team.archivedAt) return <Badge variant="secondary">Archived</Badge>;
     if (team.banned) return <Badge variant="destructive">Banned</Badge>;
     return <Badge variant="outline">Active</Badge>;
 }
