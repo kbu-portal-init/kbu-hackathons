@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
 import Link from "next/link";
@@ -62,7 +61,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
 
     return (
         <>
-            <div className={cn("flex flex-col gap-3 md:flex-row", isNavigating && "opacity-60")}>
+            <div className="flex flex-col gap-4 md:flex-row">
                 <section className="min-w-0 flex-1">
                     <Label
                         htmlFor="program-filter"
