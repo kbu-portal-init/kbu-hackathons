@@ -8,6 +8,7 @@ import { ConfirmActionAlertDialog } from "@/components/confirm-action-alert-dial
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { AuditLogListItem } from "@/lib/contracts/audits";
+import { formatDateTimeForDisplay } from "@/lib/utils/date-format";
 
 export function AuditLogTable({ items }: { items: AuditLogListItem[] }) {
     const router = useRouter();
@@ -49,7 +50,7 @@ export function AuditLogTable({ items }: { items: AuditLogListItem[] }) {
                         items.map((item) => (
                             <TableRow className="hover:bg-accent/20" key={item.id}>
                                 <TableCell className="whitespace-nowrap">
-                                    {new Date(item.createdAt).toLocaleString()}
+                                    {formatDateTimeForDisplay(item.createdAt)}
                                 </TableCell>
                                 <TableCell>
                                     {item.actor ? (

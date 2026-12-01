@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getEventSettings } from "@/actions/management/event-settings";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
 import { DashboardFormSkeleton } from "@/components/dashboard-skeletons";
+import { getDateInputValue } from "@/lib/utils/date-format";
 import { EventScheduleLoader } from "./_components/event-schedule-loader";
 import { EventSettingsForm } from "./_components/event-settings-form";
 
@@ -33,5 +34,11 @@ async function EventSettingsContent() {
         );
     }
 
-    return <EventSettingsForm key={result.data?.updatedAt} settings={result.data} />;
+    return (
+        <EventSettingsForm
+            key={result.data?.updatedAt}
+            settings={result.data}
+            defaultDate={getDateInputValue(new Date())}
+        />
+    );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import { enUS } from "date-fns/locale";
 import { CalendarIcon, Clock } from "lucide-react";
 import { useState } from "react";
 import type { Control } from "react-hook-form";
@@ -11,6 +11,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { UpsertEventSettingsInput } from "@/lib/contracts/event-settings";
+import { combineDateTimeInTimeZone, formatDateForDisplay, formatTimeForDisplay } from "@/lib/utils/date-format";
 
 type Props = {
     name:
@@ -22,28 +23,26 @@ type Props = {
         | "submissionDeadline";
     label: string;
     control: Control<UpsertEventSettingsInput>;
-    defaultDate: Date;
+    defaultDate: string;
     defaultTime: string;
 };
 
-export function combineDateTime(date: Date, time: string): Date {
-    const [h, m] = time.split(":").map(Number);
-    const d = new Date(date);
-    d.setHours(h, m, 0, 0);
-    return d;
+function getLocalCalendarDate(date: string): Date {
+    const [year, month, day] = date.split("-").map(Number);
+    return new Date(year, month - 1, day);
 }
 
-function formatTime12(time: string): string {
-    const [h, m] = time.split(":").map(Number);
-    return new Date(0, 0, 0, h, m).toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-    });
+function toDateInputValue(date: Date): string {
+    const year = String(date.getFullYear()).padStart(4, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 }
 
 export function DateTimeField({ name, label, control, defaultDate, defaultTime }: Props) {
-    const [date, setDate] = useState<Date>(defaultDate);
+    const [date, setDate] = useState(defaultDate);
     const [time, setTime] = useState(defaultTime);
+    const selectedDate = getLocalCalendarDate(date);
 
     return (
         <Controller
@@ -63,20 +62,24 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
                             }
                         >
                             <CalendarIcon data-icon="inline-start" className="shrink-0 text-muted-foreground" />
-                            <span className="flex-1 truncate">
-                                {date ? format(date, "MMM d, yyyy") : "Pick a date"}
+                            <span className="flex-1 truncate">{formatDateForDisplay(date)}</span>
+                            <span className="shrink-0 text-muted-foreground">
+                                {time ? formatTimeForDisplay(time) : "Select time"}
                             </span>
-                            <span className="shrink-0 text-muted-foreground">{formatTime12(time)}</span>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                             <div className="sm:flex">
                                 <Calendar
                                     mode="single"
-                                    selected={date}
+                                    locale={enUS}
+                                    selected={selectedDate}
                                     onSelect={(selected) => {
                                         if (selected) {
-                                            setDate(selected);
-                                            field.onChange(combineDateTime(selected, time));
+                                            const selectedDateValue = toDateInputValue(selected);
+                                            setDate(selectedDateValue);
+                                            if (time) {
+                                                field.onChange(combineDateTimeInTimeZone(selectedDateValue, time));
+                                            }
                                         }
                                     }}
                                 />
@@ -88,10 +91,11 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
                                     <Input
                                         type="time"
                                         value={time}
+                                        required
                                         onChange={(e) => {
                                             const t = e.target.value;
                                             setTime(t);
-                                            field.onChange(combineDateTime(date, t));
+                                            if (t) field.onChange(combineDateTimeInTimeZone(date, t));
                                         }}
                                         className="mt-2 h-8 text-xs"
                                     />
