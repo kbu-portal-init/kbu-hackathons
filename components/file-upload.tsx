@@ -46,6 +46,7 @@ type FileUploadProps = {
 type UploadedFile = {
     key: string;
     publicUrl: string;
+    deleteToken?: string;
 };
 
 export function FileUpload({
@@ -172,7 +173,9 @@ export function FileUpload({
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         key: uploadedFile.key,
-                        ...(category === "management-member-profile-image" && uploadContext ? uploadContext : {}),
+                        ...(category === "management-member-profile-image" && uploadContext
+                            ? { ...uploadContext, deleteToken: uploadedFile.deleteToken }
+                            : {}),
                     }),
                 });
 

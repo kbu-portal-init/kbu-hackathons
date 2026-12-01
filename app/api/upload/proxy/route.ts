@@ -6,6 +6,7 @@ import { requireAdmin, requireApprovedTeam, requireOrganizerOrAdmin } from "@/li
 import { ALLOWED_IMAGE_TYPES, ALLOWED_SUBMISSION_TYPES, MAX_FILE_SIZE, MAX_IMAGE_SIZE } from "@/lib/contracts/storage";
 import prisma from "@/lib/prisma";
 import { isR2Configured, R2_BUCKET, R2_PUBLIC_URL, r2 } from "@/lib/r2";
+import { createManagementUploadDeleteToken } from "@/lib/services/upload-delete-token";
 import { toFieldErrors } from "@/lib/validation/zod";
 
 const proxySchema = z.object({
@@ -182,6 +183,10 @@ export async function POST(request: NextRequest) {
                 : category === "organizer-profile-image"
                   ? `uploads/organizers/${owner}/${crypto.randomUUID()}.${extension}`
                   : `uploads/${owner}/${crypto.randomUUID()}.${extension}`;
+        const deleteToken =
+            category === "management-member-profile-image" && typeof memberId === "string"
+                ? createManagementUploadDeleteToken({ key, teamId: owner, memberId })
+                : undefined;
 
         await r2.send(
             new PutObjectCommand({
@@ -196,6 +201,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
             key,
             publicUrl: `${R2_PUBLIC_URL}/${key}`,
+            ...(deleteToken ? { deleteToken } : {}),
         });
     } catch (err) {
         console.error("Upload proxy error:", err);

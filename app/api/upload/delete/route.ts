@@ -2,13 +2,16 @@
 import { z } from "zod";
 import { requireAdmin, requireApprovedTeam, requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { deleteObjectSchema } from "@/lib/contracts/storage";
+import prisma from "@/lib/prisma";
 import { deleteObject } from "@/lib/services/storage";
+import { verifyManagementUploadDeleteToken } from "@/lib/services/upload-delete-token";
 import { toFieldErrors } from "@/lib/validation/zod";
 
 const deleteRequestSchema = deleteObjectSchema
     .extend({
         teamId: z.string().trim().min(1).optional(),
         memberId: z.string().trim().min(1).optional(),
+        deleteToken: z.string().max(128).optional(),
     })
     .superRefine((data, context) => {
         if (Boolean(data.teamId) !== Boolean(data.memberId)) {
@@ -49,7 +52,11 @@ async function getUploadOwner(key: string) {
 async function getManagementMemberUploadOwner(teamId: string) {
     try {
         await requireOrganizerOrAdmin();
-        return teamId;
+        const team = await prisma.team.findUnique({
+            where: { id: teamId },
+            select: { id: true },
+        });
+        return team?.id ?? null;
     } catch {
         return null;
     }
@@ -73,7 +80,7 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    const { key, teamId, memberId } = parsed.data;
+    const { key, teamId, memberId, deleteToken } = parsed.data;
 
     let owner: string | null;
 
@@ -85,6 +92,10 @@ export async function POST(request: NextRequest) {
         }
 
         if (!key.startsWith(`uploads/${owner}/`)) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        if (!verifyManagementUploadDeleteToken(deleteToken, { key, teamId: owner, memberId })) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
     } else {

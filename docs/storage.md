@@ -11,6 +11,7 @@ Uploads use `app/api/upload/proxy` and `app/api/upload/delete`. The browser send
 ## Security rules
 
 - Services must enforce key ownership and never trust a client-provided URL or key outside the authorized prefix.
+- Management member-image upload cancellation uses a one-hour signed token bound to the exact team, member, and object key. The token remains valid for cleanup if the member record is deleted after upload.
 - Event image URLs are saved separately through event settings; storage deletion does not update database URL arrays.
 
 ## Environment variables

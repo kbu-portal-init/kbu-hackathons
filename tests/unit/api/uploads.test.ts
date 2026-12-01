@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
 import { mockModule as mock } from "@/tests/helpers/mocks";
 
+process.env.BETTER_AUTH_SECRET = "unit-test-better-auth-secret-with-sufficient-length";
+
 let access: "none" | "team" | "staff" | "admin" = "none";
 let deleteResult: { ok: true; data: { ok: true } } | { ok: false; error: { message: string } } = {
     ok: true,
@@ -17,6 +19,7 @@ let memberRecord: { id: string; teamId: string } | null = {
     id: "member-1",
     teamId: "team-1",
 };
+let teamRecord: { id: string } | null = { id: "team-1" };
 
 mock("@/lib/r2", {
     isR2Configured: () => true,
@@ -48,6 +51,10 @@ mock("@/lib/auth/guards", {
 mock("@/lib/prisma", {
     __esModule: true,
     default: {
+        team: {
+            findUnique: async ({ where }: { where: { id: string } }) =>
+                teamRecord?.id === where.id ? { id: teamRecord.id } : null,
+        },
         teamMember: {
             findFirst: async ({ where }: { where: { id: string; teamId: string } }) => {
                 if (memberRecord?.id !== where.id || memberRecord.teamId !== where.teamId) {
@@ -81,6 +88,7 @@ beforeEach(() => {
     uploadedKey = undefined;
     deleteResult = { ok: true, data: { ok: true } };
     memberRecord = { id: "member-1", teamId: "team-1" };
+    teamRecord = { id: "team-1" };
 });
 
 function uploadRequest(file?: File, category?: string, context?: { teamId: string; memberId: string }) {
@@ -300,14 +308,27 @@ describe("upload API routes", () => {
     it("allows organizers and admins to delete verified team member uploads", async () => {
         access = "staff";
 
+        const uploadResponse = await uploadPost(
+            uploadRequest(
+                new File([tinyPng()], "avatar.png", { type: "image/png" }),
+                "management-member-profile-image",
+                { teamId: "team-1", memberId: "member-1" },
+            ) as never,
+        );
+        assert.equal(uploadResponse.status, 200);
+        const uploaded = (await uploadResponse.json()) as { key: string; deleteToken: string };
+        assert.equal(typeof uploaded.deleteToken, "string");
+        const body = {
+            key: uploaded.key,
+            teamId: "team-1",
+            memberId: "member-1",
+            deleteToken: uploaded.deleteToken,
+        };
+
         let response = await deletePost(
             new Request("https://example.test/api/upload/delete", {
                 method: "POST",
-                body: JSON.stringify({
-                    key: "uploads/team-1/member-avatar.webp",
-                    teamId: "team-1",
-                    memberId: "member-1",
-                }),
+                body: JSON.stringify(body),
             }) as never,
         );
 
@@ -320,11 +341,7 @@ describe("upload API routes", () => {
         response = await deletePost(
             new Request("https://example.test/api/upload/delete", {
                 method: "POST",
-                body: JSON.stringify({
-                    key: "uploads/team-1/member-avatar.webp",
-                    teamId: "team-1",
-                    memberId: "member-1",
-                }),
+                body: JSON.stringify(body),
             }) as never,
         );
 
@@ -333,10 +350,21 @@ describe("upload API routes", () => {
     });
 
     it("rejects unauthorized users but allows staff cleanup after member deletion", async () => {
+        access = "staff";
+        const uploadResponse = await uploadPost(
+            uploadRequest(
+                new File([tinyPng()], "avatar.png", { type: "image/png" }),
+                "management-member-profile-image",
+                { teamId: "team-1", memberId: "member-1" },
+            ) as never,
+        );
+        assert.equal(uploadResponse.status, 200);
+        const uploaded = (await uploadResponse.json()) as { key: string; deleteToken: string };
         const body = {
-            key: "uploads/team-1/member-avatar.webp",
+            key: uploaded.key,
             teamId: "team-1",
             memberId: "member-1",
+            deleteToken: uploaded.deleteToken,
         };
 
         access = "team";
@@ -365,8 +393,45 @@ describe("upload API routes", () => {
         assert.equal(deletedOwner, "team-1");
     });
 
+    it("rejects management deletion when the token is bound to another object key", async () => {
+        access = "staff";
+        const uploadResponse = await uploadPost(
+            uploadRequest(
+                new File([tinyPng()], "avatar.png", { type: "image/png" }),
+                "management-member-profile-image",
+                { teamId: "team-1", memberId: "member-1" },
+            ) as never,
+        );
+        assert.equal(uploadResponse.status, 200);
+        const uploaded = (await uploadResponse.json()) as { deleteToken: string };
+
+        const response = await deletePost(
+            new Request("https://example.test/api/upload/delete", {
+                method: "POST",
+                body: JSON.stringify({
+                    key: "uploads/team-1/another-member-avatar.webp",
+                    teamId: "team-1",
+                    memberId: "member-1",
+                    deleteToken: uploaded.deleteToken,
+                }),
+            }) as never,
+        );
+
+        assert.equal(response.status, 401);
+        assert.equal(deletedOwner, undefined);
+    });
+
     it("rejects management deletion when the storage key belongs to another team", async () => {
         access = "staff";
+        const uploadResponse = await uploadPost(
+            uploadRequest(
+                new File([tinyPng()], "avatar.png", { type: "image/png" }),
+                "management-member-profile-image",
+                { teamId: "team-1", memberId: "member-1" },
+            ) as never,
+        );
+        assert.equal(uploadResponse.status, 200);
+        const uploaded = (await uploadResponse.json()) as { deleteToken: string };
 
         const response = await deletePost(
             new Request("https://example.test/api/upload/delete", {
@@ -375,6 +440,36 @@ describe("upload API routes", () => {
                     key: "uploads/team-2/member-avatar.webp",
                     teamId: "team-1",
                     memberId: "member-1",
+                    deleteToken: uploaded.deleteToken,
+                }),
+            }) as never,
+        );
+
+        assert.equal(response.status, 401);
+        assert.equal(deletedOwner, undefined);
+    });
+
+    it("rejects management deletion for a team that does not exist", async () => {
+        access = "staff";
+        const uploadResponse = await uploadPost(
+            uploadRequest(
+                new File([tinyPng()], "avatar.png", { type: "image/png" }),
+                "management-member-profile-image",
+                { teamId: "team-1", memberId: "member-1" },
+            ) as never,
+        );
+        assert.equal(uploadResponse.status, 200);
+        const uploaded = (await uploadResponse.json()) as { key: string; deleteToken: string };
+        teamRecord = null;
+
+        const response = await deletePost(
+            new Request("https://example.test/api/upload/delete", {
+                method: "POST",
+                body: JSON.stringify({
+                    key: uploaded.key,
+                    teamId: "team-1",
+                    memberId: "member-1",
+                    deleteToken: uploaded.deleteToken,
                 }),
             }) as never,
         );

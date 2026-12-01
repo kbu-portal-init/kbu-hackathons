@@ -7,6 +7,7 @@ type UploadState = "idle" | "uploading" | "done" | "error";
 type UploadResult = {
     key: string;
     publicUrl: string;
+    deleteToken?: string;
 };
 
 type UploadContext = {
@@ -59,9 +60,9 @@ export function useUpload() {
                     throw new Error(err.error || "Upload failed");
                 }
 
-                const { key, publicUrl } = await res.json();
+                const { key, publicUrl, deleteToken } = await res.json();
                 setState("done");
-                return { key, publicUrl };
+                return { key, publicUrl, ...(typeof deleteToken === "string" ? { deleteToken } : {}) };
             } catch (err) {
                 setState("error");
                 const message = err instanceof Error ? err.message : "Upload failed";
