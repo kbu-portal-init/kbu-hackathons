@@ -16,7 +16,7 @@ export default function PanelTeamsPage({
     return (
         <main className="space-y-8">
             <DashboardPageHeader title="All teams" description="Browse approved teams and monitor their submissions." />
-            <Suspense fallback={<PanelListSkeleton statusCount={3} />}>
+            <Suspense fallback={<PanelListSkeleton />}>
                 {searchParams.then(({ page, status, program }) => (
                     <TeamListContent page={page} status={status} program={program} />
                 ))}

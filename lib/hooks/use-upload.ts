@@ -7,6 +7,12 @@ type UploadState = "idle" | "uploading" | "done" | "error";
 type UploadResult = {
     key: string;
     publicUrl: string;
+    deleteToken?: string;
+};
+
+type UploadContext = {
+    teamId: string;
+    memberId: string;
 };
 
 export function useUpload() {
@@ -23,7 +29,9 @@ export function useUpload() {
                 | "admin-profile-image"
                 | "organizer-profile-image"
                 | "announcement-image"
-                | "member-profile-image",
+                | "member-profile-image"
+                | "management-member-profile-image",
+            context?: UploadContext,
         ): Promise<UploadResult | null> => {
             setState("uploading");
             setError(null);
@@ -32,6 +40,15 @@ export function useUpload() {
                 const formData = new FormData();
                 formData.append("file", file);
                 formData.append("category", category);
+
+                if (category === "management-member-profile-image") {
+                    if (!context) {
+                        throw new Error("Team and member context is required for management uploads.");
+                    }
+
+                    formData.append("teamId", context.teamId);
+                    formData.append("memberId", context.memberId);
+                }
 
                 const res = await fetch("/api/upload/proxy", {
                     method: "POST",
@@ -43,9 +60,9 @@ export function useUpload() {
                     throw new Error(err.error || "Upload failed");
                 }
 
-                const { key, publicUrl } = await res.json();
+                const { key, publicUrl, deleteToken } = await res.json();
                 setState("done");
-                return { key, publicUrl };
+                return { key, publicUrl, ...(typeof deleteToken === "string" ? { deleteToken } : {}) };
             } catch (err) {
                 setState("error");
                 const message = err instanceof Error ? err.message : "Upload failed";
