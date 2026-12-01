@@ -460,6 +460,52 @@ export const messages = {
                         "Potential impact",
                     ],
                 },
+                pitch: {
+                    title: "Pitching your prototype",
+                    lead: "Use the published judging criteria to shape a clear story, and adapt this outline to your project.",
+                    recommendation:
+                        "Suggested format, pending organizer confirmation. This is not a confirmed event rule, so adjust the timing and order to fit your project.",
+                    sections: [
+                        {
+                            time: "0:00–0:45",
+                            title: "Problem and target users",
+                            description: "Name the problem, who experiences it, and why it matters.",
+                        },
+                        {
+                            time: "0:45–1:30",
+                            title: "Proposed solution and its usefulness",
+                            description: "Show how your approach helps those users and why it is useful.",
+                        },
+                        {
+                            time: "1:30–3:15",
+                            title: "Prototype walkthrough or demonstration",
+                            description: "Demonstrate the main flow and the quality of what your team built.",
+                        },
+                        {
+                            time: "3:15–4:15",
+                            title: "Technical approach and creative choices",
+                            description: "Explain key technology choices and what makes your approach original.",
+                        },
+                        {
+                            time: "4:15–5:00",
+                            title: "Potential impact and closing summary",
+                            description:
+                                "Describe who could benefit, the difference it could make, and leave one clear takeaway.",
+                        },
+                    ],
+                    qAndA: {
+                        time: "5:00–7:00",
+                        title: "Questions and answers",
+                        lead: "Prepare to discuss the same published judging criteria.",
+                        tips: [
+                            "Explain why you chose the problem and how your solution addresses users' needs.",
+                            "Be ready to walk through the prototype and discuss technical or creative choices.",
+                            "Describe the potential impact, and be open about limitations or unfinished parts.",
+                        ],
+                        answerAdvice:
+                            "Answer the question directly, then add a brief example. If you do not know, say so and explain how you would find out.",
+                    },
+                },
                 submission: {
                     title: "Submission guide",
                     lead: "Submit from the team workspace during the submission window.",
@@ -948,8 +994,7 @@ export const messages = {
             },
             schedule: {
                 title: "กำหนดการกิจกรรม",
-                description:
-                    "เปิดรับสมัครในเดือนพฤศจิกายน และแฮกกาธอนจัดต่อเนื่องสองวันในเดือนธันวาคม ตารางเวลาด้านล่างเป็นเพียงแนวทางและอาจเปลี่ยนแปลงได้",
+                description: "ตารางเวลาด้านล่างเป็นเพียงแนวทางและอาจเปลี่ยนแปลงได้",
 
                 registrationLabel: "เปิดรับสมัคร",
                 day1Label: "วันที่ 1",
@@ -1018,6 +1063,51 @@ export const messages = {
                         "ความชัดเจนของการอธิบายและการสาธิต",
                         "ผลกระทบที่อาจเกิดขึ้น",
                     ],
+                },
+                pitch: {
+                    title: "แนวทางการนำเสนอผลงาน",
+                    lead: "ใช้เกณฑ์การตัดสินที่ประกาศไว้ช่วยเรียบเรียงเรื่องราวให้ชัดเจน และปรับแนวทางนี้ให้เหมาะกับโครงงานของทีม",
+                    recommendation:
+                        "รูปแบบที่แนะนำนี้อยู่ระหว่างรอการยืนยันจากผู้จัดงาน จึงยังไม่ใช่กติกาของกิจกรรม ทีมสามารถปรับเวลาและลำดับให้เหมาะกับโครงงานได้",
+                    sections: [
+                        {
+                            time: "0:00–0:45",
+                            title: "ปัญหาและกลุ่มผู้ใช้งานเป้าหมาย",
+                            description: "อธิบายปัญหา ใครได้รับผลกระทบ และเหตุใดจึงสำคัญ",
+                        },
+                        {
+                            time: "0:45–1:30",
+                            title: "แนวทางแก้ไขและประโยชน์",
+                            description: "แสดงให้เห็นว่าแนวทางนี้ช่วยผู้ใช้งานอย่างไรและมีประโยชน์อย่างไร",
+                        },
+                        {
+                            time: "1:30–3:15",
+                            title: "แนะนำหรือสาธิตต้นแบบ",
+                            description: "สาธิตขั้นตอนการใช้งานหลักและสิ่งที่ทีมสร้างขึ้น",
+                        },
+                        {
+                            time: "3:15–4:15",
+                            title: "แนวทางทางเทคนิคและความคิดสร้างสรรค์",
+                            description: "อธิบายการเลือกใช้เทคโนโลยีที่สำคัญและจุดที่ทำให้แนวทางนี้แตกต่าง",
+                        },
+                        {
+                            time: "4:15–5:00",
+                            title: "ผลกระทบที่อาจเกิดขึ้นและสรุปปิดท้าย",
+                            description: "บอกว่าใครอาจได้รับประโยชน์ ผลลัพธ์ที่คาดหวังคืออะไร และสรุปประเด็นสำคัญหนึ่งข้อ",
+                        },
+                    ],
+                    qAndA: {
+                        time: "5:00–7:00",
+                        title: "ถามและตอบ",
+                        lead: "เตรียมอธิบายประเด็นที่เชื่อมโยงกับเกณฑ์การตัดสินที่ประกาศไว้",
+                        tips: [
+                            "อธิบายเหตุผลที่เลือกปัญหานี้ และแนวทางแก้ไขตอบโจทย์ผู้ใช้อย่างไร",
+                            "เตรียมอธิบายการทำงานของต้นแบบ รวมถึงการเลือกใช้เทคโนโลยีและความคิดสร้างสรรค์",
+                            "พูดถึงผลกระทบที่คาดหวัง พร้อมยอมรับข้อจำกัดหรือส่วนที่ยังพัฒนาไม่เสร็จ",
+                        ],
+                        answerAdvice:
+                            "ตอบคำถามให้ตรงประเด็นก่อน แล้วค่อยยกตัวอย่างสั้น ๆ หากยังไม่ทราบคำตอบ ให้บอกตามตรงและอธิบายว่าจะตรวจสอบอย่างไร",
+                    },
                 },
                 submission: {
                     title: "คู่มือการส่งผลงาน",

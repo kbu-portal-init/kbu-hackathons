@@ -119,12 +119,6 @@ export async function EventGuide({ locale, t }: EventGuideProps) {
                         {t.schedule.title}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">{t.schedule.description}</p>
-                    <p className="mt-4 inline-flex flex-wrap items-center gap-2 border-2 border-border/15 bg-secondary px-4 py-3 text-sm font-medium text-foreground">
-                        <CalendarDays aria-hidden="true" className="size-4 text-primary" />
-                        <span>
-                            {t.schedule.registrationLabel}: {formatDate(REGISTRATION_OPENS_AT, locale)}
-                        </span>
-                    </p>
                 </header>
 
                 <ol className="mt-5 grid gap-4 md:grid-cols-2">

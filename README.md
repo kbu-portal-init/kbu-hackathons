@@ -15,6 +15,8 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 | Administrator | `/admin`, `/admin/audits`, `/admin/organizers`, `/admin/settings` | Administrators |
 | API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete` | Authentication and supporting application endpoints |
 
+The bilingual participant guide includes an adaptable pitch outline. Its suggested five-minute pitch and two-minute Q&A format is pending organizer confirmation.
+
 ## Getting started
 
 Requirements: Node.js 22+, pnpm 10.27+, and Docker.
