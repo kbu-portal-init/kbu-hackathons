@@ -25,7 +25,7 @@ export default function PanelRegistrationsPage({
                 title="Registrations"
                 description="Review team applications and manage approval decisions."
             />
-            <Suspense fallback={<PanelListSkeleton statusCount={4} showExport />}>
+            <Suspense fallback={<PanelListSkeleton showCreate showExport />}>
                 {searchParams.then(({ status, page, program }) => (
                     <RegistrationListContent status={status} page={page} program={program} />
                 ))}
