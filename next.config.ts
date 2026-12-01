@@ -14,6 +14,9 @@ const r2Hostname = (() => {
 
 const nextConfig: NextConfig = {
     output: "standalone",
+    outputFileTracingIncludes: {
+        "/team/cards": ["./public/images/card-ref.jpg", "./public/fonts/Ethnocentric-Regular.otf"],
+    },
     experimental: {
         staleTimes: {
             dynamic: 30,
