@@ -68,7 +68,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                         htmlFor="program-filter"
                         className="mb-2 block font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                     >
-                        Filter by program
+                        Program
                     </Label>
                     <Select
                         value={programFilter}

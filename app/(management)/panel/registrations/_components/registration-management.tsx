@@ -141,64 +141,66 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
 
     return (
         <>
-            <section aria-labelledby="program-filter-label">
-                <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-                    <ListFilter className="size-3.5" aria-hidden />
-                    <h2
-                        id="program-filter-label"
-                        className="font-display text-xs font-semibold tracking-wide uppercase"
-                    >
-                        Filter by program
-                    </h2>
-                </div>
+            <div className="flex flex-col gap-4 md:flex-row">
+                <section aria-labelledby="program-filter-label" className="min-w-0 flex-1">
+                    <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
+                        <ListFilter className="size-3.5" aria-hidden />
+                        <h2
+                            id="program-filter-label"
+                            className="font-display text-xs font-semibold tracking-wide uppercase"
+                        >
+                            Program
+                        </h2>
+                    </div>
 
-                <div
-                    role="radiogroup"
-                    aria-labelledby="program-filter-label"
-                    className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
-                >
-                    {programTabs.map((tab) => (
-                        <PanelFilterOption
-                            key={tab.value}
-                            active={programFilter === tab.value}
-                            label={tab.label}
-                            shortLabel={tab.short}
-                            count={programCountFor[tab.value]}
-                            onClick={() => setFilters({ program: tab.value })}
-                        />
-                    ))}
-                </div>
-            </section>
-
-            <section aria-labelledby="status-filter-label" className="mt-4">
-                <h2
-                    id="status-filter-label"
-                    className="mb-2 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                >
-                    Status
-                </h2>
-                <div className="overflow-x-auto [scrollbar-width:none]">
                     <div
                         role="radiogroup"
-                        aria-labelledby="status-filter-label"
-                        className={cn(
-                            "flex w-max gap-2 sm:w-auto sm:flex-wrap",
-                            isNavigating && "pointer-events-none opacity-60",
-                        )}
+                        aria-labelledby="program-filter-label"
+                        className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
                     >
-                        {statusFilters.map((s) => (
+                        {programTabs.map((tab) => (
                             <PanelFilterOption
-                                key={s.value}
-                                active={statusFilter === s.value}
-                                label={s.label}
-                                shortLabel={s.label}
-                                count={statusCountFor[s.value]}
-                                onClick={() => setFilters({ status: s.value })}
+                                key={tab.value}
+                                active={programFilter === tab.value}
+                                label={tab.label}
+                                shortLabel={tab.short}
+                                count={programCountFor[tab.value]}
+                                onClick={() => setFilters({ program: tab.value })}
                             />
                         ))}
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <section aria-labelledby="status-filter-label" className="min-w-0 flex-1">
+                    <h2
+                        id="status-filter-label"
+                        className="mb-2 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Status
+                    </h2>
+                    <div className="overflow-x-auto scrollbar-none">
+                        <div
+                            role="radiogroup"
+                            aria-labelledby="status-filter-label"
+                            className={cn(
+                                "flex w-max gap-2 sm:w-auto sm:flex-wrap",
+                                isNavigating && "pointer-events-none opacity-60",
+                            )}
+                        >
+                            {statusFilters.map((s) => (
+                                <PanelFilterOption
+                                    key={s.value}
+                                    active={statusFilter === s.value}
+                                    label={s.label}
+                                    shortLabel={s.label}
+                                    count={statusCountFor[s.value]}
+                                    onClick={() => setFilters({ status: s.value })}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            </div>
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
                 <p className="text-xs text-muted-foreground sm:mr-auto">
