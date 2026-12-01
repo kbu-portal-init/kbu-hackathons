@@ -149,13 +149,14 @@ export async function getRegistrationStatusCounts(
 ): Promise<RegistrationStatusCounts> {
     const where = input.program ? { team: { is: { program: input.program } } } : {};
     const rows = await prisma.registration.groupBy({ by: ["status"], where, _count: { _all: true } });
-    const counts = { all: 0, pending: 0, approved: 0, rejected: 0 };
+    const counts = { all: 0, pending: 0, approved: 0, rejected: 0, withdrawn: 0 };
     for (const row of rows) {
         const n = row._count._all;
         counts.all += n;
         if (row.status === "PENDING") counts.pending = n;
         if (row.status === "APPROVED") counts.approved = n;
         if (row.status === "REJECTED") counts.rejected = n;
+        if (row.status === "WITHDRAWN") counts.withdrawn = n;
     }
     return counts;
 }

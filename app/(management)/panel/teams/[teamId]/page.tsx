@@ -5,13 +5,14 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
 import { PanelDetailSkeleton } from "@/components/dashboard-skeletons";
+import { TeamLogo } from "@/components/team-logo";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { getTeamDetail } from "@/lib/data/teams";
-import { formatProgram, formatRole } from "@/lib/util";
+import { formatProgram } from "@/lib/util";
 import { TeamActions } from "../_components/team-actions";
 import { ReopenSubmissionButton } from "./_components/reopen-submission-button";
+import { TeamRoster } from "./_components/team-roster";
 
 export default function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
     return (
@@ -35,40 +36,45 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
     if (!team) notFound();
 
     const submission = team.submission;
-    const verifiedCount = team.members.filter((m) => m.verifiedAt).length;
 
     return (
         <main className="space-y-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-3 sm:items-center sm:gap-4">
-                    <BackButton fallbackHref="/panel/teams" />
-                    <div className="min-w-0 space-y-1">
-                        <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight break-words text-foreground">
-                            {team.displayName}
-                        </h1>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                            <Badge variant={team.banned ? "destructive" : "outline"}>
-                                {team.banned ? "Banned" : "Active"}
-                            </Badge>
-                            <span className="truncate">{team.loginName}</span>
+            <div className="space-y-3">
+                <BackButton fallbackHref="/panel/teams" />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-3 sm:items-center sm:gap-4">
+                        <TeamLogo imageUrl={team.imageUrl} name={team.displayName} size="large" />
+                        <div className="min-w-0 space-y-1">
+                            <h1 className="font-display text-[clamp(1.5rem,5vw,3rem)] font-bold leading-tight tracking-tight wrap-break-word text-foreground">
+                                {team.displayName}
+                            </h1>
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                <Badge
+                                    variant={team.archivedAt ? "secondary" : team.banned ? "destructive" : "outline"}
+                                >
+                                    {team.archivedAt ? "Archived" : team.banned ? "Banned" : "Active"}
+                                </Badge>
+                                <span className="truncate">{team.loginName}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div className="flex flex-wrap gap-2 sm:shrink-0">
-                    <TeamActions team={team} />
+                    <div className="flex flex-wrap gap-2 sm:shrink-0">
+                        <TeamActions team={team} />
+                    </div>
                 </div>
             </div>
-
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-2 border-border/15 bg-card p-4 sm:grid-cols-3">
                 <DetailField label="Program" value={formatProgram(team.program)} />
                 <DetailField label="Members" value={String(team.memberCount)} />
                 <DetailField label="Submissions" value={String(team.submissionCount)} />
                 <DetailField label="Registration" value={team.registrationStatus} />
+                <DetailField label="Account" value={team.archivedAt ? "Archived" : team.banned ? "Banned" : "Active"} />
                 <DetailField
                     label="Submitted"
                     value={team.submittedAt ? format(new Date(team.submittedAt), "PPP") : "Not submitted"}
                 />
                 <DetailField label="Created" value={format(new Date(team.createdAt), "PPP")} />
+                <DetailField label="Updated" value={format(new Date(team.updatedAt), "PPP")} />
             </div>
 
             {team.banned && team.banReason ? (
@@ -90,56 +96,7 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                 </div>
             ) : null}
 
-            <div className="space-y-2">
-                <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-xs font-medium text-muted-foreground">Team members ({team.members.length})</p>
-                    <p className="text-xs text-muted-foreground">
-                        {verifiedCount} of {team.members.length} verified
-                    </p>
-                </div>
-                <ul className="divide-y-2 divide-border/15 border-2 border-border bg-card md:hidden">
-                    {team.members.map((m) => (
-                        <li key={m.id} className="p-3">
-                            <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                    <p className="truncate font-medium">{m.name}</p>
-                                    <p className="text-xs text-muted-foreground">{formatRole(m.role)}</p>
-                                </div>
-                                <Badge variant={m.verifiedAt ? "outline" : "accent"}>
-                                    {m.verifiedAt ? "Verified" : "Pending"}
-                                </Badge>
-                            </div>
-                            <p className="mt-1 truncate text-xs text-muted-foreground">{m.email}</p>
-                        </li>
-                    ))}
-                </ul>
-                <div className="hidden border-2 border-border bg-card md:block">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Role</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Verification</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {team.members.map((m) => (
-                                <TableRow key={m.id}>
-                                    <TableCell className="font-medium">{m.name}</TableCell>
-                                    <TableCell>{formatRole(m.role)}</TableCell>
-                                    <TableCell className="text-muted-foreground">{m.email}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={m.verifiedAt ? "outline" : "accent"}>
-                                            {m.verifiedAt ? "Verified" : "Pending"}
-                                        </Badge>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+            <TeamRoster teamId={team.id} members={team.members} />
 
             {team.reviews.length > 0 ? (
                 <div className="space-y-2">
@@ -166,7 +123,7 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                     <div className="space-y-4 border-2 border-border/15 bg-card p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 space-y-1">
-                                <p className="font-display text-lg font-semibold break-words">{submission.title}</p>
+                                <p className="font-display text-lg font-semibold wrap-break-word">{submission.title}</p>
                                 <Badge variant={submission.status === "SUBMITTED" ? "accent" : "outline"}>
                                     {submission.status}
                                 </Badge>
@@ -236,12 +193,11 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
         </main>
     );
 }
-
 function DetailField({ label, value }: { label: string; value: string }) {
     return (
         <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className="text-sm break-words">{value}</p>
+            <p className="text-sm wrap-break-word">{value}</p>
         </div>
     );
 }
@@ -250,7 +206,7 @@ function TextField({ label, value }: { label: string; value: string }) {
     return (
         <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{value}</p>
+            <p className="text-sm whitespace-pre-wrap wrap-break-word text-muted-foreground">{value}</p>
         </div>
     );
 }

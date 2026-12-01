@@ -12,6 +12,7 @@ import { PASSWORD_RESET_TOKEN_TTL_SECONDS } from "@/lib/services/password-reset"
 import { upstashSecondaryStorage } from "@/lib/services/rate-limit";
 
 export const auth = betterAuth({
+    trustedOrigins: process.env.VERCEL_ENV === "preview" ? ["https://*min-htet-thar.vercel.app"] : [],
     advanced: {
         ipAddress: {
             ipAddressHeaders: ["cf-connecting-ip"],
@@ -48,6 +49,12 @@ export const auth = betterAuth({
             if (typeof username !== "string") return;
 
             const user = await findTeamAccountByUsername(username);
+            if (user?.role === "team" && user.team?.archivedAt) {
+                throw APIError.fromStatus("FORBIDDEN", {
+                    message: "This team account has been archived. Contact an organizer for assistance.",
+                });
+            }
+
             if (user && !isApprovedTeamAccount(user)) {
                 throw APIError.fromStatus("FORBIDDEN", {
                     message: "Your team registration is still pending approval.",

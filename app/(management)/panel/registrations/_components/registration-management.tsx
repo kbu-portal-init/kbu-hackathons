@@ -8,8 +8,8 @@ import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { approveRegistrationRequest, rejectRegistrationRequest } from "@/actions/management/registrations";
+import type { ProgramSlot } from "@/app/(public)/register/_components/types";
 import { PaginationFooter } from "@/components/pagination-footer";
-import { PanelFilterOption } from "@/components/panel-filter-option";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +21,8 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import type { PaginationMeta } from "@/lib/contracts/common";
@@ -35,17 +37,25 @@ import {
 import { formatProgram } from "@/lib/util";
 import { formatDateForDisplay } from "@/lib/utils/date-format";
 import { applyActionFieldErrors } from "@/lib/validation/react-hook-form";
+import { CreateRegistrationDialog } from "./create-registration-dialog";
 
-type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+type RegistrationStatus = "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+type StatusFilter = "ALL" | RegistrationStatus;
 type ProgramFilter = "ALL" | EducationProgram;
+type FilterOption<T extends string> = { value: T; label: string };
 
 type Props = {
     items: RegistrationListItem[];
     meta: PaginationMeta;
-    status?: "PENDING" | "APPROVED" | "REJECTED";
+    status?: RegistrationStatus;
     program?: EducationProgram;
     counts: RegistrationProgramCounts;
     statusCounts: RegistrationStatusCounts;
+    creationConfig: {
+        minTeamSize: number;
+        maxTeamSize: number;
+        programSlots: ProgramSlot[];
+    } | null;
 };
 
 const statusFilters: { value: StatusFilter; label: string }[] = [
@@ -53,15 +63,10 @@ const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: "PENDING", label: "Pending" },
     { value: "APPROVED", label: "Approved" },
     { value: "REJECTED", label: "Rejected" },
+    { value: "WITHDRAWN", label: "Withdrawn" },
 ];
 
-const programTabs = [
-    { value: "ALL", label: "All teams", short: "All" },
-    { value: "THAI_PROGRAM", label: "Thai program", short: "Thai" },
-    { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
-] as const;
-
-export function RegistrationManagement({ items, meta, status, program, counts, statusCounts }: Props) {
+export function RegistrationManagement({ items, meta, status, program, counts, statusCounts, creationConfig }: Props) {
     const router = useRouter();
     const [rejectItem, setRejectItem] = useState<RegistrationListItem | null>(null);
     const [approveItem, setApproveItem] = useState<RegistrationListItem | null>(null);
@@ -119,18 +124,23 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
         setRejectItem(item);
     };
 
-    const programCountFor = {
-        ALL: counts.total,
-        THAI_PROGRAM: counts.thaiProgram,
-        INTERNATIONAL_PROGRAM: counts.internationalProgram,
-    } as const;
-
     const statusCountFor = {
         ALL: statusCounts.all,
         PENDING: statusCounts.pending,
         APPROVED: statusCounts.approved,
         REJECTED: statusCounts.rejected,
+        WITHDRAWN: statusCounts.withdrawn,
     } as const;
+
+    const programOptions: FilterOption<ProgramFilter>[] = [
+        { value: "ALL", label: `All teams (${counts.total})` },
+        { value: "THAI_PROGRAM", label: `Thai program (${counts.thaiProgram})` },
+        { value: "INTERNATIONAL_PROGRAM", label: `International program (${counts.internationalProgram})` },
+    ];
+    const statusOptions: FilterOption<StatusFilter>[] = statusFilters.map((s) => ({
+        value: s.value,
+        label: `${s.label} (${statusCountFor[s.value]})`,
+    }));
 
     const exportParams = new URLSearchParams();
     if (statusFilter !== "ALL") exportParams.set("status", statusFilter);
@@ -141,64 +151,79 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
 
     return (
         <>
-            <section aria-labelledby="program-filter-label">
-                <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-                    <ListFilter className="size-3.5" aria-hidden />
-                    <h2
-                        id="program-filter-label"
-                        className="font-display text-xs font-semibold tracking-wide uppercase"
-                    >
-                        Filter by program
-                    </h2>
-                </div>
+            <div className="flex justify-end">
+                <CreateRegistrationDialog creationConfig={creationConfig} />
+            </div>
 
-                <div
-                    role="radiogroup"
-                    aria-labelledby="program-filter-label"
-                    className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
-                >
-                    {programTabs.map((tab) => (
-                        <PanelFilterOption
-                            key={tab.value}
-                            active={programFilter === tab.value}
-                            label={tab.label}
-                            shortLabel={tab.short}
-                            count={programCountFor[tab.value]}
-                            onClick={() => setFilters({ program: tab.value })}
-                        />
-                    ))}
-                </div>
-            </section>
-
-            <section aria-labelledby="status-filter-label" className="mt-4">
-                <h2
-                    id="status-filter-label"
-                    className="mb-2 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                >
-                    Status
-                </h2>
-                <div className="overflow-x-auto [scrollbar-width:none]">
-                    <div
-                        role="radiogroup"
-                        aria-labelledby="status-filter-label"
-                        className={cn(
-                            "flex w-max gap-2 sm:w-auto sm:flex-wrap",
-                            isNavigating && "pointer-events-none opacity-60",
-                        )}
+            <div className="flex flex-col gap-4 md:flex-row">
+                <section className="min-w-0 flex-1">
+                    <Label
+                        htmlFor="program-filter"
+                        className="mb-2 block font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                     >
-                        {statusFilters.map((s) => (
-                            <PanelFilterOption
-                                key={s.value}
-                                active={statusFilter === s.value}
-                                label={s.label}
-                                shortLabel={s.label}
-                                count={statusCountFor[s.value]}
-                                onClick={() => setFilters({ status: s.value })}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </section>
+                        Program
+                    </Label>
+                    <Select
+                        value={programFilter}
+                        items={programOptions}
+                        onValueChange={(value) => {
+                            if (value === "ALL" || value === "THAI_PROGRAM" || value === "INTERNATIONAL_PROGRAM") {
+                                setFilters({ program: value });
+                            }
+                        }}
+                    >
+                        <SelectTrigger id="program-filter" className="w-full" disabled={isNavigating}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="start" alignItemWithTrigger={false}>
+                            <SelectGroup>
+                                {programOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </section>
+
+                <section className="min-w-0 flex-1">
+                    <Label
+                        htmlFor="status-filter"
+                        className="mb-2 block font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Status
+                    </Label>
+                    <Select
+                        value={statusFilter}
+                        items={statusOptions}
+                        onValueChange={(value) => {
+                            if (
+                                value === "ALL" ||
+                                value === "PENDING" ||
+                                value === "APPROVED" ||
+                                value === "REJECTED" ||
+                                value === "WITHDRAWN"
+                            ) {
+                                setFilters({ status: value });
+                            }
+                        }}
+                    >
+                        <SelectTrigger id="status-filter" className="w-full" disabled={isNavigating}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="start" alignItemWithTrigger={false}>
+                            <SelectGroup>
+                                {statusOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </section>
+            </div>
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
                 <p className="text-xs text-muted-foreground sm:mr-auto">
@@ -410,7 +435,13 @@ export function RegistrationManagement({ items, meta, status, program, counts, s
                 </DialogContent>
             </Dialog>
 
-            <Dialog open={!!rejectItem} onOpenChange={(open) => !open && setRejectItem(null)}>
+            <Dialog
+                open={!!rejectItem}
+                onOpenChange={(open) => {
+                    if (!open && isPending) return;
+                    if (!open) setRejectItem(null);
+                }}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle className="font-display">Reject registration</DialogTitle>
@@ -472,6 +503,12 @@ function StatusBadge({ status }: { status: string }) {
             return <Badge variant="outline">Approved</Badge>;
         case "REJECTED":
             return <Badge variant="destructive">Rejected</Badge>;
+        case "WITHDRAWN":
+            return (
+                <Badge variant="secondary" className="border-border/15">
+                    Withdrawn
+                </Badge>
+            );
         default:
             return (
                 <Badge variant="secondary" className="border-border/15">

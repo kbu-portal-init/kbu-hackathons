@@ -6,9 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { PaginationFooter } from "@/components/pagination-footer";
-import { PanelFilterOption } from "@/components/panel-filter-option";
+import { TeamLogo } from "@/components/team-logo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PaginationMeta } from "@/lib/contracts/common";
 import type { EducationProgram } from "@/lib/contracts/registration";
@@ -19,6 +21,7 @@ import { TeamActions } from "./team-actions";
 
 type StatusFilter = "ALL" | "ACTIVE" | "BANNED";
 type ProgramFilter = "ALL" | EducationProgram;
+type FilterOption<T extends string> = { value: T; label: string };
 
 type Props = {
     items: TeamListItem[];
@@ -28,18 +31,6 @@ type Props = {
     counts: TeamProgramCounts;
     statusCounts: TeamStatusCounts;
 };
-
-const statusFilters: { value: StatusFilter; label: string }[] = [
-    { value: "ALL", label: "All" },
-    { value: "ACTIVE", label: "Active" },
-    { value: "BANNED", label: "Banned" },
-];
-
-const programTabs = [
-    { value: "ALL", label: "All teams", short: "All" },
-    { value: "THAI_PROGRAM", label: "Thai program", short: "Thai" },
-    { value: "INTERNATIONAL_PROGRAM", label: "International program", short: "Intl" },
-] as const;
 
 export function TeamManagement({ items, meta, status, program, counts, statusCounts }: Props) {
     const router = useRouter();
@@ -58,77 +49,82 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
         startNavigation(() => router.replace(`/panel/teams?${params.toString()}`, { scroll: false }));
     };
 
-    const programCountFor = {
-        ALL: counts.total,
-        THAI_PROGRAM: counts.thaiProgram,
-        INTERNATIONAL_PROGRAM: counts.internationalProgram,
-    } as const;
-
-    const statusCountFor = {
-        ALL: statusCounts.all,
-        ACTIVE: statusCounts.active,
-        BANNED: statusCounts.banned,
-    } as const;
+    const programOptions: FilterOption<ProgramFilter>[] = [
+        { value: "ALL", label: `All teams (${counts.total})` },
+        { value: "THAI_PROGRAM", label: `Thai program (${counts.thaiProgram})` },
+        { value: "INTERNATIONAL_PROGRAM", label: `International program (${counts.internationalProgram})` },
+    ];
+    const statusOptions: FilterOption<StatusFilter>[] = [
+        { value: "ALL", label: `All (${statusCounts.all})` },
+        { value: "ACTIVE", label: `Active (${statusCounts.active})` },
+        { value: "BANNED", label: `Banned (${statusCounts.banned})` },
+    ];
 
     return (
         <>
-            <section aria-labelledby="program-filter-label">
-                <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-                    <ListFilter className="size-3.5" aria-hidden />
-                    <h2
-                        id="program-filter-label"
-                        className="font-display text-xs font-semibold tracking-wide uppercase"
+            <div className="flex flex-col gap-4 md:flex-row">
+                <section className="min-w-0 flex-1">
+                    <Label
+                        htmlFor="program-filter"
+                        className="mb-2 block font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                     >
-                        Filter by program
-                    </h2>
-                </div>
-                <div
-                    role="radiogroup"
-                    aria-labelledby="program-filter-label"
-                    className={cn("grid grid-cols-3 gap-2", isNavigating && "pointer-events-none opacity-60")}
-                >
-                    {programTabs.map((tab) => (
-                        <PanelFilterOption
-                            key={tab.value}
-                            active={programFilter === tab.value}
-                            label={tab.label}
-                            shortLabel={tab.short}
-                            count={programCountFor[tab.value]}
-                            onClick={() => setFilters({ program: tab.value })}
-                        />
-                    ))}
-                </div>
-            </section>
+                        Program
+                    </Label>
+                    <Select
+                        value={programFilter}
+                        items={programOptions}
+                        onValueChange={(value) => {
+                            if (value === "ALL" || value === "THAI_PROGRAM" || value === "INTERNATIONAL_PROGRAM") {
+                                setFilters({ program: value });
+                            }
+                        }}
+                    >
+                        <SelectTrigger id="program-filter" className="w-full" disabled={isNavigating}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="start" alignItemWithTrigger={false}>
+                            <SelectGroup>
+                                {programOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </section>
 
-            <section aria-labelledby="status-filter-label" className="mt-4">
-                <h2
-                    id="status-filter-label"
-                    className="mb-2 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                >
-                    Status
-                </h2>
-                <div className="overflow-x-auto [scrollbar-width:none]">
-                    <div
-                        role="radiogroup"
-                        aria-labelledby="status-filter-label"
-                        className={cn(
-                            "flex w-max gap-2 sm:w-auto sm:flex-wrap",
-                            isNavigating && "pointer-events-none opacity-60",
-                        )}
+                <section className="min-w-0 flex-1">
+                    <Label
+                        htmlFor="status-filter"
+                        className="mb-2 block font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                     >
-                        {statusFilters.map((s) => (
-                            <PanelFilterOption
-                                key={s.value}
-                                active={statusFilter === s.value}
-                                label={s.label}
-                                shortLabel={s.label}
-                                count={statusCountFor[s.value]}
-                                onClick={() => setFilters({ status: s.value })}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </section>
+                        Status
+                    </Label>
+                    <Select
+                        value={statusFilter}
+                        items={statusOptions}
+                        onValueChange={(value) => {
+                            if (value === "ALL" || value === "ACTIVE" || value === "BANNED") {
+                                setFilters({ status: value });
+                            }
+                        }}
+                    >
+                        <SelectTrigger id="status-filter" className="w-full" disabled={isNavigating}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="start" alignItemWithTrigger={false}>
+                            <SelectGroup>
+                                {statusOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </section>
+            </div>
 
             <ul className="mt-4 space-y-2 md:hidden">
                 {items.length === 0 ? (
@@ -139,11 +135,14 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                     items.map((team) => (
                         <li key={team.id} className="border-2 border-border bg-card p-3">
                             <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                    <p className="truncate font-medium">{team.displayName}</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {formatProgram(team.program)} · {team.memberCount} members
-                                    </p>
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <TeamLogo imageUrl={team.imageUrl} name={team.displayName} />
+                                    <div className="min-w-0">
+                                        <p className="truncate font-medium">{team.displayName}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {formatProgram(team.program)} · {team.memberCount} members
+                                        </p>
+                                    </div>
                                 </div>
                                 <TeamStatusBadge team={team} />
                             </div>
@@ -190,8 +189,13 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                             items.map((team) => (
                                 <TableRow className="hover:bg-accent/20" key={team.id}>
                                     <TableCell>
-                                        <div className="font-medium">{team.displayName}</div>
-                                        <div className="text-xs text-muted-foreground">{team.loginName}</div>
+                                        <div className="flex items-center gap-3">
+                                            <TeamLogo imageUrl={team.imageUrl} name={team.displayName} />
+                                            <div className="min-w-0">
+                                                <div className="font-medium">{team.displayName}</div>
+                                                <div className="text-xs text-muted-foreground">{team.loginName}</div>
+                                            </div>
+                                        </div>
                                     </TableCell>
                                     <TableCell>{formatProgram(team.program)}</TableCell>
                                     <TableCell>{team.memberCount}</TableCell>
@@ -244,6 +248,7 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
 }
 
 function TeamStatusBadge({ team }: { team: TeamListItem }) {
+    if (team.archivedAt) return <Badge variant="secondary">Archived</Badge>;
     if (team.banned) return <Badge variant="destructive">Banned</Badge>;
     return <Badge variant="outline">Active</Badge>;
 }
