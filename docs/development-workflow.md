@@ -106,3 +106,5 @@ The `Vercel Preview` workflow deploys pull requests targeting `dev` with the Ver
 - `VERCEL_PROJECT_ID`
 
 The workflow smoke-tests the deployed URL and fails the PR check when the Preview cannot be reached or returns an HTTP error. It also creates or updates a Preview URL comment on the pull request. Branch push deployments remain restricted by `vercel.json` to `main`, `dev`, and `wip`.
+
+On Preview deployments (`VERCEL_ENV=preview`), Better Auth trusts the team-scoped origin pattern `https://*min-htet-thar.vercel.app` so sign-in works on `*-git-<branch>-min-htet-thar.vercel.app` URLs; Production and local development trust no extra origins.

@@ -12,6 +12,7 @@ import { PASSWORD_RESET_TOKEN_TTL_SECONDS } from "@/lib/services/password-reset"
 import { upstashSecondaryStorage } from "@/lib/services/rate-limit";
 
 export const auth = betterAuth({
+    trustedOrigins: process.env.VERCEL_ENV === "preview" ? ["https://*min-htet-thar.vercel.app"] : [],
     advanced: {
         ipAddress: {
             ipAddressHeaders: ["cf-connecting-ip"],
