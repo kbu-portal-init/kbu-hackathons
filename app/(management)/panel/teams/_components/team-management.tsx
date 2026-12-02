@@ -1,7 +1,6 @@
 "use client";
 
-import { cn } from "cn";
-import { Eye, ListFilter } from "lucide-react";
+import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";

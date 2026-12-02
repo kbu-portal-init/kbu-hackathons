@@ -47,7 +47,7 @@ export default async function TeamParticipantGuidePage() {
                                 {t.prizes.title}
                             </h2>
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">{t.prizes.description}</p>
+                        <p className="mt-1 text-muted-foreground">{t.prizes.description}</p>
                         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
                             <div className="border-t-2 border-border/15 pt-3">
                                 <dt className="font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground">

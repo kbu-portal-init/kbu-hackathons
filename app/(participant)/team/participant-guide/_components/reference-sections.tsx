@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, ClipboardCheck, FileText, Trophy } from "lucide-react";
+import { ArrowUpRight, BookOpen, ClipboardCheck, FileText, Presentation, Trophy } from "lucide-react";
 import Link from "next/link";
 import { PosterPanel } from "@/components/poster-panel";
 import { buttonVariants } from "@/components/ui/button";
@@ -79,6 +79,59 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                             </li>
                         ))}
                     </ol>
+                </article>
+
+                <article className="p-6">
+                    <div className="flex items-center gap-3">
+                        <span className="flex size-10 items-center justify-center bg-accent text-accent-foreground">
+                            <Presentation className="size-5" />
+                        </span>
+                        <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
+                            {t.guide.pitch.title}
+                        </h3>
+                    </div>
+                    <p className="mt-4 max-w-3xl text-sm font-medium text-foreground">{t.guide.pitch.lead}</p>
+                    <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+                        {t.guide.pitch.recommendation}
+                    </p>
+                    <div className="mt-4 sm:grid sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
+                        <p className="text-xs font-semibold text-muted-foreground">{t.guide.pitch.timeLabel}</p>
+                    </div>
+                    <ol className="mt-2 grid gap-3">
+                        {t.guide.pitch.sections.map((item) => (
+                            <li className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4" key={item.time}>
+                                <span className="font-display text-sm font-bold text-primary">{item.time}</span>
+                                <div>
+                                    <h4 className="font-semibold text-foreground">{item.title}</h4>
+                                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                    <section className="mt-5 border-t-2 border-border/15 pt-5">
+                        <div className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
+                            <span className="font-display text-sm font-bold text-primary">
+                                {t.guide.pitch.qAndA.time}
+                            </span>
+                            <div>
+                                <h4 className="font-semibold text-foreground">{t.guide.pitch.qAndA.title}</h4>
+                                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                                    {t.guide.pitch.qAndA.lead}
+                                </p>
+                            </div>
+                        </div>
+                        <ul className="mt-3 grid gap-2 sm:ml-32">
+                            {t.guide.pitch.qAndA.tips.map((tip) => (
+                                <li className="flex gap-2 text-sm text-foreground" key={tip}>
+                                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-primary" />
+                                    <span>{tip}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="mt-3 text-sm leading-6 text-muted-foreground sm:ml-32">
+                            {t.guide.pitch.qAndA.answerAdvice}
+                        </p>
+                    </section>
                 </article>
 
                 <article className="p-6">

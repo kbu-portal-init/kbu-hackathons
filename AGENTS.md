@@ -31,7 +31,7 @@ Better Auth is configured in `lib/auth/config.ts` with the Prisma adapter, email
 
 ## Backend boundaries summary
 
-Keep dependencies flowing inward: `lib/contracts` → `lib/data` → `lib/services` → `lib/mappers` → `actions` → UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Details: [`docs/architecture.md`](docs/architecture.md).
+Keep dependencies flowing inward: `lib/contracts` → `lib/data` → `lib/services` → `lib/mappers` → `actions` → UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Team submission drafts may omit `presentationUrl`, but finalization requires a syntactically valid URL; sharing permissions are not checked. Details: [`docs/architecture.md`](docs/architecture.md).
 
 ## Styling
 
@@ -104,4 +104,4 @@ Before starting UI work, ask the user when antislop applies: during the work, or
 
 ## Public language support
 
-The public site supports English and Thai through the `kbu-locale` cookie and typed dictionaries in `lib/i18n`. English is the fallback. The switcher preserves the current URL and refreshes server-rendered pages. Interface copy is translated across the homepage, announcements, resources, registration, login, and reset-password flows. Database-authored announcement/resource content remains in its authored language. Authenticated workspaces are not fully bilingual; translated coverage is limited to shared shells, the participant guide, and the participant team overview where implemented.
+The public site supports English and Thai through the `kbu-locale` cookie and typed dictionaries in `lib/i18n`. English is the fallback. The switcher preserves the current URL and refreshes server-rendered pages. Interface copy is translated across the homepage, announcements, resources, registration, login, and reset-password flows. Database-authored announcement/resource content remains in its authored language. Authenticated workspaces are not fully bilingual; translated coverage is limited to shared shells, the participant guide (including an adaptable five-minute pitch and two-minute Q&A outline pending organizer confirmation), and the participant team overview where implemented.
