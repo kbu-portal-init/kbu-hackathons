@@ -5,6 +5,7 @@ import {
     FileText,
     IdCard,
     LayoutDashboard,
+    Rocket,
     Settings,
     ShieldCheck,
     Upload,
@@ -15,6 +16,7 @@ export const publicLinks = [
     { href: "/register", label: "Register" },
     { href: "/announcements", label: "Announcements" },
     { href: "/resources", label: "Resources" },
+    { href: "/kickoff", label: "Kickoff" },
 ] as const;
 
 export const participantDashboardLinks = [
@@ -43,6 +45,7 @@ export const managementDashboardLinks = [
 export const adminDashboardLinks = [
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/admin/audits", label: "Audit logs", icon: ClipboardList },
+    { href: "/admin/kickoff", label: "Kickoff", icon: Rocket },
     { href: "/admin/organizers", label: "Organizers", icon: Users },
     { href: "/admin/settings", label: "Settings", icon: Settings },
     { href: "/panel", label: "Management panel", icon: ShieldCheck },

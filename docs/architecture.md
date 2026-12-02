@@ -5,6 +5,7 @@
 KBU Hackathon 2026 is a Next.js App Router application for a single KBU hackathon event. Route groups organize the workspaces without changing their URLs:
 
 - `app/(public)` contains public discovery, the consolidated participant information on the homepage, registration, and login pages. `/login` is the single login route and switches between participant and management access with tabs.
+- `app/(stage)` is the chrome-less fullscreen group (no `SiteHeader`/`SiteFooter`) for projected pages; `/kickoff` is the countdown and reveal stage.
 - `app/(participant)/team` is the approved team workspace.
 - `app/(management)/panel` is the organizer panel.
 - `app/(admin)/admin` is the elevated administrator panel.
