@@ -94,7 +94,10 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                     <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
                         {t.guide.pitch.recommendation}
                     </p>
-                    <ol className="mt-4 grid gap-3">
+                    <div className="mt-4 sm:grid sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
+                        <p className="text-xs font-semibold text-muted-foreground">{t.guide.pitch.timeLabel}</p>
+                    </div>
+                    <ol className="mt-2 grid gap-3">
                         {t.guide.pitch.sections.map((item) => (
                             <li className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4" key={item.time}>
                                 <span className="font-display text-sm font-bold text-primary">{item.time}</span>

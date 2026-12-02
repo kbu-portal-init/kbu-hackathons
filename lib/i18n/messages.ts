@@ -480,6 +480,7 @@ export const messages = {
                 pitch: {
                     title: "Pitching your prototype",
                     lead: "Use the published judging criteria to shape a clear story, and adapt this outline to your project.",
+                    timeLabel: "Time (min:sec)",
                     recommendation:
                         "Suggested format, pending organizer confirmation. This is not a confirmed event rule, so adjust the timing and order to fit your project.",
                     sections: [
@@ -532,7 +533,8 @@ export const messages = {
                         "Problem statement and target users",
                         "Solution description and technology stack",
                         "Repository URL (Public)",
-                        "Optional demo, presentation, and demo video links",
+                        "Required pitch deck link (Google Slides, Google Drive, Canva, Figma, or hosted PDF). Set access to 'Anyone with the link can view'.",
+                        "Optional demo and demo video links",
                     ],
                     finalizeNote:
                         "Finalized submissions are locked. Ask the organizers if your team needs a submission reopened.",
@@ -1087,6 +1089,7 @@ export const messages = {
                 pitch: {
                     title: "แนวทางการนำเสนอผลงาน",
                     lead: "ใช้เกณฑ์การตัดสินที่ประกาศไว้ช่วยเรียบเรียงเรื่องราวให้ชัดเจน และปรับแนวทางนี้ให้เหมาะกับโครงงานของทีม",
+                    timeLabel: "เวลา (นาที:วินาที)",
                     recommendation:
                         "รูปแบบที่แนะนำนี้อยู่ระหว่างรอการยืนยันจากผู้จัดงาน จึงยังไม่ใช่กติกาของกิจกรรม ทีมสามารถปรับเวลาและลำดับให้เหมาะกับโครงงานได้",
                     sections: [
@@ -1138,7 +1141,8 @@ export const messages = {
                         "คำอธิบายปัญหาและกลุ่มผู้ใช้งานเป้าหมาย",
                         "คำอธิบายแนวทางแก้ไขและเทคโนโลยีที่ใช้",
                         "ลิงก์ที่เก็บโค้ด (repository) (Public)",
-                        "ลิงก์สาธิต ไฟล์นำเสนอ และวิดีโอสาธิต (ไม่บังคับ)",
+                        "ลิงก์ Pitch deck (จำเป็น) จาก Google Slides, Google Drive, Canva, Figma หรือไฟล์ PDF ที่เปิดดูผ่านลิงก์ได้ ตั้งค่าสิทธิ์เป็น 'Anyone with the link can view'",
+                        "ลิงก์สาธิตและวิดีโอสาธิต (ไม่บังคับ)",
                     ],
                     finalizeNote: "เมื่อยืนยันการส่งแล้วจะไม่สามารถแก้ไขได้ หากทีมต้องการให้เปิดการส่งอีกครั้ง โปรดติดต่อผู้จัดงาน",
                     repositoryNote:

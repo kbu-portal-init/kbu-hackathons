@@ -16,14 +16,14 @@ const fields = [
     ["solution", "Solution description", "textarea", 3000],
     ["technologyStack", "Technology stack", "text", 1000],
     ["repositoryUrl", "Repository URL (Public)", "url", undefined],
-    ["presentationUrl", "Presentation URL", "url", undefined],
+    ["presentationUrl", "Pitch deck URL", "url", undefined],
     ["demoUrl", "Working demo URL", "url", undefined],
     ["demoVideoUrl", "Demo video URL", "url", undefined],
     ["additionalNotes", "Additional notes", "textarea", 2000],
 ] as const;
 
 const presentationUrlHelperText =
-    "Google Slides, Canva, Figma, or PDF link — set access to 'Anyone with the link can view'";
+    "Use a Google Slides, Google Drive, Canva, Figma, or hosted PDF link. Set sharing to 'Anyone with the link can view' so organizers can open it.";
 
 type FormValues = Record<(typeof fields)[number][0], string>;
 
