@@ -380,8 +380,7 @@ export const messages = {
             },
             schedule: {
                 title: "Event schedule",
-                description:
-                    "Registration opens in November, and the hackathon runs across two days in December. The schedule below is tentative and may change.",
+                description: "The schedule below is tentative and may change.",
 
                 registrationLabel: "Registration opens",
                 day1Label: "Day 1",
@@ -402,19 +401,37 @@ export const messages = {
 
                 day1Timeline: [
                     { time: "08:00–08:30", activity: "Registration and arrival" },
-                    { time: "08:30–09:00", activity: "Opening, rules, challenge briefing and questions" },
-                    { time: "09:00–12:00", activity: "Problem analysis, ideation, planning and development" },
+                    {
+                        time: "08:30–09:00",
+                        activity: "Opening, rules, challenge briefing and questions",
+                    },
+                    {
+                        time: "09:00–12:00",
+                        activity: "Problem analysis, ideation, planning and development",
+                    },
                     { time: "12:00–13:00", activity: "Lunch / break" },
-                    { time: "13:00–16:30", activity: "Continued development, testing and prototype preparation" },
+                    {
+                        time: "13:00–16:30",
+                        activity: "Continued development, testing and prototype preparation",
+                    },
                     { time: "16:30–17:00", activity: "Submission and technical checks" },
                 ],
                 day2Timeline: [
-                    { time: "08:00–09:00", activity: "Arrival, setup, presentation order and briefing" },
-                    { time: "09:00–12:00", activity: "Team presentations and prototype demonstrations" },
+                    {
+                        time: "08:00–09:00",
+                        activity: "Arrival, setup, presentation order and briefing",
+                    },
+                    {
+                        time: "09:00–12:00",
+                        activity: "Team presentations and prototype demonstrations",
+                    },
                     { time: "12:00–13:00", activity: "Lunch / break" },
                     { time: "13:00–15:30", activity: "Remaining presentations and judging" },
                     { time: "15:30–16:00", activity: "Judges’ deliberation" },
-                    { time: "16:00–17:00", activity: "Awards, certificates, closing remarks and feedback" },
+                    {
+                        time: "16:00–17:00",
+                        activity: "Awards, certificates, closing remarks and feedback",
+                    },
                 ],
             },
             guide: {
@@ -1016,7 +1033,10 @@ export const messages = {
                     { time: "16:30–17:00", activity: "ส่งผลงานและตรวจสอบทางเทคนิค" },
                 ],
                 day2Timeline: [
-                    { time: "08:00–09:00", activity: "เข้าร่วม ติดตั้ง จัดลำดับการนำเสนอและบรรยาย" },
+                    {
+                        time: "08:00–09:00",
+                        activity: "เข้าร่วม ติดตั้ง จัดลำดับการนำเสนอและบรรยาย",
+                    },
                     { time: "09:00–12:00", activity: "นำเสนอผลงานและสาธิตต้นแบบ" },
                     { time: "12:00–13:00", activity: "พักกลางวัน" },
                     { time: "13:00–15:30", activity: "นำเสนอและตัดสินที่เหลือ" },
