@@ -16,6 +16,10 @@ export const submissionSchema = z.object({
     additionalNotes: z.string().trim().max(2000).optional(),
 });
 
+export const submissionFinalizationSchema = submissionSchema.extend({
+    presentationUrl: z.url("Enter a valid URL"),
+});
+
 export type SubmissionInput = z.infer<typeof submissionSchema>;
 
 export type SubmissionDTO = {

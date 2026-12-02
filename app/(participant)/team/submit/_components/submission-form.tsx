@@ -16,11 +16,14 @@ const fields = [
     ["solution", "Solution description", "textarea", 3000],
     ["technologyStack", "Technology stack", "text", 1000],
     ["repositoryUrl", "Repository URL (Public)", "url", undefined],
-    ["demoUrl", "Working demo URL", "url", undefined],
     ["presentationUrl", "Presentation URL", "url", undefined],
+    ["demoUrl", "Working demo URL", "url", undefined],
     ["demoVideoUrl", "Demo video URL", "url", undefined],
     ["additionalNotes", "Additional notes", "textarea", 2000],
 ] as const;
+
+const presentationUrlHelperText =
+    "Google Slides, Canva, Figma, or PDF link — set access to 'Anyone with the link can view'";
 
 type FormValues = Record<(typeof fields)[number][0], string>;
 
@@ -105,55 +108,83 @@ export function SubmissionForm({
                     submit(false);
                 }}
             >
-                {fields.map(([name, label, type, maxLength]) => (
-                    <label className="block space-y-2" htmlFor={`submission-${name}`} key={name}>
-                        <span className="font-display text-sm font-semibold text-foreground">
-                            {label}
-                            {[
-                                "title",
-                                "summary",
-                                "problem",
-                                "targetUsers",
-                                "solution",
-                                "technologyStack",
-                                "repositoryUrl",
-                            ].includes(name)
-                                ? " *"
-                                : ""}
-                        </span>
-                        {type === "textarea" ? (
-                            <Textarea
-                                id={`submission-${name}`}
-                                className="min-h-28"
-                                disabled={locked || isPending}
-                                readOnly={!submissionOpen}
-                                maxLength={maxLength}
-                                value={values[name]}
-                                onChange={(event) =>
-                                    setValues((current) => ({ ...current, [name]: event.target.value }))
-                                }
-                            />
-                        ) : (
-                            <Input
-                                id={`submission-${name}`}
-                                disabled={locked || isPending}
-                                readOnly={!submissionOpen}
-                                maxLength={maxLength}
-                                type={type}
-                                value={values[name]}
-                                onChange={(event) =>
-                                    setValues((current) => ({ ...current, [name]: event.target.value }))
-                                }
-                            />
-                        )}
-                        {fieldErrors[name]?.[0] && <p className="text-sm text-destructive">{fieldErrors[name][0]}</p>}
-                        {maxLength && (
-                            <p className="text-right text-xs text-muted-foreground">
-                                {values[name].length}/{maxLength}
-                            </p>
-                        )}
-                    </label>
-                ))}
+                {fields.map(([name, label, type, maxLength]) => {
+                    const fieldError = fieldErrors[name]?.[0];
+                    const describedBy = [
+                        name === "presentationUrl" ? `submission-${name}-description` : undefined,
+                        fieldError ? `submission-${name}-error` : undefined,
+                    ]
+                        .filter(Boolean)
+                        .join(" ");
+
+                    return (
+                        <label className="block space-y-2" htmlFor={`submission-${name}`} key={name}>
+                            <span className="font-display text-sm font-semibold text-foreground">
+                                {label}
+                                {name === "presentationUrl"
+                                    ? " (required to finalize)"
+                                    : [
+                                            "title",
+                                            "summary",
+                                            "problem",
+                                            "targetUsers",
+                                            "solution",
+                                            "technologyStack",
+                                            "repositoryUrl",
+                                        ].includes(name)
+                                      ? " *"
+                                      : ""}
+                            </span>
+                            {type === "textarea" ? (
+                                <Textarea
+                                    id={`submission-${name}`}
+                                    className="min-h-28"
+                                    disabled={locked || isPending}
+                                    readOnly={!submissionOpen}
+                                    maxLength={maxLength}
+                                    value={values[name]}
+                                    aria-invalid={fieldError ? true : undefined}
+                                    aria-describedby={describedBy || undefined}
+                                    onChange={(event) =>
+                                        setValues((current) => ({ ...current, [name]: event.target.value }))
+                                    }
+                                />
+                            ) : (
+                                <Input
+                                    id={`submission-${name}`}
+                                    disabled={locked || isPending}
+                                    readOnly={!submissionOpen}
+                                    maxLength={maxLength}
+                                    type={type}
+                                    value={values[name]}
+                                    aria-invalid={fieldError ? true : undefined}
+                                    aria-describedby={describedBy || undefined}
+                                    onChange={(event) =>
+                                        setValues((current) => ({ ...current, [name]: event.target.value }))
+                                    }
+                                />
+                            )}
+                            {name === "presentationUrl" && (
+                                <p
+                                    className="text-sm leading-6 text-muted-foreground"
+                                    id={`submission-${name}-description`}
+                                >
+                                    {presentationUrlHelperText}
+                                </p>
+                            )}
+                            {fieldError && (
+                                <p className="text-sm text-destructive" id={`submission-${name}-error`}>
+                                    {fieldError}
+                                </p>
+                            )}
+                            {maxLength && (
+                                <p className="text-right text-xs text-muted-foreground">
+                                    {values[name].length}/{maxLength}
+                                </p>
+                            )}
+                        </label>
+                    );
+                })}
                 <div className="flex flex-col gap-3 border-t-2 border-border/15 pt-5 sm:flex-row sm:justify-end">
                     <Button
                         variant="outline"

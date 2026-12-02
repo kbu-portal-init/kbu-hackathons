@@ -31,7 +31,7 @@ Better Auth is configured in `lib/auth/config.ts` with the Prisma adapter, email
 
 ## Backend boundaries summary
 
-Keep dependencies flowing inward: `lib/contracts` → `lib/data` → `lib/services` → `lib/mappers` → `actions` → UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Details: [`docs/architecture.md`](docs/architecture.md).
+Keep dependencies flowing inward: `lib/contracts` → `lib/data` → `lib/services` → `lib/mappers` → `actions` → UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Team submission drafts may omit `presentationUrl`, but finalization requires a syntactically valid URL; sharing permissions are not checked. Details: [`docs/architecture.md`](docs/architecture.md).
 
 ## Styling
 
