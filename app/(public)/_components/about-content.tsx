@@ -61,9 +61,7 @@ export async function AboutContent() {
                         </li>
                     ))}
                 </ul>
-                <p className="border-t border-border/15 px-5 py-4 text-sm leading-6 text-muted-foreground">
-                    {t.directionsNote}
-                </p>
+                <p className="border-t border-border/15 px-5 py-4 leading-6 text-primary">{t.directionsNote}</p>
             </div>
 
             <div className="mt-14 grid border-t-2 border-border lg:grid-cols-2">
