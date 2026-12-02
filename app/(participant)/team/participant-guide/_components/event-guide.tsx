@@ -12,7 +12,6 @@ import { getSubmissionWindowState } from "@/lib/services/submission-window";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // Confirmed by the organizers. The submission window still comes from event settings.
-const REGISTRATION_OPENS_AT = "2026-11-11T00:00:00+07:00";
 const HACKATHON_STARTS_AT = "2026-12-11T00:00:00+07:00";
 const HACKATHON_ENDS_AT = "2026-12-12T23:59:59+07:00";
 
