@@ -14,7 +14,7 @@ export async function getKickoffConfig(): Promise<KickoffConfigDTO | null> {
 // Cached row as plain JSON (dates as ISO): unstable_cache may not revive Date
 // objects. The revealed state is never cached — it is derived per request from
 // the wall clock below, so a TTL cannot serve stale content across revealAt.
-// Admin saves call revalidateTag("kickoff", "max"); the TTL only covers direct
+// Admin saves immediately expire this cache tag; the TTL only covers direct
 // DB edits (worst case 300s stale).
 type CachedKickoffRecord = {
     id: number;

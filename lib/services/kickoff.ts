@@ -1,6 +1,6 @@
 import "server-only";
 
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import type { ActionResult } from "@/lib/contracts/common";
 import { ErrorCodes } from "@/lib/contracts/errors";
 import type { KickoffConfigDTO, UpdateKickoffData, UpdateKickoffInput } from "@/lib/contracts/kickoff";
@@ -44,7 +44,7 @@ export async function upsertKickoff(
                 },
             });
         });
-        revalidateTag("kickoff", "max");
+        updateTag("kickoff");
     } catch {
         return {
             ok: false,
