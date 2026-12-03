@@ -12,5 +12,5 @@ export default async function KickoffStagePage() {
     const locale = await getLocale();
     const stage = await getKickoffStage();
 
-    return <KickoffStage initialStage={stage} locale={locale} t={getMessages(locale).kickoff} />;
+    return <KickoffStage initialStage={stage} t={getMessages(locale).kickoff} />;
 }

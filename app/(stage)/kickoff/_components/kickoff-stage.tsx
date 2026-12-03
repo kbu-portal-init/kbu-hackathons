@@ -1,13 +1,12 @@
 "use client";
 
+import { Rocket } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { KickoffStageDTO } from "@/lib/contracts/kickoff";
-import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 
 type Props = {
     initialStage: KickoffStageDTO | null;
-    locale: Locale;
     t: Messages["kickoff"];
 };
 
@@ -16,14 +15,6 @@ const POLL_INTERVAL_MS = 15_000;
 
 function pad(value: number): string {
     return String(value).padStart(2, "0");
-}
-
-function formatReveal(value: string, locale: Locale): string {
-    return new Intl.DateTimeFormat(locale === "th" ? "th-TH-u-ca-gregory" : "en-GB", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Asia/Bangkok",
-    }).format(new Date(value));
 }
 
 async function fetchStage(): Promise<KickoffStageDTO | null | undefined> {
@@ -38,7 +29,7 @@ async function fetchStage(): Promise<KickoffStageDTO | null | undefined> {
     }
 }
 
-export function KickoffStage({ initialStage, locale, t }: Props) {
+export function KickoffStage({ initialStage, t }: Props) {
     const [stage, setStage] = useState<KickoffStageDTO | null>(initialStage);
     const [now, setNow] = useState<number | null>(null);
     const [pollFailed, setPollFailed] = useState(false);
@@ -94,14 +85,19 @@ export function KickoffStage({ initialStage, locale, t }: Props) {
     }, [revealed, stage]);
 
     const view = stage === null ? "unscheduled" : !revealed ? "countdown" : content ? "reveal" : "waiting";
+    const previousViewRef = useRef(view);
 
     // GSAP entrance for the current view, same data-reveal/fx-armed pattern as
     // components/scroll-fx.tsx, but timeline-on-mount (the stage does not scroll).
-    // biome-ignore lint/correctness/useExhaustiveDependencies: view selects which [data-reveal] targets exist
     useEffect(() => {
+        const launchesRocket = previousViewRef.current === "countdown" && view === "reveal";
+        previousViewRef.current = view;
+
         const root = document.documentElement;
         const targets = containerRef.current?.querySelectorAll<HTMLElement>("[data-reveal]") ?? [];
         if (targets.length === 0) return;
+        const rocket = containerRef.current?.querySelector<HTMLElement>("[data-rocket]");
+        const entranceTargets = launchesRocket && rocket ? [...targets].filter((target) => target !== rocket) : targets;
 
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reducedMotion) {
@@ -117,10 +113,20 @@ export function KickoffStage({ initialStage, locale, t }: Props) {
             .then(({ gsap }) => {
                 if (killed) return;
                 gsap.fromTo(
-                    targets,
+                    entranceTargets,
                     { opacity: 0, y: 24 },
                     { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08 },
                 );
+                if (launchesRocket && rocket) {
+                    gsap.to(rocket, {
+                        x: 120,
+                        y: -160,
+                        rotation: 45,
+                        opacity: 0,
+                        duration: 0.9,
+                        ease: "power2.in",
+                    });
+                }
                 cleanup = () => gsap.killTweensOf(targets);
             })
             .catch(() => {
@@ -156,6 +162,12 @@ export function KickoffStage({ initialStage, locale, t }: Props) {
                     {t.eyebrow}
                 </p>
 
+                {(view === "countdown" || view === "reveal") && (
+                    <span aria-hidden="true" data-reveal data-rocket className="text-primary">
+                        <Rocket className="size-12" strokeWidth={1.75} />
+                    </span>
+                )}
+
                 {view === "unscheduled" ? (
                     <p data-reveal className="max-w-xl font-display text-2xl font-bold text-foreground">
                         {t.notScheduled}
@@ -180,15 +192,6 @@ export function KickoffStage({ initialStage, locale, t }: Props) {
                                 </div>
                             ))}
                         </div>
-                        {stage && (
-                            <p data-reveal className="text-sm font-medium text-muted-foreground">
-                                {t.revealsAt}{" "}
-                                <time className="text-foreground" dateTime={stage.revealAt}>
-                                    {formatReveal(stage.revealAt, locale)}
-                                </time>{" "}
-                                {t.timezone}
-                            </p>
-                        )}
                     </>
                 ) : view === "reveal" && content ? (
                     <div className="flex flex-col items-center gap-6">
