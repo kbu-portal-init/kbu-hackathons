@@ -14,7 +14,12 @@ export function MobileNavigation({ locale, destination }: { locale: Locale; dest
     const pathname = usePathname();
     const toggleRef = useRef<HTMLButtonElement>(null);
     const t = getMessages(locale).common;
-    const labels = { "/register": t.register, "/announcements": t.announcements, "/resources": t.resources };
+    const labels = {
+        "/register": t.register,
+        "/announcements": t.announcements,
+        "/resources": t.resources,
+        "/kickoff": t.kickoff,
+    };
 
     useEffect(() => {
         if (!open) {

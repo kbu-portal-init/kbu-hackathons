@@ -24,6 +24,8 @@ pnpm db:push
 
 `db:migrate`, `db:migrate:deploy`, `db:push`, and `db:seed` mutate database state. Confirm the target database before running them. The development seed resets data and recreates fixture accounts, so it must never run against production.
 
+The kickoff countdown uses the singleton `kickoff_config` table. Migrations `20261202080350_add_kickoff_config` (table) and `20261202080351_enforce_kickoff_config_checks` (PostgreSQL checks for `id = 1` and a sane `revealAt`) were created with `prisma migrate dev`; the reveal content itself is validated by the update contract, not by the database.
+
 ### One-off student verification expiry update
 
 The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.

@@ -5,6 +5,7 @@
 KBU Hackathon 2026 is a Next.js App Router application for a single KBU hackathon event. Route groups organize the workspaces without changing their URLs:
 
 - `app/(public)` contains public discovery, the consolidated participant information on the homepage, registration, and login pages. `/login` is the single login route and switches between participant and management access with tabs.
+- `app/(stage)` is the chrome-less fullscreen group (no `SiteHeader`/`SiteFooter`) for projected pages; `/kickoff` is the countdown and reveal stage.
 - `app/(participant)/team` is the approved team workspace.
 - `app/(management)/panel` is the organizer panel.
 - `app/(admin)/admin` is the elevated administrator panel.
@@ -19,6 +20,8 @@ Prefer Server Components. Use client components only for browser state, events, 
 - Prefer Server Components. Add `"use client"` only when a component needs browser state, events, effects, or a client-only library.
 - Keep page files server-rendered where possible; place interactive behavior in focused client components.
 - Maintain public, participant, and management link definitions in `lib/navigation.ts`. Update that file whenever a navigation destination changes.
+- The root layout renders a localized floating CTA to `/kickoff` on every route except `/kickoff`; an async server slot beneath Suspense reads cached `EventSettings.endsAt` and passes it to the client CTA, so the database read does not block the shared page shell. The CTA hides at or after the event end time.
+- `GET /api/kickoff` uses a shared Upstash token bucket keyed by the trusted client IP (60 requests per second, 600-request burst) and returns `429` with `Retry-After` when limited. This application-level guard complements, but does not replace, edge DDoS protection. The stage read caches only the stored row (`unstable_cache`, tag `kickoff`, 300s TTL, immediately expired by `updateTag` on admin save); the reveal gate is evaluated against the wall clock on every request and is never cached.
 - Sidebar and header active states come from `lib/navigation.ts`: `isActivePath` matches a path segment prefix, and `resolveActiveHref` picks the longest matching link so a parent entry (for example the panel overview) is not active on its child routes.
 - Administrator and management layouts own dashboard page padding (`p-4 sm:p-6 lg:p-8`). Their pages must not add another outer padding container; use `DashboardPageHeader` and `space-y-8` for consistent page chrome.
 - Update `README.md` and `AGENTS.md` (plus the relevant `docs/` document) whenever a feature, route, workflow, command, dependency, or external documentation link is added, removed, or materially changed. Keep the README route map aligned with the application and `lib/navigation.ts` aligned with navigable routes.

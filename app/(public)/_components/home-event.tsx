@@ -97,7 +97,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
                             {t.home.heroIntro}
                         </p>
 
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row sm:items-center">
                             <RegistrationButton state={registrationState} locale={locale} />
                             <HomeAuthAction locale={locale} />
                         </div>

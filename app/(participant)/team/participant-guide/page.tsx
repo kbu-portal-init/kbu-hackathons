@@ -108,7 +108,7 @@ export default async function TeamParticipantGuidePage() {
                         </Link>
                     </PosterPanel>
 
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <Link
                             className="group border-2 border-border bg-card p-5 transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             href="/resources"
@@ -144,6 +144,22 @@ export default async function TeamParticipantGuidePage() {
                             <p className="mt-1 text-sm leading-6 text-muted-foreground">
                                 {t.resources.announcementsHint}
                             </p>
+                        </Link>
+                        <Link
+                            className="group border-2 border-border bg-card p-5 transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            href="/kickoff"
+                        >
+                            <div className="flex items-center justify-between gap-3">
+                                <Rocket aria-hidden="true" className="size-5 text-primary" />
+                                <ArrowUpRight
+                                    aria-hidden="true"
+                                    className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                />
+                            </div>
+                            <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                                {t.resources.kickoff}
+                            </h3>
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">{t.resources.kickoffHint}</p>
                         </Link>
                     </div>
                 </section>

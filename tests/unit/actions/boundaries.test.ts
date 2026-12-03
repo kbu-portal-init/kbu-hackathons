@@ -8,6 +8,7 @@ let organizerSession: unknown = { user: { id: "organizer-1", role: "organizer" }
 let deleteServiceInput: unknown;
 let logoServiceArgs: unknown[] | undefined;
 let submitServiceInput: unknown;
+let kickoffServiceArgs: unknown[] | undefined;
 let validationFailure: { issues: { path: (string | number)[]; message: string }[] } | undefined;
 
 const serverOnlyPath = require.resolve("server-only");
@@ -45,6 +46,13 @@ mock("@/lib/services/team-settings", {
         return { ok: true, data: input };
     },
 });
+mock("@/lib/services/kickoff", {
+    fetchKickoffConfig: async () => null,
+    upsertKickoff: async (input: unknown, actorId: string) => {
+        kickoffServiceArgs = [input, actorId];
+        return { ok: true, data: { id: 1 } };
+    },
+});
 mock("@/lib/services/registration", {
     submitRegistration: async (input: unknown) => {
         submitServiceInput = input;
@@ -75,6 +83,7 @@ beforeEach(() => {
     deleteServiceInput = undefined;
     logoServiceArgs = undefined;
     submitServiceInput = undefined;
+    kickoffServiceArgs = undefined;
     validationFailure = undefined;
 });
 
@@ -150,5 +159,24 @@ describe("server action boundaries", () => {
         adminSession = null;
         const { getRegistrationStatusCounts } = await import("@/actions/management/registrations");
         await assert.rejects(() => getRegistrationStatusCounts({}), /redirect:\/login/);
+    });
+
+    it("requires an admin for kickoff configuration reads and writes", async () => {
+        adminSession = null;
+        const { getKickoffConfig, updateKickoff } = await import("@/actions/admin/kickoff");
+        await assert.rejects(() => getKickoffConfig(), /redirect:\/login/);
+        await assert.rejects(() => updateKickoff({ headline: "Live" }), /redirect:\/login/);
+        assert.equal(kickoffServiceArgs, undefined);
+    });
+
+    it("validates kickoff input before reaching the service", async () => {
+        validationFailure = { issues: [{ path: ["headline"], message: "Required" }] };
+        const { updateKickoff } = await import("@/actions/admin/kickoff");
+        const result = await updateKickoff({ headline: "" });
+        assert.equal(result.ok, false);
+        if (!result.ok) {
+            assert.equal(result.error.code, "VALIDATION_ERROR");
+        }
+        assert.equal(kickoffServiceArgs, undefined);
     });
 });
