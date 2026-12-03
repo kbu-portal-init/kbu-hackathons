@@ -182,6 +182,22 @@
     }
 }
 
+@keyframes kickoff-rocket-bob {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kickoff-rocket-bob {
+        animation: kickoff-rocket-bob 2.4s ease-in-out infinite;
+    }
+}
+
 /* FAQ accordion open/close animation (native <details> via ::details-content) */
 .faq-disclosure {
     interpolate-size: allow-keywords;

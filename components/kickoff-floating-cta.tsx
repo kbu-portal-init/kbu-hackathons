@@ -57,12 +57,12 @@ export function KickoffFloatingCta({ endsAt, initialNow, label }: Props) {
             href="/kickoff"
             className={cn(
                 buttonVariants({ variant: "brand", size: "icon" }),
-                "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-24 rounded-full p-0 sm:right-6 sm:bottom-6",
+                "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-16 rounded-full p-0 sm:right-6 sm:bottom-6",
             )}
         >
-            <span className="relative z-10 font-display text-sm font-bold">{label}</span>
+            <span className="relative z-10 font-display text-xs font-bold">{label}</span>
             <span aria-hidden="true" className="kickoff-rocket-orbit pointer-events-none absolute inset-0">
-                <Rocket className="absolute top-0 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rotate-45 text-primary-foreground" />
+                <Rocket className="absolute top-0 left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rotate-45 text-primary-foreground" />
             </span>
         </Link>
     );

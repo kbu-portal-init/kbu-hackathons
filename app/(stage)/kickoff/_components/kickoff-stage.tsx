@@ -195,9 +195,19 @@ export function KickoffStage({ initialStage, t }: Props) {
     return (
         <main
             ref={containerRef}
-            className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-16 text-center"
+            className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-24 text-center sm:pt-24 sm:pb-28"
         >
-            <div className="flex w-full max-w-6xl flex-col items-center gap-10">
+            {view !== "reveal" && (
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                >
+                    <span className="whitespace-nowrap font-display text-[clamp(5rem,22vw,18rem)] font-bold tracking-tighter text-transparent opacity-15 select-none [-webkit-text-stroke:2px_var(--border)]">
+                        {t.watermark}
+                    </span>
+                </span>
+            )}
+            <div className="relative z-10 flex w-full max-w-6xl flex-col items-center gap-10">
                 <p
                     data-reveal
                     className="font-display text-xs font-semibold uppercase tracking-[0.35em] text-muted-foreground"
@@ -211,24 +221,17 @@ export function KickoffStage({ initialStage, t }: Props) {
                     </p>
                 ) : view === "countdown" ? (
                     <>
-                        <div className="flex w-full items-center justify-center gap-2 sm:gap-5">
-                            <Rocket
-                                aria-hidden="true"
-                                data-reveal
-                                className="size-6 shrink-0 text-primary sm:size-10"
-                            />
-                            <h1
-                                data-reveal
-                                className="min-w-0 flex-1 font-display text-center text-[clamp(1.5rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
-                            >
-                                {t.countdownTitle}
-                            </h1>
-                            <Rocket
-                                aria-hidden="true"
-                                data-reveal
-                                className="size-6 shrink-0 -scale-x-100 text-primary sm:size-10"
-                            />
-                        </div>
+                        <Rocket
+                            aria-hidden="true"
+                            data-reveal
+                            className="kickoff-rocket-bob mx-auto size-8 text-primary sm:size-12"
+                        />
+                        <h1
+                            data-reveal
+                            className="font-display text-center text-[clamp(1.5rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
+                        >
+                            {t.countdownTitle}
+                        </h1>
                         <div data-reveal-group className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
                             {units.map((unit) => (
                                 <div key={unit.key} data-reveal className="border-2 border-border bg-card p-4 sm:p-6">

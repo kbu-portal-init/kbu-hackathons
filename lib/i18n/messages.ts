@@ -21,6 +21,8 @@ export const messages = {
             account: "Account",
             help: "Help",
             backHome: "Back to home",
+            musicOn: "Music on",
+            musicOff: "Music off",
         },
         footer: {
             description: "Discover hackathons, join a team, and keep up with the KBU community.",
@@ -666,6 +668,7 @@ export const messages = {
         kickoff: {
             eyebrow: "KBU Hackathon 2026",
             countdownTitle: "Ready to build?",
+            watermark: "KICKOFF",
             days: "Days",
             hours: "Hours",
             minutes: "Minutes",
@@ -696,6 +699,8 @@ export const messages = {
             account: "บัญชีผู้ใช้",
             help: "ช่วยเหลือ",
             backHome: "กลับหน้าหลัก",
+            musicOn: "เปิดเพลง",
+            musicOff: "ปิดเพลง",
         },
         footer: {
             description: "ค้นพบแฮกกาธอน เข้าร่วมทีม และติดตามข่าวสารจากชุมชน KBU",
@@ -1287,6 +1292,7 @@ export const messages = {
         kickoff: {
             eyebrow: "KBU Hackathon 2026",
             countdownTitle: "พร้อมลงมือสร้างหรือยัง?",
+            watermark: "คิกออฟ",
             days: "วัน",
             hours: "ชั่วโมง",
             minutes: "นาที",
