@@ -198,23 +198,21 @@ export function KickoffStage({ initialStage, t }: Props) {
             className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-24 text-center sm:pt-24 sm:pb-28"
         >
             {view !== "reveal" && (
-                <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-                >
-                    <span className="whitespace-nowrap font-display text-[clamp(5rem,22vw,18rem)] font-bold tracking-tighter text-transparent opacity-15 select-none [-webkit-text-stroke:2px_var(--border)]">
-                        {t.watermark}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden opacity-10">
+                    <span className="grid h-full w-full grid-cols-3 content-start gap-x-6 gap-y-4 p-4 sm:grid-cols-4 md:grid-cols-6">
+                        {Array.from({ length: 60 }, (_, index) => (
+                            <span
+                                // biome-ignore lint/suspicious/noArrayIndexKey: static decorative list, never reordered
+                                key={index}
+                                className="whitespace-nowrap font-display text-[10px] font-bold tracking-[0.2em] text-transparent uppercase select-none sm:text-xs [-webkit-text-stroke:1px_var(--border)]"
+                            >
+                                {t.watermark}
+                            </span>
+                        ))}
                     </span>
                 </span>
             )}
             <div className="relative z-10 flex w-full max-w-6xl flex-col items-center gap-10">
-                <p
-                    data-reveal
-                    className="font-display text-xs font-semibold uppercase tracking-[0.35em] text-muted-foreground"
-                >
-                    {t.eyebrow}
-                </p>
-
                 {view === "unscheduled" ? (
                     <p data-reveal className="max-w-xl font-display text-2xl font-bold text-foreground">
                         {t.notScheduled}
