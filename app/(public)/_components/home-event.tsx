@@ -1,4 +1,4 @@
-import { NotebookPen, Rocket } from "lucide-react";
+import { NotebookPen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -100,10 +100,6 @@ export async function HomeHero({ locale }: { locale: Locale }) {
                         <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row sm:items-center">
                             <RegistrationButton state={registrationState} locale={locale} />
                             <HomeAuthAction locale={locale} />
-                            <Link href="/kickoff" className={buttonVariants({ variant: "outline", size: "lg" })}>
-                                <Rocket className="size-5" aria-hidden="true" />
-                                {t.home.kickoffLink}
-                            </Link>
                         </div>
 
                         {registrationState === "open" && event && (
