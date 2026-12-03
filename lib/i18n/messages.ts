@@ -668,7 +668,6 @@ export const messages = {
         kickoff: {
             eyebrow: "KBU Hackathon 2026",
             countdownTitle: "Ready to build?",
-            watermark: "KICKOFF",
             days: "Days",
             hours: "Hours",
             minutes: "Minutes",
@@ -1292,7 +1291,6 @@ export const messages = {
         kickoff: {
             eyebrow: "KBU Hackathon 2026",
             countdownTitle: "พร้อมลงมือสร้างหรือยัง?",
-            watermark: "คิกออฟ",
             days: "วัน",
             hours: "ชั่วโมง",
             minutes: "นาที",
