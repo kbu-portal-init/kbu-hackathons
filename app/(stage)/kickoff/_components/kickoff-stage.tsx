@@ -40,6 +40,7 @@ export function KickoffStage({ initialStage, t }: Props) {
     const contentFetchSequenceRef = useRef<number | null>(null);
     const pollFailuresRef = useRef(0);
     const stageRequestSequenceRef = useRef(0);
+    const lastAcceptedSequenceRef = useRef(0);
 
     // Local tick: drives the countdown and the exact reveal transition.
     useEffect(() => {
@@ -53,10 +54,11 @@ export function KickoffStage({ initialStage, t }: Props) {
         const id = setInterval(() => {
             const requestSequence = ++stageRequestSequenceRef.current;
             void fetchStage().then((data) => {
-                if (requestSequence !== stageRequestSequenceRef.current) return;
+                if (requestSequence <= lastAcceptedSequenceRef.current) return;
                 if (data !== undefined) {
                     pollFailuresRef.current = 0;
                     setPollFailed(false);
+                    lastAcceptedSequenceRef.current = requestSequence;
                     setStage(data);
                     return;
                 }
@@ -107,11 +109,12 @@ export function KickoffStage({ initialStage, t }: Props) {
             }
 
             if (cancelled) return;
-            if (requestSequence !== stageRequestSequenceRef.current || data === undefined) {
+            if (requestSequence <= lastAcceptedSequenceRef.current || data === undefined) {
                 scheduleRetry();
                 return;
             }
 
+            lastAcceptedSequenceRef.current = requestSequence;
             setStage(data);
             if (data !== null && data.content === null) scheduleRetry();
         };
