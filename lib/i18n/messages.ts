@@ -7,6 +7,8 @@ export const messages = {
             register: "Register",
             announcements: "Announcements",
             resources: "Resources",
+            kickoff: "Kickoff",
+            loadingKickoff: "Loading kickoff link",
             signIn: "Sign in",
             openWorkspace: "Open your workspace",
             language: "Language",
@@ -20,6 +22,8 @@ export const messages = {
             account: "Account",
             help: "Help",
             backHome: "Back to home",
+            musicOn: "Music on",
+            musicOff: "Music off",
         },
         footer: {
             description: "Discover hackathons, join a team, and keep up with the KBU community.",
@@ -48,6 +52,7 @@ export const messages = {
             registrationDates: "Registration",
             venue: "Venue",
             registrationCloses: "Registration closes",
+            kickoffLink: "Kickoff countdown",
             datesTba: "Dates to be announced",
         },
         about: {
@@ -166,6 +171,7 @@ export const messages = {
                 admin: {
                     "/admin": "Overview",
                     "/admin/audits": "Audit logs",
+                    "/admin/kickoff": "Kickoff",
                     "/admin/organizers": "Organizers",
                     "/admin/settings": "Settings",
                     "/panel": "Management panel",
@@ -574,6 +580,8 @@ export const messages = {
                 studentResourcesHint: "Software, cloud credits, and tools for KBU students.",
                 announcements: "Read the latest announcements",
                 announcementsHint: "Schedule changes and organizer updates are posted here.",
+                kickoff: "Open the kickoff countdown",
+                kickoffHint: "Follow the live countdown and watch the reveal on the big screen.",
             },
             help: {
                 title: "Need help?",
@@ -658,6 +666,18 @@ export const messages = {
                 tips: "Important Tips for Student Verification",
             },
         },
+        kickoff: {
+            eyebrow: "KBU Hackathon 2026",
+            countdownTitle: "Ready to build?",
+            days: "Days",
+            hours: "Hours",
+            minutes: "Minutes",
+            seconds: "Seconds",
+            notScheduled: "The kickoff reveal has not been scheduled yet.",
+            waitingForReveal: "Get ready…",
+            live: "Let's hack",
+            pollError: "Live updates are interrupted. Retrying…",
+        },
     },
     th: {
         common: {
@@ -665,6 +685,8 @@ export const messages = {
             register: "สมัครทีม",
             announcements: "ประกาศ",
             resources: "แหล่งข้อมูล",
+            kickoff: "คิกออฟ",
+            loadingKickoff: "กำลังโหลดลิงก์คิกออฟ",
             signIn: "เข้าสู่ระบบ",
             openWorkspace: "เปิดพื้นที่ทำงานของคุณ",
             language: "ภาษา",
@@ -678,6 +700,8 @@ export const messages = {
             account: "บัญชีผู้ใช้",
             help: "ช่วยเหลือ",
             backHome: "กลับหน้าหลัก",
+            musicOn: "เปิดเพลง",
+            musicOff: "ปิดเพลง",
         },
         footer: {
             description: "ค้นพบแฮกกาธอน เข้าร่วมทีม และติดตามข่าวสารจากชุมชน KBU",
@@ -706,6 +730,7 @@ export const messages = {
             registrationDates: "รับสมัคร",
             venue: "สถานที่",
             registrationCloses: "ปิดรับสมัคร",
+            kickoffLink: "นับถอยหลังเปิดงาน",
             datesTba: "รอประกาศวันจัดงาน",
         },
         about: {
@@ -802,6 +827,7 @@ export const messages = {
                 admin: {
                     "/admin": "ภาพรวม",
                     "/admin/audits": "บันทึกการตรวจสอบ",
+                    "/admin/kickoff": "คิกออฟ",
                     "/admin/organizers": "ผู้จัดงาน",
                     "/admin/settings": "การตั้งค่า",
                     "/panel": "แผงจัดการ",
@@ -1181,6 +1207,8 @@ export const messages = {
                 studentResourcesHint: "ซอฟต์แวร์ เครดิตคลาวด์ และเครื่องมือสำหรับนักศึกษา KBU",
                 announcements: "อ่านประกาศล่าสุด",
                 announcementsHint: "ประกาศการเปลี่ยนแปลงกำหนดการและข่าวสารจากผู้จัดงาน",
+                kickoff: "เปิดหน้านับถอยหลังเปิดงาน",
+                kickoffHint: "ติดตามการนับถอยหลังสดและชมช่วงเปิดตัวบนจอใหญ่",
             },
             help: {
                 title: "ต้องการความช่วยเหลือ?",
@@ -1261,6 +1289,18 @@ export const messages = {
                 walkthrough: "เข้าสู่ระบบใน 4 ขั้นตอน",
                 tips: "ข้อควรรู้สำหรับการยืนยันสถานะนักศึกษา",
             },
+        },
+        kickoff: {
+            eyebrow: "KBU Hackathon 2026",
+            countdownTitle: "พร้อมลงมือสร้างหรือยัง?",
+            days: "วัน",
+            hours: "ชั่วโมง",
+            minutes: "นาที",
+            seconds: "วินาที",
+            notScheduled: "ยังไม่ได้กำหนดเวลาเปิดตัว",
+            waitingForReveal: "เตรียมตัวให้พร้อม…",
+            live: "ไปแฮ็กกัน",
+            pollError: "การอัปเดตสดขัดข้อง กำลังลองใหม่…",
         },
     },
 } as const;

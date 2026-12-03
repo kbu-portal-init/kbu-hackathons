@@ -25,6 +25,13 @@ const passwordResetByIp = redis
 const passwordResetByIdentifier = redis
     ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(5, "1 m"), prefix: "kbu:password-reset:identifier" })
     : null;
+const kickoffByIp = redis
+    ? new Ratelimit({
+          redis,
+          limiter: Ratelimit.tokenBucket(60, "1 s", 600),
+          prefix: "kbu:kickoff:ip",
+      })
+    : null;
 
 export type RateLimitResult = { success: true } | { success: false; retryAfterSeconds: number };
 
@@ -71,6 +78,11 @@ export async function checkPasswordResetRateLimit(identifier: string, request?: 
     return ipResult.success && identifierResult.success
         ? { success: true }
         : { success: false, retryAfterSeconds: Math.max(ipResult.retryAfter, identifierResult.retryAfter) };
+}
+
+export async function checkKickoffRateLimit(headers?: Headers): Promise<RateLimitResult> {
+    const result = await check(kickoffByIp, clientIp(headers));
+    return result.success ? { success: true } : { success: false, retryAfterSeconds: result.retryAfter };
 }
 
 export const upstashSecondaryStorage = redis

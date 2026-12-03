@@ -78,6 +78,20 @@ model EventSettings {
   @@map("event_settings")
 }
 
+// Migration must enforce id = 1. revealAt validity is enforced by the timestamptz
+// type and the update contract; the stage derives its revealed state from revealAt alone.
+model KickoffConfig {
+  id        Int      @id @default(1)
+  revealAt  DateTime @db.Timestamptz(3)
+  headline  String
+  subtitle  String?
+  detail    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("kickoff_config")
+}
+
 model Announcement {
   id          String             @id @default(cuid())
   title       String

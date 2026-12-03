@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { Chakra_Petch, Fira_Code, IBM_Plex_Sans_Thai } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { resolveOgImageUrl } from "@/lib/data/og-image";
 import { getLocale } from "@/lib/i18n/server";
 import "./globals.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { KickoffFloatingCtaFallback, KickoffFloatingCtaSlot } from "@/components/kickoff-floating-cta-slot";
 import SmoothScroll from "@/components/smooth-scroll";
+import { getMessages } from "@/lib/i18n/messages";
 
 const chakraPetch = Chakra_Petch({
     variable: "--font-chakra-petch",
@@ -63,6 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     const locale = await getLocale();
+    const messages = getMessages(locale);
     return (
         <html
             lang={locale}
@@ -80,6 +83,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                         speed={200}
                     />
                     {children}
+                    <Suspense fallback={<KickoffFloatingCtaFallback label={messages.common.loadingKickoff} />}>
+                        <KickoffFloatingCtaSlot label={messages.common.kickoff} />
+                    </Suspense>
                     <Toaster richColors />
                     <SmoothScroll />
                     {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}

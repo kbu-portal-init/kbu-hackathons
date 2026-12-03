@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { before, beforeEach, describe, it } from "node:test";
 
 type LimitResult = { success: boolean; reset: number };
-type FakeLimiter = { identifiers: string[]; result?: LimitResult; error?: Error };
+type FakeLimiter = { identifiers: string[]; result?: LimitResult; error?: Error; configuration?: unknown };
 
 const limiters = new Map<string, FakeLimiter>();
 
@@ -12,10 +12,14 @@ class FakeRatelimit {
         return { limit, window };
     }
 
+    static tokenBucket(refillRate: number, interval: string, maxTokens: number) {
+        return { refillRate, interval, maxTokens };
+    }
+
     readonly state: FakeLimiter;
 
-    constructor(input: { prefix: string }) {
-        this.state = { identifiers: [] };
+    constructor(input: { prefix: string; limiter?: unknown }) {
+        this.state = { identifiers: [], configuration: input.limiter };
         limiters.set(input.prefix, this.state);
     }
 
@@ -117,6 +121,20 @@ describe("rate limiting", () => {
         const result = await rateLimit.checkPasswordResetRateLimit("team-one");
         assert.equal(result.success, false);
         if (!result.success) assert.ok(result.retryAfterSeconds >= 8 && result.retryAfterSeconds <= 9);
+    });
+
+    it("rate limits kickoff polling by client IP", async () => {
+        const limiter = limiters.get("kbu:kickoff:ip");
+        assert.ok(limiter);
+        assert.deepEqual(limiter.configuration, { refillRate: 60, interval: "1 s", maxTokens: 600 });
+        limiter.result = { success: false, reset: Date.now() + 3_000 };
+
+        const headers = new Headers({ "cf-connecting-ip": "198.51.100.8" });
+        const result = await rateLimit.checkKickoffRateLimit(headers);
+
+        assert.equal(result.success, false);
+        if (!result.success) assert.equal(result.retryAfterSeconds, 3);
+        assert.deepEqual(limiter.identifiers, ["198.51.100.8"]);
     });
 
     it("fails open when Redis is unavailable outside production", async () => {

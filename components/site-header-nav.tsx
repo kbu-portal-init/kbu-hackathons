@@ -11,7 +11,12 @@ import { isActivePath, publicLinks } from "@/lib/navigation";
 export function SiteHeaderNav({ locale, destination }: { locale: Locale; destination?: string | null }) {
     const pathname = usePathname();
     const t = getMessages(locale).common;
-    const labels = { "/register": t.register, "/announcements": t.announcements, "/resources": t.resources };
+    const labels = {
+        "/register": t.register,
+        "/announcements": t.announcements,
+        "/resources": t.resources,
+        "/kickoff": t.kickoff,
+    };
     const signInActive = isActivePath(pathname, "/login");
 
     return (
