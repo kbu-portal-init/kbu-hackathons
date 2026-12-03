@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { Rocket } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,18 +55,15 @@ export function KickoffFloatingCta({ endsAt, initialNow, label }: Props) {
     return (
         <Link
             href="/kickoff"
-            className={buttonVariants({
-                variant: "brand",
-                size: "lg",
-                className:
-                    "group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 gap-2 sm:right-6 sm:bottom-6",
-            })}
+            className={cn(
+                buttonVariants({ variant: "brand", size: "icon" }),
+                "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-24 rounded-full p-0 sm:right-6 sm:bottom-6",
+            )}
         >
-            <Rocket
-                aria-hidden="true"
-                className="size-5 transition-transform duration-200 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-12 motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-focus-visible:rotate-12"
-            />
-            <span>{label}</span>
+            <span className="relative z-10 font-display text-sm font-bold">{label}</span>
+            <span aria-hidden="true" className="kickoff-rocket-orbit pointer-events-none absolute inset-0">
+                <Rocket className="absolute top-0 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rotate-45 text-primary-foreground" />
+            </span>
         </Link>
     );
 }

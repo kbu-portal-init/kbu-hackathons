@@ -87,7 +87,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <KickoffFloatingCta
                         endsAt={eventSettings?.endsAt ?? null}
                         initialNow={initialNow}
-                        label={getMessages(locale).home.kickoffLink}
+                        label={getMessages(locale).common.kickoff}
                     />
                     <Toaster richColors />
                     <SmoothScroll />

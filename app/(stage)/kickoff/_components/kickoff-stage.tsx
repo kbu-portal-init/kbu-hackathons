@@ -12,6 +12,8 @@ type Props = {
 
 const TICK_INTERVAL_MS = 1_000;
 const POLL_INTERVAL_MS = 15_000;
+const CONTENT_FETCH_RETRY_DELAY_MS = 2_000;
+const MAX_CONTENT_FETCH_RETRIES = 3;
 
 function pad(value: number): string {
     return String(value).padStart(2, "0");
@@ -35,7 +37,9 @@ export function KickoffStage({ initialStage, t }: Props) {
     const [pollFailed, setPollFailed] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const contentFetchRef = useRef(false);
+    const contentFetchSequenceRef = useRef<number | null>(null);
     const pollFailuresRef = useRef(0);
+    const stageRequestSequenceRef = useRef(0);
 
     // Local tick: drives the countdown and the exact reveal transition.
     useEffect(() => {
@@ -47,7 +51,9 @@ export function KickoffStage({ initialStage, t }: Props) {
     // Poll: picks up schedule/content changes from the admin panel.
     useEffect(() => {
         const id = setInterval(() => {
+            const requestSequence = ++stageRequestSequenceRef.current;
             void fetchStage().then((data) => {
+                if (requestSequence !== stageRequestSequenceRef.current) return;
                 if (data !== undefined) {
                     pollFailuresRef.current = 0;
                     setPollFailed(false);
@@ -65,39 +71,86 @@ export function KickoffStage({ initialStage, t }: Props) {
     const locallyRevealed = now !== null && Number.isFinite(revealAtMs) && now >= revealAtMs;
     const revealed = stage !== null && (stage.revealed || locallyRevealed);
     const content = revealed ? (stage?.content ?? null) : null;
+    const contentSignature = content ? JSON.stringify([content.headline, content.subtitle, content.detail]) : null;
+    const hasStage = stage !== null;
+    const hasContent = stage !== null && stage.content !== null;
+    const revealAt = stage?.revealAt ?? null;
 
     // Local countdown crossed revealAt (or the server state lags): fetch content now
-    // instead of waiting for the next poll. Runs at most once per transition.
+    // instead of waiting for the next poll.
     useEffect(() => {
-        if (!revealed) {
-            contentFetchRef.current = false;
-            return;
-        }
-        if (stage === null || stage.content !== null || contentFetchRef.current) return;
-        contentFetchRef.current = true;
+        if (!revealed || !hasStage || hasContent || revealAt === null) return;
+
         let cancelled = false;
-        void fetchStage().then((data) => {
-            if (!cancelled && data !== undefined) setStage(data);
-        });
+        let retryCount = 0;
+        let retryTimer: number | undefined;
+
+        const scheduleRetry = () => {
+            if (cancelled || retryCount >= MAX_CONTENT_FETCH_RETRIES) return;
+            retryCount += 1;
+            retryTimer = window.setTimeout(() => {
+                retryTimer = undefined;
+                void fetchContent();
+            }, CONTENT_FETCH_RETRY_DELAY_MS);
+        };
+
+        const fetchContent = async () => {
+            if (cancelled || contentFetchRef.current) return;
+            contentFetchRef.current = true;
+            const requestSequence = ++stageRequestSequenceRef.current;
+            contentFetchSequenceRef.current = requestSequence;
+
+            const data = await fetchStage();
+            if (contentFetchSequenceRef.current === requestSequence) {
+                contentFetchRef.current = false;
+                contentFetchSequenceRef.current = null;
+            }
+
+            if (cancelled) return;
+            if (requestSequence !== stageRequestSequenceRef.current || data === undefined) {
+                scheduleRetry();
+                return;
+            }
+
+            setStage(data);
+            if (data !== null && data.content === null) scheduleRetry();
+        };
+
+        void fetchContent();
+
         return () => {
             cancelled = true;
+            if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+
+            const activeRequestSequence = contentFetchSequenceRef.current;
+            if (activeRequestSequence !== null) {
+                contentFetchRef.current = false;
+                contentFetchSequenceRef.current = null;
+                if (stageRequestSequenceRef.current === activeRequestSequence) {
+                    stageRequestSequenceRef.current += 1;
+                }
+            }
         };
-    }, [revealed, stage]);
+    }, [revealed, hasStage, hasContent, revealAt]);
 
     const view = stage === null ? "unscheduled" : !revealed ? "countdown" : content ? "reveal" : "waiting";
-    const previousViewRef = useRef(view);
+    const previousViewRef = useRef<string | null>(null);
+    const previousContentSignatureRef = useRef<string | null>(null);
 
     // GSAP entrance for the current view, same data-reveal/fx-armed pattern as
     // components/scroll-fx.tsx, but timeline-on-mount (the stage does not scroll).
     useEffect(() => {
-        const launchesRocket = previousViewRef.current === "countdown" && view === "reveal";
+        const viewChanged = previousViewRef.current !== view;
+        const contentChanged = previousContentSignatureRef.current !== contentSignature;
         previousViewRef.current = view;
+        previousContentSignatureRef.current = contentSignature;
 
         const root = document.documentElement;
         const targets = containerRef.current?.querySelectorAll<HTMLElement>("[data-reveal]") ?? [];
         if (targets.length === 0) return;
-        const rocket = containerRef.current?.querySelector<HTMLElement>("[data-rocket]");
-        const entranceTargets = launchesRocket && rocket ? [...targets].filter((target) => target !== rocket) : targets;
+        const contentTargets = containerRef.current?.querySelectorAll<HTMLElement>("[data-content-reveal]") ?? [];
+        const entranceTargets = viewChanged ? targets : contentChanged ? contentTargets : [];
+        if (entranceTargets.length === 0) return;
 
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reducedMotion) {
@@ -117,16 +170,6 @@ export function KickoffStage({ initialStage, t }: Props) {
                     { opacity: 0, y: 24 },
                     { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08 },
                 );
-                if (launchesRocket && rocket) {
-                    gsap.to(rocket, {
-                        x: 120,
-                        y: -160,
-                        rotation: 45,
-                        opacity: 0,
-                        duration: 0.9,
-                        ease: "power2.in",
-                    });
-                }
                 cleanup = () => gsap.killTweensOf(targets);
             })
             .catch(() => {
@@ -139,7 +182,7 @@ export function KickoffStage({ initialStage, t }: Props) {
             cleanup();
             root.classList.remove("fx-armed");
         };
-    }, [view]);
+    }, [view, contentSignature]);
 
     const remaining = view === "countdown" && now !== null ? Math.max(0, revealAtMs - now) : 0;
     const units = [
@@ -162,24 +205,30 @@ export function KickoffStage({ initialStage, t }: Props) {
                     {t.eyebrow}
                 </p>
 
-                {(view === "countdown" || view === "reveal") && (
-                    <span aria-hidden="true" data-reveal data-rocket className="text-primary">
-                        <Rocket className="size-12" strokeWidth={1.75} />
-                    </span>
-                )}
-
                 {view === "unscheduled" ? (
                     <p data-reveal className="max-w-xl font-display text-2xl font-bold text-foreground">
                         {t.notScheduled}
                     </p>
                 ) : view === "countdown" ? (
                     <>
-                        <h1
-                            data-reveal
-                            className="font-display text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
-                        >
-                            {t.countdownTitle}
-                        </h1>
+                        <div className="flex w-full items-center justify-center gap-2 sm:gap-5">
+                            <Rocket
+                                aria-hidden="true"
+                                data-reveal
+                                className="size-6 shrink-0 text-primary sm:size-10"
+                            />
+                            <h1
+                                data-reveal
+                                className="min-w-0 flex-1 font-display text-center text-[clamp(1.5rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
+                            >
+                                {t.countdownTitle}
+                            </h1>
+                            <Rocket
+                                aria-hidden="true"
+                                data-reveal
+                                className="size-6 shrink-0 -scale-x-100 text-primary sm:size-10"
+                            />
+                        </div>
                         <div data-reveal-group className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
                             {units.map((unit) => (
                                 <div key={unit.key} data-reveal className="border-2 border-border bg-card p-4 sm:p-6">
@@ -203,6 +252,7 @@ export function KickoffStage({ initialStage, t }: Props) {
                         </p>
                         <h1
                             data-reveal
+                            data-content-reveal
                             className="max-w-5xl font-display text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.9] tracking-tighter text-foreground"
                         >
                             {content.headline}
@@ -210,6 +260,7 @@ export function KickoffStage({ initialStage, t }: Props) {
                         {content.subtitle && (
                             <p
                                 data-reveal
+                                data-content-reveal
                                 className="max-w-3xl text-[clamp(1.1rem,2.5vw,1.75rem)] font-medium leading-snug text-foreground/80"
                             >
                                 {content.subtitle}
@@ -218,6 +269,7 @@ export function KickoffStage({ initialStage, t }: Props) {
                         {content.detail && (
                             <p
                                 data-reveal
+                                data-content-reveal
                                 className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground"
                             >
                                 {content.detail}
