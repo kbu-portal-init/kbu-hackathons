@@ -17,6 +17,8 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 
 The bilingual participant guide includes an adaptable pitch outline. Its suggested five-minute pitch and two-minute Q&A format is pending organizer confirmation.
 
+A localized floating kickoff CTA links to `/kickoff` on every route except the kickoff stage itself, and disappears at the configured event end time.
+
 Approved teams can save submission drafts without a presentation URL, but finalizing requires a syntactically valid URL in that field.
 
 ## Getting started
