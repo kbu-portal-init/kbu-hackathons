@@ -66,7 +66,7 @@ export const KickoffTeamBubbles = memo(function KickoffTeamBubbles({
                     return (
                         <div
                             key={team.id}
-                            className="kickoff-team-balloon absolute -bottom-36 h-[var(--kickoff-balloon-size)] w-[var(--kickoff-balloon-size)] -translate-x-1/2"
+                            className="kickoff-team-balloon absolute -bottom-36 h-(--kickoff-balloon-size) w-(--kickoff-balloon-size) -translate-x-1/2"
                             style={style}
                         >
                             <div className="kickoff-team-balloon-sway relative size-full">
@@ -77,7 +77,7 @@ export const KickoffTeamBubbles = memo(function KickoffTeamBubbles({
                                         {team.imageUrl ? (
                                             <Image
                                                 alt=""
-                                                className="size-full object-cover"
+                                                className="size-full rounded-full object-cover"
                                                 fill
                                                 sizes="(min-width: 640px) 48px, 40px"
                                                 src={team.imageUrl}
@@ -87,7 +87,7 @@ export const KickoffTeamBubbles = memo(function KickoffTeamBubbles({
                                             <span className="font-display text-lg font-bold sm:text-xl">{initial}</span>
                                         )}
                                     </span>
-                                    <span className="relative z-10 line-clamp-2 w-full break-words text-[10px] font-semibold leading-tight sm:text-xs">
+                                    <span className="relative z-10 line-clamp-2 w-full wrap-break-word text-[10px] font-semibold leading-tight sm:text-xs">
                                         {team.displayName}
                                     </span>
                                 </span>
