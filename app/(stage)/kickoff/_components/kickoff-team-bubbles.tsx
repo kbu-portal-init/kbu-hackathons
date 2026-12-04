@@ -85,7 +85,9 @@ export const KickoffTeamBubbles = memo(function KickoffTeamBubbles({
                                                 width={48}
                                             />
                                         ) : (
-                                            <span className="font-display text-lg font-bold sm:text-xl">{initial}</span>
+                                            <span className="absolute inset-0 grid place-items-center font-display text-center text-lg font-bold leading-none sm:text-xl">
+                                                {initial}
+                                            </span>
                                         )}
                                     </span>
                                     <span className="relative z-10 line-clamp-2 w-[86%] wrap-break-word text-[10px] font-semibold leading-tight sm:text-xs">
