@@ -13,6 +13,7 @@ function seededValue(value: string, salt: number): number {
 }
 
 type BalloonStyle = CSSProperties & {
+    "--kickoff-balloon-left": string;
     "--kickoff-balloon-drift": string;
     "--kickoff-balloon-top": string;
     "--kickoff-balloon-size": string;
