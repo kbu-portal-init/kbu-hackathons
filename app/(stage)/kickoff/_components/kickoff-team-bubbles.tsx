@@ -73,15 +73,16 @@ export const KickoffTeamBubbles = memo(function KickoffTeamBubbles({
                                 <span
                                     className={`kickoff-team-balloon-sphere relative isolate flex size-full flex-col items-center justify-center gap-1 overflow-hidden rounded-full border-2 border-foreground/35 px-2 text-center ${tone.body}`}
                                 >
-                                    <span className="relative z-10 flex size-[42%] shrink-0 items-center justify-center overflow-hidden rounded-full border border-foreground/35 bg-background/70">
+                                    <span className="relative z-10 grid aspect-square size-[42%] shrink-0 place-items-center overflow-hidden rounded-full border border-foreground/35 bg-background/70">
                                         {team.imageUrl ? (
                                             <Image
                                                 alt=""
                                                 className="size-full rounded-full object-cover"
-                                                fill
-                                                sizes="(min-width: 640px) 48px, 40px"
+                                                height={48}
                                                 src={team.imageUrl}
+                                                style={{ clipPath: "circle(50%)" }}
                                                 unoptimized
+                                                width={48}
                                             />
                                         ) : (
                                             <span className="font-display text-lg font-bold sm:text-xl">{initial}</span>
