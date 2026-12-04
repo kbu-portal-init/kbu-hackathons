@@ -198,6 +198,31 @@
     }
 }
 
+@keyframes kickoff-team-balloon-rise {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(-5deg);
+    }
+    48% {
+        transform: translate3d(var(--kickoff-balloon-drift), -58vh, 0) rotate(4deg);
+    }
+    100% {
+        transform: translate3d(0, -120vh, 0) rotate(-5deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kickoff-team-balloon {
+        animation: kickoff-team-balloon-rise linear infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kickoff-team-balloon {
+        top: var(--kickoff-balloon-top);
+        bottom: auto;
+    }
+}
+
 /* FAQ accordion open/close animation (native <details> via ::details-content) */
 .faq-disclosure {
     interpolate-size: allow-keywords;

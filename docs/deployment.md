@@ -27,6 +27,8 @@ POSTGRES_PASSWORD=<set-a-unique-production-password>
 
 The workflow validates this file and all other required nonblank runtime values before changing the running release. Use `config --quiet` when validating Compose so credentials are not printed. Existing PostgreSQL volumes retain their original credentials; changing this file does not rotate a database password.
 
+To enable approved team bubbles on `/kickoff`, set `KICKOFF_TEAM_PROFILES_ENABLED=true` in `/opt/hackathon/.env.production`. The optional runtime setting defaults to disabled and does not require an image rebuild.
+
 To verify a specific release from the production host:
 
 ```bash

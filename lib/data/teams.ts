@@ -2,6 +2,7 @@ import "server-only";
 
 import type { ListResult } from "@/lib/contracts/common";
 import type {
+    KickoffTeamProfileDTO,
     ListTeamsInput,
     TeamDetailDTO,
     TeamListItem,
@@ -17,6 +18,14 @@ const teamListInclude = {
     submission: { select: { id: true } },
     registration: { select: { status: true } },
 } as const;
+
+export async function getApprovedKickoffTeamProfiles(): Promise<KickoffTeamProfileDTO[]> {
+    return prisma.team.findMany({
+        where: { registration: { status: "APPROVED" }, archivedAt: null },
+        select: { id: true, displayName: true, imageUrl: true },
+        orderBy: [{ displayName: "asc" }, { createdAt: "asc" }],
+    });
+}
 
 export async function listTeams(input: ListTeamsInput): Promise<ListResult<TeamListItem>> {
     const page = input.page ?? 1;

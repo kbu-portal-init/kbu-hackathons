@@ -64,6 +64,26 @@ describe("data query boundaries", () => {
         }
     });
 
+    it("returns only approved non-archived kickoff team profiles", async () => {
+        const originalFind = prisma.team.findMany;
+        let findArgs!: { where: unknown; select: unknown; orderBy: unknown };
+        try {
+            prisma.team.findMany = (async (input: unknown) => {
+                findArgs = input as typeof findArgs;
+                return [{ id: "team-1", displayName: "Orbit", imageUrl: null }];
+            }) as unknown as typeof prisma.team.findMany;
+
+            assert.deepEqual(await teams.getApprovedKickoffTeamProfiles(), [
+                { id: "team-1", displayName: "Orbit", imageUrl: null },
+            ]);
+            assert.deepEqual(findArgs.where, { registration: { status: "APPROVED" }, archivedAt: null });
+            assert.deepEqual(findArgs.select, { id: true, displayName: true, imageUrl: true });
+            assert.deepEqual(findArgs.orderBy, [{ displayName: "asc" }, { createdAt: "asc" }]);
+        } finally {
+            prisma.team.findMany = originalFind;
+        }
+    });
+
     it("applies registration status, newest-first sorting, and pagination", async () => {
         const originalCount = prisma.registration.count;
         const originalFind = prisma.registration.findMany;

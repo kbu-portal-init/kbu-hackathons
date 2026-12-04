@@ -1,12 +1,21 @@
 "use client";
 
 import { Rocket } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KickoffStageDTO } from "@/lib/contracts/kickoff";
+import type { KickoffTeamProfileDTO } from "@/lib/contracts/teams";
+import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
+import { StageFooter } from "../../_components/stage-footer";
+import { KickoffTeamBubbles } from "./kickoff-team-bubbles";
 
 type Props = {
     initialStage: KickoffStageDTO | null;
+    initialProfilesVisible: boolean;
+    locale: Locale;
+    profilesEnabled: boolean;
+    teamProfiles: KickoffTeamProfileDTO[];
+    animationSeed: string;
     t: Messages["kickoff"];
 };
 
@@ -31,10 +40,19 @@ async function fetchStage(): Promise<KickoffStageDTO | null | undefined> {
     }
 }
 
-export function KickoffStage({ initialStage, t }: Props) {
+export function KickoffStage({
+    initialStage,
+    initialProfilesVisible,
+    locale,
+    profilesEnabled,
+    teamProfiles,
+    animationSeed,
+    t,
+}: Props) {
     const [stage, setStage] = useState<KickoffStageDTO | null>(initialStage);
     const [now, setNow] = useState<number | null>(null);
     const [pollFailed, setPollFailed] = useState(false);
+    const [profilesVisible, setProfilesVisible] = useState(initialProfilesVisible);
     const containerRef = useRef<HTMLDivElement>(null);
     const contentFetchRef = useRef(false);
     const contentFetchSequenceRef = useRef<number | null>(null);
@@ -195,88 +213,110 @@ export function KickoffStage({ initialStage, t }: Props) {
         { key: "seconds", value: now === null ? "--" : pad(Math.floor(remaining / 1_000) % 60), label: t.seconds },
     ];
 
-    return (
-        <main
-            ref={containerRef}
-            className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-24 text-center sm:pt-24 sm:pb-28"
-        >
-            <div className="relative z-10 flex w-full max-w-6xl flex-col items-center gap-10">
-                {view === "unscheduled" ? (
-                    <p data-reveal className="max-w-xl font-display text-2xl font-bold text-foreground">
-                        {t.notScheduled}
-                    </p>
-                ) : view === "countdown" ? (
-                    <>
-                        <Rocket
-                            aria-hidden="true"
-                            data-reveal
-                            className="kickoff-rocket-bob mx-auto size-8 text-primary sm:size-12"
-                        />
-                        <h1
-                            data-reveal
-                            className="font-display text-center text-[clamp(1.5rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
-                        >
-                            {t.countdownTitle}
-                        </h1>
-                        <div data-reveal-group className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
-                            {units.map((unit) => (
-                                <div key={unit.key} data-reveal className="border-2 border-border bg-card p-4 sm:p-6">
-                                    <span className="block font-display text-[clamp(3.5rem,11vw,9rem)] font-bold leading-none tracking-tighter text-primary tabular-nums">
-                                        {unit.value}
-                                    </span>
-                                    <span className="mt-3 block font-display text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-                                        {unit.label}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                ) : view === "reveal" && content ? (
-                    <div className="flex flex-col items-center gap-6">
-                        <p
-                            data-reveal
-                            className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-primary"
-                        >
-                            {t.live}
-                        </p>
-                        <h1
-                            data-reveal
-                            data-content-reveal
-                            className="max-w-5xl font-display text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.9] tracking-tighter text-foreground"
-                        >
-                            {content.headline}
-                        </h1>
-                        {content.subtitle && (
-                            <p
-                                data-reveal
-                                data-content-reveal
-                                className="max-w-3xl text-[clamp(1.1rem,2.5vw,1.75rem)] font-medium leading-snug text-foreground/80"
-                            >
-                                {content.subtitle}
-                            </p>
-                        )}
-                        {content.detail && (
-                            <p
-                                data-reveal
-                                data-content-reveal
-                                className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground"
-                            >
-                                {content.detail}
-                            </p>
-                        )}
-                    </div>
-                ) : (
-                    <p data-reveal className="font-display text-2xl font-bold text-foreground">
-                        {t.waitingForReveal}
-                    </p>
-                )}
+    const toggleProfiles = useCallback(() => {
+        const nextVisible = !profilesVisible;
+        setProfilesVisible(nextVisible);
+        // biome-ignore lint/suspicious/noDocumentCookie: This kickoff-only preference must be available to the next server render.
+        document.cookie = `kbu-kickoff-team-bubbles-v1=${nextVisible ? "shown" : "hidden"}; path=/kickoff; max-age=31536000; samesite=lax`;
+    }, [profilesVisible]);
 
-                {pollFailed && (
-                    <p role="status" className="text-xs font-medium text-muted-foreground">
-                        {t.pollError}
-                    </p>
-                )}
-            </div>
-        </main>
+    return (
+        <>
+            {profilesEnabled && profilesVisible && teamProfiles.length > 0 && (
+                <KickoffTeamBubbles animationSeed={animationSeed} locale={locale} teams={teamProfiles} />
+            )}
+            <main
+                ref={containerRef}
+                className="relative z-10 flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-24 text-center sm:pt-24 sm:pb-28"
+            >
+                <div className="relative z-10 flex w-full max-w-6xl flex-col items-center gap-10">
+                    {view === "unscheduled" ? (
+                        <p data-reveal className="max-w-xl font-display text-2xl font-bold text-foreground">
+                            {t.notScheduled}
+                        </p>
+                    ) : view === "countdown" ? (
+                        <>
+                            <Rocket
+                                aria-hidden="true"
+                                data-reveal
+                                className="kickoff-rocket-bob mx-auto size-8 text-primary sm:size-12"
+                            />
+                            <h1
+                                data-reveal
+                                className="font-display text-center text-[clamp(1.5rem,5vw,3.5rem)] font-bold tracking-tight text-foreground"
+                            >
+                                {t.countdownTitle}
+                            </h1>
+                            <div data-reveal-group className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+                                {units.map((unit) => (
+                                    <div
+                                        key={unit.key}
+                                        data-reveal
+                                        className="border-2 border-border bg-card p-4 sm:p-6"
+                                    >
+                                        <span className="block font-display text-[clamp(3.5rem,11vw,9rem)] font-bold leading-none tracking-tighter text-primary tabular-nums">
+                                            {unit.value}
+                                        </span>
+                                        <span className="mt-3 block font-display text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                            {unit.label}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    ) : view === "reveal" && content ? (
+                        <div className="flex flex-col items-center gap-6">
+                            <p
+                                data-reveal
+                                className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-primary"
+                            >
+                                {t.live}
+                            </p>
+                            <h1
+                                data-reveal
+                                data-content-reveal
+                                className="max-w-5xl font-display text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.9] tracking-tighter text-foreground"
+                            >
+                                {content.headline}
+                            </h1>
+                            {content.subtitle && (
+                                <p
+                                    data-reveal
+                                    data-content-reveal
+                                    className="max-w-3xl text-[clamp(1.1rem,2.5vw,1.75rem)] font-medium leading-snug text-foreground/80"
+                                >
+                                    {content.subtitle}
+                                </p>
+                            )}
+                            {content.detail && (
+                                <p
+                                    data-reveal
+                                    data-content-reveal
+                                    className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground"
+                                >
+                                    {content.detail}
+                                </p>
+                            )}
+                        </div>
+                    ) : (
+                        <p data-reveal className="font-display text-2xl font-bold text-foreground">
+                            {t.waitingForReveal}
+                        </p>
+                    )}
+
+                    {pollFailed && (
+                        <p role="status" className="text-xs font-medium text-muted-foreground">
+                            {t.pollError}
+                        </p>
+                    )}
+                </div>
+            </main>
+            <StageFooter
+                locale={locale}
+                profilesEnabled={profilesEnabled && teamProfiles.length > 0}
+                profilesVisible={profilesVisible}
+                onToggleProfiles={toggleProfiles}
+            />
+        </>
     );
 }

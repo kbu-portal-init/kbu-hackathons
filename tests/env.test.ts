@@ -5,6 +5,7 @@ import {
     assertProductionEnvironment,
     getInvalidEnvironmentVariables,
     getMissingEnvironmentVariables,
+    isKickoffTeamProfilesEnabled,
 } from "@/lib/env";
 
 const completeEnvironment: Record<string, string | undefined> = {
@@ -82,6 +83,22 @@ describe("production environment validation", () => {
             "NEXT_PUBLIC_APP_URL",
             "BETTER_AUTH_URL",
             "SMTP_PORT",
+        ]);
+    });
+});
+
+describe("kickoff team profile feature flag", () => {
+    it("is disabled unless explicitly enabled", () => {
+        assert.equal(isKickoffTeamProfilesEnabled({}), false);
+        assert.equal(isKickoffTeamProfilesEnabled({ KICKOFF_TEAM_PROFILES_ENABLED: "false" }), false);
+        assert.equal(isKickoffTeamProfilesEnabled({ KICKOFF_TEAM_PROFILES_ENABLED: "true" }), true);
+        assert.equal(isKickoffTeamProfilesEnabled({ KICKOFF_TEAM_PROFILES_ENABLED: " TRUE " }), true);
+        assert.throws(
+            () => isKickoffTeamProfilesEnabled({ KICKOFF_TEAM_PROFILES_ENABLED: "enabled" }),
+            /KICKOFF_TEAM_PROFILES_ENABLED must be true or false/,
+        );
+        assert.deepEqual(getInvalidEnvironmentVariables({ KICKOFF_TEAM_PROFILES_ENABLED: "enabled" }), [
+            "KICKOFF_TEAM_PROFILES_ENABLED",
         ]);
     });
 });

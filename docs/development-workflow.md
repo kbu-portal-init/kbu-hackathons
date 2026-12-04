@@ -97,6 +97,8 @@ Production additionally requires SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, 
 
 Cloudflare Turnstile uses `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Upstash rate limiting uses `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; these are optional locally, where application-specific Redis limits are disabled and Better Auth uses in-memory limits, but required in production. `NEXT_PUBLIC_SENTRY_DSN` and `NEXT_PUBLIC_GA_ID` are optional public identifiers that must be supplied at build time to appear in browser assets. `SENTRY_AUTH_TOKEN` is an optional build secret used for source-map uploads. Node.js instrumentation emits one info event per server instance startup. Keep provider names out of application configuration.
 
+Set the optional runtime variable `KICKOFF_TEAM_PROFILES_ENABLED=true` to show approved team names and logos as bubbles on `/kickoff`. It defaults to `false`; when enabled, visitors can hide or show the bubbles from that page's footer.
+
 ## Pull request previews
 
 The `Vercel Preview` workflow deploys pull requests targeting `dev` with the Vercel CLI. Configure these GitHub Actions repository secrets before opening or updating a pull request:
