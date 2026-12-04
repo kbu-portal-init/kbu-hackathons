@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -42,7 +42,11 @@ export const StageFooter = memo(function StageFooter({
                         onClick={onToggleProfiles}
                         className={`${actionClassName} whitespace-nowrap`}
                     >
-                        <Users aria-hidden="true" className="size-4 shrink-0" />
+                        {profilesVisible ? (
+                            <EyeOff aria-hidden="true" className="size-4 shrink-0" />
+                        ) : (
+                            <Eye aria-hidden="true" className="size-4 shrink-0" />
+                        )}
                         <span className="sr-only sm:not-sr-only">{profileLabel}</span>
                     </button>
                 )}
