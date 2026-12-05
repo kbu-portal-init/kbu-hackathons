@@ -677,6 +677,9 @@ export const messages = {
             waitingForReveal: "Get ready…",
             live: "Let's hack",
             pollError: "Live updates are interrupted. Retrying…",
+            showTeamBubbles: "Show teams",
+            hideTeamBubbles: "Hide teams",
+            teamProfilesListLabel: "Approved teams",
         },
     },
     th: {
@@ -1301,6 +1304,9 @@ export const messages = {
             waitingForReveal: "เตรียมตัวให้พร้อม…",
             live: "ไปแฮ็กกัน",
             pollError: "การอัปเดตสดขัดข้อง กำลังลองใหม่…",
+            showTeamBubbles: "แสดงทีม",
+            hideTeamBubbles: "ซ่อนทีม",
+            teamProfilesListLabel: "ทีมที่ได้รับอนุมัติ",
         },
     },
 } as const;

@@ -19,6 +19,7 @@ The bilingual participant guide includes an adaptable pitch outline. Its suggest
 
 A localized floating kickoff CTA links to `/kickoff` on every route except the kickoff stage itself, and disappears at the configured event end time.
 Its event-end setting loads separately from the page shell. The public kickoff polling API uses a shared Upstash token bucket (60 requests per second, with a 600-request burst per client IP).
+The kickoff screen can show approved team logos and names as rising bubbles when `KICKOFF_TEAM_PROFILES_ENABLED=true`; visitors can hide or show them from the kickoff footer. The setting is server-side and defaults to off.
 
 Approved teams can save submission drafts without a presentation URL, but finalizing requires a syntactically valid URL in that field.
 

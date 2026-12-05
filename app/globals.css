@@ -198,6 +198,62 @@
     }
 }
 
+@keyframes kickoff-team-balloon-rise {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(-5deg);
+    }
+    48% {
+        transform: translate3d(var(--kickoff-balloon-drift), -58vh, 0) rotate(4deg);
+    }
+    100% {
+        transform: translate3d(0, -120vh, 0) rotate(-5deg);
+    }
+}
+
+@keyframes kickoff-team-balloon-sway {
+    from {
+        transform: translateX(-7px) rotate(-4deg);
+    }
+    to {
+        transform: translateX(7px) rotate(4deg);
+    }
+}
+
+.kickoff-team-balloon-sphere {
+    /* A restrained highlight and inset shade give team profiles the requested balloon form. */
+    box-shadow:
+        inset 0 2px 6px rgb(255 255 255 / 55%),
+        inset 0 -12px 20px rgb(36 26 20 / 14%),
+        0 8px 14px rgb(36 26 20 / 18%);
+}
+
+.kickoff-team-balloon {
+    left: clamp(8%, var(--kickoff-balloon-left), 92%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kickoff-team-balloon {
+        animation: kickoff-team-balloon-rise linear infinite;
+    }
+
+    .kickoff-team-balloon-sway {
+        animation: kickoff-team-balloon-sway var(--kickoff-balloon-sway-duration) ease-in-out infinite alternate;
+    }
+}
+
+@media (max-width: 639px) {
+    .kickoff-team-balloon {
+        left: clamp(20%, var(--kickoff-balloon-left), 80%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kickoff-team-balloon {
+        top: var(--kickoff-balloon-top);
+        bottom: auto;
+    }
+}
+
 /* FAQ accordion open/close animation (native <details> via ::details-content) */
 .faq-disclosure {
     interpolate-size: allow-keywords;

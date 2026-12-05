@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getKickoffStage } from "@/lib/data/kickoff";
+import { getApprovedKickoffTeamProfiles } from "@/lib/data/teams";
+import { isKickoffTeamProfilesEnabled } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { KickoffStage } from "./_components/kickoff-stage";
@@ -9,8 +13,25 @@ export const metadata: Metadata = {
 };
 
 export default async function KickoffStagePage() {
-    const locale = await getLocale();
-    const stage = await getKickoffStage();
+    const profilesEnabled = isKickoffTeamProfilesEnabled();
+    const animationSeed = profilesEnabled ? randomUUID() : "";
+    const [locale, stage, teamProfiles, cookieStore] = await Promise.all([
+        getLocale(),
+        getKickoffStage(),
+        profilesEnabled ? getApprovedKickoffTeamProfiles() : Promise.resolve([]),
+        cookies(),
+    ]);
+    const profilesVisible = cookieStore.get("kbu-kickoff-team-bubbles-v1")?.value !== "hidden";
 
-    return <KickoffStage initialStage={stage} t={getMessages(locale).kickoff} />;
+    return (
+        <KickoffStage
+            initialStage={stage}
+            initialProfilesVisible={profilesVisible}
+            locale={locale}
+            profilesEnabled={profilesEnabled}
+            teamProfiles={teamProfiles}
+            animationSeed={animationSeed}
+            t={getMessages(locale).kickoff}
+        />
+    );
 }
