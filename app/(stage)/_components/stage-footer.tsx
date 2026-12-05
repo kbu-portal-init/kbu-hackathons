@@ -1,0 +1,61 @@
+"use client";
+
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import { memo } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import type { Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
+import { StageMusicToggle } from "./stage-music-toggle";
+
+type Props = {
+    locale: Locale;
+    profilesEnabled: boolean;
+    profilesVisible: boolean;
+    onToggleProfiles: () => void;
+};
+
+const actionClassName =
+    "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 border-2 border-transparent px-1.5 font-display text-xs font-semibold text-primary-foreground transition-colors hover:border-primary-foreground/40 hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground sm:min-h-9 sm:min-w-0 sm:justify-start sm:px-2 sm:text-sm";
+
+export const StageFooter = memo(function StageFooter({
+    locale,
+    profilesEnabled,
+    profilesVisible,
+    onToggleProfiles,
+}: Props) {
+    const t = getMessages(locale);
+    const profileLabel = profilesVisible ? t.kickoff.hideTeamBubbles : t.kickoff.showTeamBubbles;
+
+    return (
+        <footer className="fixed inset-x-0 bottom-0 z-40 bg-primary px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 sm:gap-2">
+                <Link href="/" aria-label={t.common.backHome} className={actionClassName}>
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    <span className="sr-only sm:not-sr-only">{t.common.backHome}</span>
+                </Link>
+                {profilesEnabled && (
+                    <button
+                        type="button"
+                        aria-label={profileLabel}
+                        aria-pressed={profilesVisible}
+                        onClick={onToggleProfiles}
+                        className={`${actionClassName} whitespace-nowrap`}
+                    >
+                        {profilesVisible ? (
+                            <EyeOff aria-hidden="true" className="size-4 shrink-0" />
+                        ) : (
+                            <Eye aria-hidden="true" className="size-4 shrink-0" />
+                        )}
+                        <span className="sr-only sm:not-sr-only">{profileLabel}</span>
+                    </button>
+                )}
+                <StageMusicToggle locale={locale} />
+                <LanguageSwitcher
+                    locale={locale}
+                    className="border-primary-foreground/40 [&_button[aria-pressed=false]]:text-primary-foreground"
+                />
+            </div>
+        </footer>
+    );
+});

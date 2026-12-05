@@ -23,6 +23,13 @@ const REQUIRED_ENV_VARS = [
 export type RequiredEnvVar = (typeof REQUIRED_ENV_VARS)[number];
 export type EnvironmentValues = Record<string, string | undefined>;
 
+export function isKickoffTeamProfilesEnabled(env: EnvironmentValues = process.env): boolean {
+    const value = env.KICKOFF_TEAM_PROFILES_ENABLED?.trim().toLowerCase();
+    if (!value || value === "false") return false;
+    if (value === "true") return true;
+    throw new Error("KICKOFF_TEAM_PROFILES_ENABLED must be true or false.");
+}
+
 export function assertAdminProvisioningEnvironment(env: EnvironmentValues = process.env): string[] {
     const emails = Array.from(
         new Set(
@@ -69,6 +76,11 @@ export function getInvalidEnvironmentVariables(env: EnvironmentValues = process.
 
     const smtpPort = env.SMTP_PORT;
     if (smtpPort && smtpPort.trim().length > 0 && !/^\d+$/.test(smtpPort.trim())) invalid.push("SMTP_PORT");
+
+    const kickoffTeamProfiles = env.KICKOFF_TEAM_PROFILES_ENABLED?.trim().toLowerCase();
+    if (kickoffTeamProfiles && kickoffTeamProfiles !== "true" && kickoffTeamProfiles !== "false") {
+        invalid.push("KICKOFF_TEAM_PROFILES_ENABLED");
+    }
 
     return invalid;
 }

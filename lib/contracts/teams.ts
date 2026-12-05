@@ -13,6 +13,12 @@ export const teamIdSchema = z.object({ teamId: z.string().min(1, "Team ID is req
 
 export type ListTeamsInput = z.infer<typeof listTeamsSchema> & PageInput;
 
+export type KickoffTeamProfileDTO = {
+    id: string;
+    displayName: string;
+    imageUrl: string | null;
+};
+
 export type TeamListItem = {
     id: string;
     userId: string | null;
