@@ -13,6 +13,8 @@ export const teamIdSchema = z.object({ teamId: z.string().min(1, "Team ID is req
 
 export type ListTeamsInput = z.infer<typeof listTeamsSchema> & PageInput;
 
+export const exportTeamsSchema = listTeamsSchema.pick({ status: true, program: true });
+
 export type KickoffTeamProfileDTO = {
     id: string;
     displayName: string;
@@ -136,6 +138,25 @@ export type TeamStatusCounts = {
     all: number;
     active: number;
     banned: number;
+};
+
+export type TeamExportRow = {
+    teamId: string;
+    teamName: string;
+    loginName: string;
+    program: string;
+    status: string;
+    memberName: string;
+    memberRole: string;
+    memberEmail: string;
+    emailVerified: string;
+    isLeader: string;
+    memberVerifiedAt: Date | null;
+    memberCount: number;
+    submissionStatus: string;
+    submissionTitle: string;
+    submittedAt: Date | null;
+    createdAt: Date | null;
 };
 
 export type TeamListActionResult = ListActionResult<TeamListItem>;

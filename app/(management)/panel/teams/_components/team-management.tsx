@@ -1,13 +1,13 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { Eye, FileSpreadsheet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { PaginationFooter } from "@/components/pagination-footer";
 import { TeamLogo } from "@/components/team-logo";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -58,6 +58,12 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
         { value: "ACTIVE", label: `Active (${statusCounts.active})` },
         { value: "BANNED", label: `Banned (${statusCounts.banned})` },
     ];
+
+    const exportParams = new URLSearchParams();
+    if (statusFilter !== "ALL") exportParams.set("status", statusFilter);
+    if (programFilter !== "ALL") exportParams.set("program", programFilter);
+    const exportQuery = exportParams.toString();
+    const exportHref = meta.total > 0 ? `/panel/teams/export${exportQuery ? `?${exportQuery}` : ""}` : undefined;
 
     return (
         <>
@@ -123,6 +129,30 @@ export function TeamManagement({ items, meta, status, program, counts, statusCou
                         </SelectContent>
                     </Select>
                 </section>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                <p className="text-xs text-muted-foreground sm:mr-auto">
+                    Exports all {meta.total} filtered results to Excel.
+                </p>
+                {exportHref ? (
+                    <Button
+                        variant="outline"
+                        className="min-h-11 w-full sm:w-auto"
+                        nativeButton={false}
+                        render={
+                            <a href={exportHref} download>
+                                <FileSpreadsheet className="size-4" />
+                                Export Excel
+                            </a>
+                        }
+                    />
+                ) : (
+                    <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled aria-disabled>
+                        <FileSpreadsheet className="size-4" />
+                        Export Excel
+                    </Button>
+                )}
             </div>
 
             <ul className="mt-4 space-y-2 md:hidden">
