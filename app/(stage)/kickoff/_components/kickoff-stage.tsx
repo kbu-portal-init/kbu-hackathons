@@ -365,16 +365,18 @@ export function KickoffStage({
                                             { key: "hours", value: deadlineCountdown.hours, label: t.hours },
                                             { key: "minutes", value: deadlineCountdown.minutes, label: t.minutes },
                                             { key: "seconds", value: deadlineCountdown.seconds, label: t.seconds },
-                                        ].map((unit) => (
-                                            <div key={unit.key} className="min-w-0">
-                                                <span className="block font-display text-[clamp(1.5rem,6vw,3rem)] font-bold leading-none tracking-tighter text-foreground tabular-nums">
-                                                    {unit.key === "days" ? unit.value : pad(unit.value)}
-                                                </span>
-                                                <span className="mt-1 block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-xs sm:tracking-[0.2em]">
-                                                    {unit.label}
-                                                </span>
-                                            </div>
-                                        ))}
+                                        ]
+                                            .filter((unit) => unit.key !== "days" || unit.value > 0)
+                                            .map((unit) => (
+                                                <div key={unit.key} className="min-w-0">
+                                                    <span className="block font-display text-[clamp(1.5rem,6vw,3rem)] font-bold leading-none tracking-tighter text-foreground tabular-nums">
+                                                        {unit.key === "days" ? unit.value : pad(unit.value)}
+                                                    </span>
+                                                    <span className="mt-1 block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-xs sm:tracking-[0.2em]">
+                                                        {unit.label}
+                                                    </span>
+                                                </div>
+                                            ))}
                                     </div>
                                 </>
                             )}
