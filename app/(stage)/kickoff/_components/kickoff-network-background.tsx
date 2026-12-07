@@ -1,121 +1,221 @@
-import { memo } from "react";
+"use client";
 
-type NetworkNode = {
-    id: string;
+import { useEffect, useRef } from "react";
+
+type Point = {
     x: number;
     y: number;
-    size: number;
-    drift: number;
-    delay: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    hot: boolean;
 };
 
-type NetworkLink = {
-    from: string;
-    to: string;
-    packet?: { duration: number; delay: number };
-};
+type Packet = { from: number; to: number; progress: number; duration: number };
 
-const nodes: NetworkNode[] = [
-    { id: "north-west", x: 8, y: 18, size: 5, drift: 52, delay: -12 },
-    { id: "north", x: 29, y: 8, size: 4, drift: 46, delay: -24 },
-    { id: "north-east", x: 72, y: 12, size: 5, drift: 56, delay: -31 },
-    { id: "east", x: 94, y: 35, size: 4, drift: 44, delay: -7 },
-    { id: "south-east", x: 85, y: 82, size: 5, drift: 58, delay: -40 },
-    { id: "south", x: 62, y: 93, size: 4, drift: 48, delay: -18 },
-    { id: "south-west", x: 17, y: 86, size: 5, drift: 54, delay: -28 },
-    { id: "west", x: 4, y: 58, size: 4, drift: 42, delay: -3 },
-    { id: "upper-left-inner", x: 20, y: 34, size: 3, drift: 47, delay: -36 },
-    { id: "upper-right-inner", x: 81, y: 28, size: 3, drift: 51, delay: -15 },
-    { id: "lower-right-inner", x: 76, y: 70, size: 3, drift: 45, delay: -22 },
-    { id: "lower-left-inner", x: 25, y: 72, size: 3, drift: 50, delay: -8 },
-];
+const FRAME_MS = 1_000 / 30;
+const MAX_PACKETS = 8;
 
-const links: NetworkLink[] = [
-    { from: "north-west", to: "north", packet: { duration: 6.4, delay: -2 } },
-    { from: "north", to: "north-east" },
-    { from: "north-east", to: "east", packet: { duration: 5.2, delay: -4 } },
-    { from: "east", to: "south-east" },
-    { from: "south-east", to: "south", packet: { duration: 7.2, delay: -5 } },
-    { from: "south", to: "south-west" },
-    { from: "south-west", to: "west", packet: { duration: 5.8, delay: -3 } },
-    { from: "west", to: "north-west" },
-    { from: "north-west", to: "upper-left-inner" },
-    { from: "upper-left-inner", to: "north", packet: { duration: 4.8, delay: -1 } },
-    { from: "upper-left-inner", to: "lower-left-inner" },
-    { from: "north-east", to: "upper-right-inner" },
-    { from: "upper-right-inner", to: "east" },
-    { from: "upper-right-inner", to: "lower-right-inner", packet: { duration: 6.8, delay: -6 } },
-    { from: "lower-right-inner", to: "south-east" },
-    { from: "lower-left-inner", to: "south-west", packet: { duration: 5.5, delay: -2 } },
-];
-
-function packetStyle(link: NetworkLink, from: NetworkNode, to: NetworkNode) {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    return {
-        left: `${from.x}%`,
-        top: `${from.y}%`,
-        "--packet-x": `${dx}vw`,
-        "--packet-y": `${dy}vh`,
-        "--packet-duration": `${link.packet?.duration ?? 6}s`,
-        "--packet-delay": `${link.packet?.delay ?? 0}s`,
-    } as React.CSSProperties;
+function seededRandom(seed: number) {
+    let value = seed >>> 0;
+    return () => {
+        value = (Math.imul(value, 1_664_525) + 1_013_904_223) >>> 0;
+        return value / 4_294_967_296;
+    };
 }
 
-export const KickoffNetworkBackground = memo(function KickoffNetworkBackground() {
-    const nodeById = new Map(nodes.map((node) => [node.id, node]));
+function makePoints(width: number, height: number): Point[] {
+    const random = seededRandom(2_026 + width * 31 + height);
+    const count = Math.min(100, Math.max(35, Math.round((width * height) / 20_000)));
+
+    return Array.from({ length: count }, () => ({
+        x: random() * width,
+        y: random() * height,
+        vx: (random() - 0.5) * 14,
+        vy: (random() - 0.5) * 14,
+        radius: 1.5 + random() * 1.5,
+        hot: random() < 0.1,
+    }));
+}
+
+export function KickoffNetworkBackground() {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const element: HTMLCanvasElement = canvas;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let width = 0;
+        let height = 0;
+        let points: Point[] = [];
+        let packets: Packet[] = [];
+        let frameId = 0;
+        let lastFrame = 0;
+        let packetClock = 0;
+        let colors = { link: "", node: "", hot: "", packet: "" };
+
+        function readColors() {
+            const theme = getComputedStyle(document.documentElement);
+            colors = {
+                link: theme.getPropertyValue("--success").trim(),
+                node: theme.getPropertyValue("--success").trim(),
+                hot: theme.getPropertyValue("--primary").trim(),
+                packet: theme.getPropertyValue("--kickoff-packet").trim(),
+            };
+        }
+
+        function draw(deltaSeconds: number) {
+            if (!context) return;
+            context.clearRect(0, 0, width, height);
+            const limit = Math.min(width, height) * 0.23;
+            const nearby: Array<[number, number]> = [];
+
+            for (const point of points) {
+                if (!motionPreference.matches) {
+                    point.x += point.vx * deltaSeconds;
+                    point.y += point.vy * deltaSeconds;
+                    if (point.x < -20) point.x = width + 20;
+                    if (point.x > width + 20) point.x = -20;
+                    if (point.y < -20) point.y = height + 20;
+                    if (point.y > height + 20) point.y = -20;
+                }
+            }
+
+            context.strokeStyle = colors.link;
+            context.lineWidth = 1.2;
+            for (let from = 0; from < points.length; from += 1) {
+                const a = points[from];
+                for (let to = from + 1; to < points.length; to += 1) {
+                    const b = points[to];
+                    const distance = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (distance >= limit) continue;
+                    context.globalAlpha = (1 - distance / limit) * 0.32;
+                    context.beginPath();
+                    context.moveTo(a.x, a.y);
+                    context.lineTo(b.x, b.y);
+                    context.stroke();
+                    if (distance < limit * 0.7) nearby.push([from, to]);
+                }
+            }
+
+            for (const point of points) {
+                context.fillStyle = point.hot ? colors.hot : colors.node;
+                context.shadowColor = context.fillStyle;
+                context.shadowBlur = point.hot ? 16 : 10;
+                context.globalAlpha = point.hot ? 0.7 : 0.55;
+                context.beginPath();
+                context.arc(point.x, point.y, point.radius + (point.hot ? 1 : 0), 0, Math.PI * 2);
+                context.fill();
+            }
+
+            context.shadowBlur = 0;
+            if (!motionPreference.matches) {
+                packetClock += deltaSeconds;
+                if (packetClock >= 0.8 && nearby.length > 0 && packets.length < MAX_PACKETS) {
+                    packetClock = 0;
+                    const [from, to] = nearby[Math.floor(Math.random() * nearby.length)];
+                    packets.push({ from, to, progress: 0, duration: 4 + Math.random() * 4 });
+                }
+            }
+
+            context.fillStyle = colors.packet;
+            context.shadowColor = colors.node;
+            context.shadowBlur = 14;
+            context.globalAlpha = 0.95;
+            packets = packets.filter((packet) => {
+                packet.progress += deltaSeconds / packet.duration;
+                if (packet.progress >= 1) return false;
+                const a = points[packet.from];
+                const b = points[packet.to];
+                if (Math.hypot(a.x - b.x, a.y - b.y) >= limit) return false;
+                context.beginPath();
+                context.arc(
+                    a.x + (b.x - a.x) * packet.progress,
+                    a.y + (b.y - a.y) * packet.progress,
+                    3,
+                    0,
+                    Math.PI * 2,
+                );
+                context.fill();
+                return true;
+            });
+            context.shadowBlur = 0;
+            context.globalAlpha = 1;
+        }
+
+        function stop() {
+            window.cancelAnimationFrame(frameId);
+            frameId = 0;
+            lastFrame = 0;
+        }
+
+        function frame(time: number) {
+            if (lastFrame === 0 || time - lastFrame >= FRAME_MS) {
+                const deltaSeconds = lastFrame === 0 ? 0 : Math.min((time - lastFrame) / 1_000, 0.1);
+                lastFrame = time;
+                draw(deltaSeconds);
+            }
+            frameId = window.requestAnimationFrame(frame);
+        }
+
+        function start() {
+            if (document.hidden || motionPreference.matches || frameId !== 0) return;
+            frameId = window.requestAnimationFrame(frame);
+        }
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+            element.width = Math.round(width * pixelRatio);
+            element.height = Math.round(height * pixelRatio);
+            context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            points = makePoints(width, height);
+            packets = [];
+            packetClock = 0;
+            draw(0);
+        }
+
+        function onMotionChange() {
+            stop();
+            packets = [];
+            draw(0);
+            start();
+        }
+
+        function onVisibilityChange() {
+            if (document.hidden) stop();
+            else start();
+        }
+
+        readColors();
+        resize();
+        start();
+        const themeObserver = new MutationObserver(() => {
+            readColors();
+            if (motionPreference.matches) draw(0);
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+        window.addEventListener("resize", resize);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        motionPreference.addEventListener("change", onMotionChange);
+
+        return () => {
+            stop();
+            themeObserver.disconnect();
+            window.removeEventListener("resize", resize);
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            motionPreference.removeEventListener("change", onMotionChange);
+        };
+    }, []);
 
     return (
-        <div aria-hidden="true" className="kickoff-network pointer-events-none fixed inset-0 z-0 overflow-hidden">
-            <svg className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                <title>Ambient network background</title>
-                {links.map((link) => {
-                    const from = nodeById.get(link.from);
-                    const to = nodeById.get(link.to);
-                    if (!from || !to) return null;
-                    return (
-                        <line
-                            className={`kickoff-network-link${link.from.includes("inner") || link.to.includes("inner") ? " kickoff-network-mobile-hidden" : ""}`}
-                            key={`${link.from}-${link.to}`}
-                            x1={from.x}
-                            x2={to.x}
-                            y1={from.y}
-                            y2={to.y}
-                        />
-                    );
-                })}
-            </svg>
-
-            {nodes.map((node) => (
-                <span
-                    className={`kickoff-network-node absolute${node.id.includes("inner") ? " kickoff-network-mobile-hidden" : ""}`}
-                    key={node.id}
-                    style={
-                        {
-                            left: `${node.x}%`,
-                            top: `${node.y}%`,
-                            width: `${node.size}px`,
-                            height: `${node.size}px`,
-                            "--node-drift": `${node.drift}s`,
-                            "--node-delay": `${node.delay}s`,
-                        } as React.CSSProperties
-                    }
-                />
-            ))}
-
-            {links.map((link) => {
-                if (!link.packet) return null;
-                const from = nodeById.get(link.from);
-                const to = nodeById.get(link.to);
-                if (!from || !to) return null;
-                return (
-                    <span
-                        className={`kickoff-network-packet absolute${link.from.includes("inner") || link.to.includes("inner") ? " kickoff-network-mobile-hidden" : ""}`}
-                        key={`packet-${link.from}-${link.to}`}
-                        style={packetStyle(link, from, to)}
-                    />
-                );
-            })}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+            <canvas ref={canvasRef} className="block size-full" />
         </div>
     );
-});
+}

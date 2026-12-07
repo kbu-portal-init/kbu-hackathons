@@ -258,11 +258,11 @@ export function KickoffStage({
 
     return (
         <>
+            <div aria-hidden="true" className="kickoff-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden" />
             <KickoffNetworkBackground />
             {profilesEnabled && profilesVisible && teamProfiles.length > 0 && (
                 <KickoffTeamBubbles animationSeed={animationSeed} locale={locale} teams={teamProfiles} />
             )}
-            <div aria-hidden="true" className="kickoff-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden" />
             <main
                 ref={containerRef}
                 aria-keyshortcuts="F8"
