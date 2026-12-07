@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, FileText, FileX } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -13,6 +13,9 @@ type Props = {
     profilesEnabled: boolean;
     profilesVisible: boolean;
     onToggleProfiles: () => void;
+    detailsEnabled: boolean;
+    detailsVisible: boolean;
+    onToggleDetails: () => void;
 };
 
 const actionClassName =
@@ -23,9 +26,13 @@ export const StageFooter = memo(function StageFooter({
     profilesEnabled,
     profilesVisible,
     onToggleProfiles,
+    detailsEnabled,
+    detailsVisible,
+    onToggleDetails,
 }: Props) {
     const t = getMessages(locale);
     const profileLabel = profilesVisible ? t.kickoff.hideTeamBubbles : t.kickoff.showTeamBubbles;
+    const detailsLabel = detailsVisible ? t.kickoff.hideDetails : t.kickoff.showDetails;
 
     return (
         <footer className="fixed inset-x-0 bottom-0 z-40 bg-primary px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
@@ -48,6 +55,22 @@ export const StageFooter = memo(function StageFooter({
                             <Eye aria-hidden="true" className="size-4 shrink-0" />
                         )}
                         <span className="sr-only sm:not-sr-only">{profileLabel}</span>
+                    </button>
+                )}
+                {detailsEnabled && (
+                    <button
+                        type="button"
+                        aria-label={detailsLabel}
+                        aria-pressed={detailsVisible}
+                        onClick={onToggleDetails}
+                        className={`${actionClassName} whitespace-nowrap`}
+                    >
+                        {detailsVisible ? (
+                            <FileX aria-hidden="true" className="size-4 shrink-0" />
+                        ) : (
+                            <FileText aria-hidden="true" className="size-4 shrink-0" />
+                        )}
+                        <span className="sr-only sm:not-sr-only">{detailsLabel}</span>
                     </button>
                 )}
                 <StageMusicToggle locale={locale} />
