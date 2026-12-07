@@ -359,7 +359,9 @@ export function KickoffStage({
                                     <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-primary sm:text-sm">
                                         {t.submissionCountdown}
                                     </p>
-                                    <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-4">
+                                    <div
+                                        className={`mt-2 grid ${deadlineCountdown.days > 0 ? "grid-cols-4" : "grid-cols-3"} gap-2 sm:mt-3 sm:gap-4`}
+                                    >
                                         {[
                                             { key: "days", value: deadlineCountdown.days, label: t.days },
                                             { key: "hours", value: deadlineCountdown.hours, label: t.hours },
