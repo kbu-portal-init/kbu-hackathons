@@ -45,6 +45,8 @@
     --sidebar-ring: #ea580c;
 
     --success: #0d9488;
+    --kickoff-node: #0f766e;
+    --kickoff-halo: #5eead4;
     --kickoff-packet: #5eead4;
 
     --radius: 0rem;
@@ -96,6 +98,8 @@
     --sidebar-ring: #fb923c;
 
     --success: #2dd4bf;
+    --kickoff-node: #0d9488;
+    --kickoff-halo: #5eead4;
     --kickoff-packet: #5eead4;
 }
 

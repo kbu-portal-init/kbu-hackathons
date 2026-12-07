@@ -28,14 +28,19 @@ function makePoints(width: number, height: number): Point[] {
     const random = seededRandom(2_026 + width * 31 + height);
     const count = Math.min(100, Math.max(35, Math.round((width * height) / 20_000)));
 
-    return Array.from({ length: count }, () => ({
-        x: random() * width,
-        y: random() * height,
-        vx: (random() - 0.5) * 14,
-        vy: (random() - 0.5) * 14,
-        radius: 1.5 + random() * 1.5,
-        hot: random() < 0.1,
-    }));
+    return Array.from({ length: count }, () => {
+        const angle = random() * Math.PI * 2;
+        const speed = 10 + random() * 8;
+
+        return {
+            x: random() * width,
+            y: random() * height,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 1.5 + random() * 1.5,
+            hot: random() < 0.05,
+        };
+    });
 }
 
 export function KickoffNetworkBackground() {
@@ -56,13 +61,14 @@ export function KickoffNetworkBackground() {
         let frameId = 0;
         let lastFrame = 0;
         let packetClock = 0;
-        let colors = { link: "", node: "", hot: "", packet: "" };
+        let colors = { link: "", node: "", halo: "", hot: "", packet: "" };
 
         function readColors() {
             const theme = getComputedStyle(document.documentElement);
             colors = {
                 link: theme.getPropertyValue("--success").trim(),
-                node: theme.getPropertyValue("--success").trim(),
+                node: theme.getPropertyValue("--kickoff-node").trim(),
+                halo: theme.getPropertyValue("--kickoff-halo").trim(),
                 hot: theme.getPropertyValue("--primary").trim(),
                 packet: theme.getPropertyValue("--kickoff-packet").trim(),
             };
@@ -104,9 +110,9 @@ export function KickoffNetworkBackground() {
 
             for (const point of points) {
                 context.fillStyle = point.hot ? colors.hot : colors.node;
-                context.shadowColor = context.fillStyle;
-                context.shadowBlur = point.hot ? 16 : 10;
-                context.globalAlpha = point.hot ? 0.7 : 0.55;
+                context.shadowColor = point.hot ? colors.hot : colors.halo;
+                context.shadowBlur = point.hot ? 16 : 18;
+                context.globalAlpha = point.hot ? 0.7 : 0.85;
                 context.beginPath();
                 context.arc(point.x, point.y, point.radius + (point.hot ? 1 : 0), 0, Math.PI * 2);
                 context.fill();
