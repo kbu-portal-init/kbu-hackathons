@@ -369,17 +369,16 @@ export function KickoffStage({
                     )}
                 </div>
             </main>
-            {footerVisible && (
-                <StageFooter
-                    locale={locale}
-                    profilesEnabled={profilesEnabled && teamProfiles.length > 0}
-                    profilesVisible={profilesVisible}
-                    onToggleProfiles={toggleProfiles}
-                    detailsEnabled={revealed && hasSupportingContent}
-                    detailsVisible={detailsVisible}
-                    onToggleDetails={toggleDetails}
-                />
-            )}
+            <StageFooter
+                hidden={!footerVisible}
+                locale={locale}
+                profilesEnabled={profilesEnabled && teamProfiles.length > 0}
+                profilesVisible={profilesVisible}
+                onToggleProfiles={toggleProfiles}
+                detailsEnabled={revealed && hasSupportingContent}
+                detailsVisible={detailsVisible}
+                onToggleDetails={toggleDetails}
+            />
         </>
     );
 }
