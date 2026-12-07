@@ -23,14 +23,12 @@ export function NotificationInbox({ initial, unreadCount, locale }: Notification
             timeStyle: "short",
             timeZone: "Asia/Bangkok",
         }).format(new Date(value));
-    async function markRead(id: string) {
-        const result = await markTeamNotificationRead({ notificationId: id });
-        if (result.ok) {
-            setItems((current) =>
-                current.map((item) => (item.id === id ? { ...item, readAt: result.data.readAt } : item)),
-            );
-            setUnread((current) => Math.max(0, current - 1));
-        }
+    function markRead(id: string) {
+        markTeamNotificationRead({ notificationId: id }).catch(() => {});
+        setItems((current) =>
+            current.map((item) => (item.id === id ? { ...item, readAt: new Date().toISOString() } : item)),
+        );
+        setUnread((current) => Math.max(0, current - 1));
     }
     return (
         <div className="flex flex-col gap-4">
