@@ -6,13 +6,18 @@ import type { KickoffStageDTO } from "@/lib/contracts/kickoff";
 import type { KickoffTeamProfileDTO } from "@/lib/contracts/teams";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
+import { getKickoffCountdown } from "@/lib/utils/kickoff-countdown";
+import { isKickoffFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 import { StageFooter } from "../../_components/stage-footer";
+import { KickoffNetworkBackground } from "./kickoff-network-background";
+import { KickoffQuote } from "./kickoff-quote";
 import { KickoffTeamBubbles } from "./kickoff-team-bubbles";
 
 type Props = {
     initialStage: KickoffStageDTO | null;
     initialProfilesVisible: boolean;
     locale: Locale;
+    submissionDeadline: string | null;
     profilesEnabled: boolean;
     teamProfiles: KickoffTeamProfileDTO[];
     animationSeed: string;
@@ -44,6 +49,7 @@ export function KickoffStage({
     initialStage,
     initialProfilesVisible,
     locale,
+    submissionDeadline,
     profilesEnabled,
     teamProfiles,
     animationSeed,
@@ -53,6 +59,8 @@ export function KickoffStage({
     const [now, setNow] = useState<number | null>(null);
     const [pollFailed, setPollFailed] = useState(false);
     const [profilesVisible, setProfilesVisible] = useState(initialProfilesVisible);
+    const [detailsVisible, setDetailsVisible] = useState(true);
+    const [footerVisible, setFooterVisible] = useState(true);
     const containerRef = useRef<HTMLDivElement>(null);
     const contentFetchRef = useRef(false);
     const contentFetchSequenceRef = useRef<number | null>(null);
@@ -65,6 +73,18 @@ export function KickoffStage({
         setNow(Date.now());
         const id = setInterval(() => setNow(Date.now()), TICK_INTERVAL_MS);
         return () => clearInterval(id);
+    }, []);
+
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (!isKickoffFooterShortcut(event)) return;
+
+            event.preventDefault();
+            setFooterVisible((visible) => !visible);
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
     }, []);
 
     // Poll: picks up schedule/content changes from the admin panel.
@@ -155,22 +175,34 @@ export function KickoffStage({
     }, [revealed, hasStage, hasContent, revealAt]);
 
     const view = stage === null ? "unscheduled" : !revealed ? "countdown" : content ? "reveal" : "waiting";
+    const hasSupportingContent = Boolean(content?.subtitle || content?.detail);
+    const deadlineCountdown = revealed ? getKickoffCountdown(submissionDeadline, now) : null;
     const previousViewRef = useRef<string | null>(null);
     const previousContentSignatureRef = useRef<string | null>(null);
+    const previousDetailsVisibleRef = useRef<boolean | null>(null);
 
     // GSAP entrance for the current view, same data-reveal/fx-armed pattern as
     // components/scroll-fx.tsx, but timeline-on-mount (the stage does not scroll).
     useEffect(() => {
         const viewChanged = previousViewRef.current !== view;
         const contentChanged = previousContentSignatureRef.current !== contentSignature;
+        const detailsVisibilityChanged = previousDetailsVisibleRef.current !== detailsVisible;
         previousViewRef.current = view;
         previousContentSignatureRef.current = contentSignature;
+        previousDetailsVisibleRef.current = detailsVisible;
 
         const root = document.documentElement;
         const targets = containerRef.current?.querySelectorAll<HTMLElement>("[data-reveal]") ?? [];
         if (targets.length === 0) return;
         const contentTargets = containerRef.current?.querySelectorAll<HTMLElement>("[data-content-reveal]") ?? [];
-        const entranceTargets = viewChanged ? targets : contentChanged ? contentTargets : [];
+        const detailsTargets = containerRef.current?.querySelectorAll<HTMLElement>("[data-details-reveal]") ?? [];
+        const entranceTargets = viewChanged
+            ? targets
+            : contentChanged
+              ? contentTargets
+              : detailsVisibilityChanged && detailsVisible
+                ? detailsTargets
+                : [];
         if (entranceTargets.length === 0) return;
 
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -203,7 +235,7 @@ export function KickoffStage({
             cleanup();
             root.classList.remove("fx-armed");
         };
-    }, [view, contentSignature]);
+    }, [view, contentSignature, detailsVisible]);
 
     const remaining = view === "countdown" && now !== null ? Math.max(0, revealAtMs - now) : 0;
     const units = [
@@ -220,13 +252,20 @@ export function KickoffStage({
         document.cookie = `kbu-kickoff-team-bubbles-v1=${nextVisible ? "shown" : "hidden"}; path=/kickoff; max-age=31536000; samesite=lax`;
     }, [profilesVisible]);
 
+    const toggleDetails = useCallback(() => {
+        setDetailsVisible((visible) => !visible);
+    }, []);
+
     return (
         <>
+            <div aria-hidden="true" className="kickoff-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden" />
+            <KickoffNetworkBackground />
             {profilesEnabled && profilesVisible && teamProfiles.length > 0 && (
                 <KickoffTeamBubbles animationSeed={animationSeed} locale={locale} teams={teamProfiles} />
             )}
             <main
                 ref={containerRef}
+                aria-keyshortcuts="F8"
                 className="relative z-10 flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-24 text-center sm:pt-24 sm:pb-28"
             >
                 <div className="relative z-10 flex w-full max-w-6xl flex-col items-center gap-10">
@@ -279,19 +318,21 @@ export function KickoffStage({
                             >
                                 {content.headline}
                             </h1>
-                            {content.subtitle && (
+                            {detailsVisible && content.subtitle && (
                                 <p
                                     data-reveal
                                     data-content-reveal
+                                    data-details-reveal
                                     className="max-w-3xl text-[clamp(1.1rem,2.5vw,1.75rem)] font-medium leading-snug text-foreground/80"
                                 >
                                     {content.subtitle}
                                 </p>
                             )}
-                            {content.detail && (
+                            {detailsVisible && content.detail && (
                                 <p
                                     data-reveal
                                     data-content-reveal
+                                    data-details-reveal
                                     className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground"
                                 >
                                     {content.detail}
@@ -304,6 +345,23 @@ export function KickoffStage({
                         </p>
                     )}
 
+                    {deadlineCountdown && (
+                        <div
+                            className="flex w-full max-w-3xl flex-col items-center gap-3 px-3 py-3 sm:px-5 sm:py-4"
+                            role="timer"
+                            aria-label={
+                                deadlineCountdown.status === "closed" ? t.submissionClosed : t.submissionCountdown
+                            }
+                        >
+                            <span className="font-display text-[clamp(2.5rem,10vw,6rem)] font-bold leading-none tracking-tighter text-primary tabular-nums">
+                                {deadlineCountdown.status === "closed"
+                                    ? "00:00:00"
+                                    : `${pad(deadlineCountdown.days * 24 + deadlineCountdown.hours)}:${pad(deadlineCountdown.minutes)}:${pad(deadlineCountdown.seconds)}`}
+                            </span>
+                            {deadlineCountdown.status === "countdown" && <KickoffQuote />}
+                        </div>
+                    )}
+
                     {pollFailed && (
                         <p role="status" className="text-xs font-medium text-muted-foreground">
                             {t.pollError}
@@ -312,10 +370,14 @@ export function KickoffStage({
                 </div>
             </main>
             <StageFooter
+                hidden={!footerVisible}
                 locale={locale}
                 profilesEnabled={profilesEnabled && teamProfiles.length > 0}
                 profilesVisible={profilesVisible}
                 onToggleProfiles={toggleProfiles}
+                detailsEnabled={revealed && hasSupportingContent}
+                detailsVisible={detailsVisible}
+                onToggleDetails={toggleDetails}
             />
         </>
     );

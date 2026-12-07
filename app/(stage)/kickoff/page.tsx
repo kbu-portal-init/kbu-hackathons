@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getEventSettings } from "@/lib/data/event-settings";
 import { getKickoffStage } from "@/lib/data/kickoff";
 import { getApprovedKickoffTeamProfiles } from "@/lib/data/teams";
 import { isKickoffTeamProfilesEnabled } from "@/lib/env";
@@ -15,9 +16,10 @@ export const metadata: Metadata = {
 export default async function KickoffStagePage() {
     const profilesEnabled = isKickoffTeamProfilesEnabled();
     const animationSeed = profilesEnabled ? randomUUID() : "";
-    const [locale, stage, teamProfiles, cookieStore] = await Promise.all([
+    const [locale, stage, eventSettings, teamProfiles, cookieStore] = await Promise.all([
         getLocale(),
         getKickoffStage(),
+        getEventSettings(),
         profilesEnabled ? getApprovedKickoffTeamProfiles() : Promise.resolve([]),
         cookies(),
     ]);
@@ -28,6 +30,7 @@ export default async function KickoffStagePage() {
             initialStage={stage}
             initialProfilesVisible={profilesVisible}
             locale={locale}
+            submissionDeadline={eventSettings?.submissionDeadline ?? null}
             profilesEnabled={profilesEnabled}
             teamProfiles={teamProfiles}
             animationSeed={animationSeed}

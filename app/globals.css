@@ -45,6 +45,9 @@
     --sidebar-ring: #ea580c;
 
     --success: #0d9488;
+    --kickoff-node: #0f766e;
+    --kickoff-halo: #5eead4;
+    --kickoff-packet: #5eead4;
 
     --radius: 0rem;
     --shadow-2xs: none;
@@ -95,6 +98,9 @@
     --sidebar-ring: #fb923c;
 
     --success: #2dd4bf;
+    --kickoff-node: #0d9488;
+    --kickoff-halo: #5eead4;
+    --kickoff-packet: #5eead4;
 }
 
 @theme inline {
@@ -195,6 +201,62 @@
 @media (prefers-reduced-motion: no-preference) {
     .kickoff-rocket-bob {
         animation: kickoff-rocket-bob 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes kickoff-ambient-drift {
+    0%,
+    100% {
+        transform: translate3d(-1%, -1%, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(1%, 1%, 0) scale(1.04);
+    }
+}
+
+.kickoff-ambient::before,
+.kickoff-ambient::after {
+    position: absolute;
+    inset: -18%;
+    content: "";
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 18% 25%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 34%),
+        radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 32%);
+}
+
+.kickoff-quote {
+    min-height: 1.375em;
+    font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.375;
+    text-align: center;
+    text-wrap: balance;
+    transition: opacity 350ms ease;
+}
+
+.kickoff-quote.is-fading {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kickoff-quote {
+        transition: none;
+    }
+}
+
+.kickoff-ambient::after {
+    transform: scaleX(-1);
+    opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kickoff-ambient::before {
+        animation: kickoff-ambient-drift 36s ease-in-out infinite;
+    }
+
+    .kickoff-ambient::after {
+        animation: kickoff-ambient-drift 48s ease-in-out -12s infinite reverse;
     }
 }
 
