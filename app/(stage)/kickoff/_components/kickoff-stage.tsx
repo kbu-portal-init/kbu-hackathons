@@ -9,6 +9,8 @@ import type { Messages } from "@/lib/i18n/messages";
 import { getKickoffCountdown } from "@/lib/utils/kickoff-countdown";
 import { isKickoffFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 import { StageFooter } from "../../_components/stage-footer";
+import { KickoffNetworkBackground } from "./kickoff-network-background";
+import { KickoffQuote } from "./kickoff-quote";
 import { KickoffTeamBubbles } from "./kickoff-team-bubbles";
 
 type Props = {
@@ -256,6 +258,7 @@ export function KickoffStage({
 
     return (
         <>
+            <KickoffNetworkBackground />
             {profilesEnabled && profilesVisible && teamProfiles.length > 0 && (
                 <KickoffTeamBubbles animationSeed={animationSeed} locale={locale} teams={teamProfiles} />
             )}
@@ -344,44 +347,18 @@ export function KickoffStage({
 
                     {deadlineCountdown && (
                         <div
-                            className="w-full max-w-3xl border-2 border-primary/30 bg-card/90 px-3 py-3 sm:px-5 sm:py-4"
+                            className="flex w-full max-w-3xl flex-col items-center gap-3 px-3 py-3 sm:px-5 sm:py-4"
                             role="timer"
                             aria-label={
                                 deadlineCountdown.status === "closed" ? t.submissionClosed : t.submissionCountdown
                             }
                         >
-                            {deadlineCountdown.status === "closed" ? (
-                                <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-primary sm:text-base">
-                                    {t.submissionClosed}
-                                </p>
-                            ) : (
-                                <>
-                                    <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-primary sm:text-sm">
-                                        {t.submissionCountdown}
-                                    </p>
-                                    <div
-                                        className={`mt-2 grid ${deadlineCountdown.days > 0 ? "grid-cols-4" : "grid-cols-3"} gap-2 sm:mt-3 sm:gap-4`}
-                                    >
-                                        {[
-                                            { key: "days", value: deadlineCountdown.days, label: t.days },
-                                            { key: "hours", value: deadlineCountdown.hours, label: t.hours },
-                                            { key: "minutes", value: deadlineCountdown.minutes, label: t.minutes },
-                                            { key: "seconds", value: deadlineCountdown.seconds, label: t.seconds },
-                                        ]
-                                            .filter((unit) => unit.key !== "days" || unit.value > 0)
-                                            .map((unit) => (
-                                                <div key={unit.key} className="min-w-0">
-                                                    <span className="block font-display text-[clamp(1.5rem,6vw,3rem)] font-bold leading-none tracking-tighter text-foreground tabular-nums">
-                                                        {unit.key === "days" ? unit.value : pad(unit.value)}
-                                                    </span>
-                                                    <span className="mt-1 block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-xs sm:tracking-[0.2em]">
-                                                        {unit.label}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                    </div>
-                                </>
-                            )}
+                            <span className="font-display text-[clamp(2.5rem,10vw,6rem)] font-bold leading-none tracking-tighter text-primary tabular-nums">
+                                {deadlineCountdown.status === "closed"
+                                    ? "00:00:00"
+                                    : `${pad(deadlineCountdown.days * 24 + deadlineCountdown.hours)}:${pad(deadlineCountdown.minutes)}:${pad(deadlineCountdown.seconds)}`}
+                            </span>
+                            {deadlineCountdown.status === "countdown" && <KickoffQuote />}
                         </div>
                     )}
 
