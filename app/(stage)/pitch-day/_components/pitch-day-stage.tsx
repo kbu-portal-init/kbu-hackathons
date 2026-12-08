@@ -104,6 +104,16 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
                                 <Detail label="Target users" value={team.submission.targetUsers} />
                                 <Detail label="Solution" value={team.submission.solution} />
                                 <Detail label="Technology" value={team.submission.technologyStack} />
+                                <DetailLink label="Repository" value={team.submission.repositoryUrl} />
+                                {team.submission.demoUrl ? (
+                                    <DetailLink label="Demo" value={team.submission.demoUrl} />
+                                ) : null}
+                                {team.submission.presentationUrl ? (
+                                    <DetailLink label="Presentation" value={team.submission.presentationUrl} />
+                                ) : null}
+                                {team.submission.demoVideoUrl ? (
+                                    <DetailLink label="Demo video" value={team.submission.demoVideoUrl} />
+                                ) : null}
                                 {team.submission.additionalNotes ? (
                                     <Detail label="Notes" value={team.submission.additionalNotes} />
                                 ) : null}
@@ -151,6 +161,22 @@ function Detail({ label, value }: { label: string; value: string }) {
         <div>
             <p className="font-display text-xs font-bold uppercase tracking-[0.15em] text-primary">{label}</p>
             <p className="mt-1">{value}</p>
+        </div>
+    );
+}
+
+function DetailLink({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <p className="font-display text-xs font-bold uppercase tracking-[0.15em] text-primary">{label}</p>
+            <a
+                className="mt-1 block break-all font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+                href={value}
+                target="_blank"
+                rel="noreferrer"
+            >
+                {value}
+            </a>
         </div>
     );
 }
