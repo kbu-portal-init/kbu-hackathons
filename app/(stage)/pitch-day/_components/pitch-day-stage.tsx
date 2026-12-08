@@ -17,6 +17,14 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
+            if (session.teams.length === 0 || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey)
+                return;
+            const target = event.target;
+            if (
+                target instanceof HTMLElement &&
+                (target.isContentEditable || target.closest("input, textarea, select"))
+            )
+                return;
             if (event.key === "ArrowRight" || event.key === "PageDown")
                 setCurrent((value) => Math.min(value + 1, session.teams.length - 1));
             if (event.key === "ArrowLeft" || event.key === "PageUp") setCurrent((value) => Math.max(value - 1, 0));
@@ -29,7 +37,7 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
         const result = await getPitchDay();
         if (result.ok) {
             setSession(result.data);
-            setCurrent((value) => Math.min(value, Math.max(result.data.teams.length - 1, 0)));
+            setCurrent((value) => Math.max(0, Math.min(value, result.data.teams.length - 1)));
         }
     }
 

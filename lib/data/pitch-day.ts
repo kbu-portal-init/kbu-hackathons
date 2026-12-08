@@ -4,13 +4,14 @@ import type { PitchSessionDTO, PitchTeamDTO } from "@/lib/contracts/pitch-day";
 import { toPitchSessionDTO, toPitchTeamDTO } from "@/lib/mappers/pitch-day";
 import prisma from "@/lib/prisma";
 
-const eligibleWhere = {
+export const eligibleWhere = {
     registration: { status: "APPROVED" as const },
     archivedAt: null,
     submission: { status: "SUBMITTED" as const },
 };
-const sessionInclude = {
+export const sessionInclude = {
     entries: {
+        where: { team: eligibleWhere },
         orderBy: { position: "asc" as const },
         include: {
             team: {
@@ -54,7 +55,7 @@ export async function getEligiblePitchTeams(): Promise<PitchTeamDTO[]> {
 
 export async function getPitchSession(): Promise<PitchSessionDTO> {
     const [session, eligibleCount, submissionCount] = await Promise.all([
-        prisma.pitchSession.findFirst({ orderBy: { createdAt: "asc" }, include: sessionInclude }),
+        prisma.pitchSession.findFirst({ orderBy: [{ createdAt: "asc" }, { id: "asc" }], include: sessionInclude }),
         prisma.team.count({ where: { registration: { status: "APPROVED" }, archivedAt: null } }),
         prisma.team.count({ where: eligibleWhere }),
     ]);

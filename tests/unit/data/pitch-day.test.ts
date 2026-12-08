@@ -5,6 +5,7 @@ let getEligiblePitchTeams: typeof import("@/lib/data/pitch-day").getEligiblePitc
 let getPitchSession: typeof import("@/lib/data/pitch-day").getPitchSession;
 let rows: unknown[] = [];
 let query: unknown;
+let sessionQuery: unknown;
 
 before(async () => {
     require.cache[require.resolve("server-only")] = { exports: {} } as NodeJS.Module;
@@ -20,7 +21,12 @@ before(async () => {
                     },
                     count: async () => rows.length,
                 },
-                pitchSession: { findFirst: async () => null },
+                pitchSession: {
+                    findFirst: async (args: unknown) => {
+                        sessionQuery = args;
+                        return null;
+                    },
+                },
             },
         },
     } as NodeJS.Module;
@@ -66,4 +72,18 @@ it("loads draw candidates without creating or requiring a saved pitch session", 
 it("returns an empty draw when no eligible teams exist", async () => {
     rows = [];
     assert.deepEqual(await getEligiblePitchTeams(), []);
+});
+
+it("filters saved entries by current eligibility without changing their saved order", async () => {
+    await getPitchSession();
+    const args = sessionQuery as { orderBy: unknown; include: { entries: { where: unknown; orderBy: unknown } } };
+    assert.deepEqual(args.orderBy, [{ createdAt: "asc" }, { id: "asc" }]);
+    assert.deepEqual(args.include.entries.where, {
+        team: {
+            registration: { status: "APPROVED" },
+            archivedAt: null,
+            submission: { status: "SUBMITTED" },
+        },
+    });
+    assert.deepEqual(args.include.entries.orderBy, { position: "asc" });
 });

@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient, type TeamMemberRole } from "@/generated/prisma/client";
+import { studentEmailSchema } from "@/lib/contracts/email";
 import { submissionFinalizationSchema } from "@/lib/contracts/submissions";
 
 const projects = [
@@ -86,7 +87,10 @@ async function main() {
                         const member = {
                             teamId: id,
                             name: `${names[slot]} ${name.split(" ")[0]}`,
-                            studentEmail: `${loginName}.member${slot + 1}@ms.kbu.ac.th`,
+                            studentEmail: studentEmailSchema.parse(
+                                `u${900000000000 + index * 4 + slot + 1}@ms.kbu.ac.th`,
+                            ),
+                            studentEmailVerifiedAt: null,
                             role,
                         };
                         await tx.teamMember.upsert({

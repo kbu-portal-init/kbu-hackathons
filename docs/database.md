@@ -60,7 +60,7 @@ The shared password lets operators provision accounts non-interactively and appl
 Confirm the development target first, then set `PITCH_DEMO_DEV_TARGET` to the exact `hostname:port/database` from `DATABASE_URL` (without credentials). The script refuses production environments and requires this explicit target match. It loads `.env`, with existing environment variables taking precedence.
 
 ```powershell
-$env:PITCH_DEMO_DEV_TARGET = 'localhost:5432/kbu-hackathon'
+$env:PITCH_DEMO_DEV_TARGET = 'localhost:5433/kbu_hackathon'
 pnpm db:seed:pitch-demo
 ```
 

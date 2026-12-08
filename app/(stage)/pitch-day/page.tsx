@@ -1,8 +1,16 @@
-import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
-import { getPitchSession } from "@/lib/data/pitch-day";
-import { PitchDayStage } from "./_components/pitch-day-stage";
+import { Suspense } from "react";
+import { PitchDayStageContent } from "./_components/pitch-day-stage-content";
 
-export default async function PitchDayStagePage() {
-    await requireOrganizerOrAdmin();
-    return <PitchDayStage initialSession={await getPitchSession()} />;
+export default function PitchDayStagePage() {
+    return (
+        <Suspense
+            fallback={
+                <p role="status" className="p-8">
+                    Loading pitch stage...
+                </p>
+            }
+        >
+            <PitchDayStageContent />
+        </Suspense>
+    );
 }

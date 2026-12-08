@@ -17,6 +17,7 @@ lib/: auth/ contracts/ data/ services/ mappers/
 - Fullscreen Live sequence includes a music toggle in its header, off on each open; closing the dialog stops playback.
 - The live spin stage requires confirmation before calling the spin action, including repeat spins and retries; confirmation immediately saves the replacement order.
 - The spin page loads eligible draw teams separately from the saved session so first-time draws work without seeding an order. The presentation stage continues to use only saved entries.
+- Pitch order writes acquire a transaction-scoped advisory lock before discovering the oldest session (creation-time/id order), preserving existing session IDs. First creation uses `pitch-day-2`. Reorders validate saved eligible membership and append newly eligible teams; saved reads filter out ineligible entries. Failed management saves restore the saved list.
 - Google Analytics is optional and enabled by `NEXT_PUBLIC_GA_ID`; production builds receive it from the matching GitHub Actions repository variable.
 - Full details: [`docs/architecture.md`](docs/architecture.md).
 

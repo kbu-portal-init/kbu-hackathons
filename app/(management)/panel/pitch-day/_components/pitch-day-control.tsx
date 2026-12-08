@@ -2,8 +2,8 @@
 
 import { GripVertical, MonitorPlay, RefreshCw, Shuffle, Users } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { reorderPitchDay } from "@/actions/management/pitch-day";
+import { useRef, useState, useTransition } from "react";
+import { getPitchDay, reorderPitchDay } from "@/actions/management/pitch-day";
 import { PosterPanel } from "@/components/poster-panel";
 import { TeamLogo } from "@/components/team-logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,19 +15,39 @@ export function PitchDayControl({ initialSession }: { initialSession: PitchSessi
     const [draggedId, setDraggedId] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const [status, setStatus] = useState("Ready");
+    const saving = useRef(false);
 
     function save(nextTeams: PitchTeamDTO[]) {
+        if (saving.current) return;
+        saving.current = true;
+        const previous = session;
         setSession((current) => ({ ...current, teams: nextTeams }));
         setStatus("Saving…");
         startTransition(async () => {
-            const result = await reorderPitchDay({ sessionId: session.id, teamIds: nextTeams.map((team) => team.id) });
-            setStatus(result.ok ? "Saved" : result.error.message);
-            if (result.ok) setSession(result.data);
+            try {
+                const result = await reorderPitchDay({
+                    sessionId: session.id,
+                    teamIds: nextTeams.map((team) => team.id),
+                });
+                setStatus(result.ok ? "Saved" : result.error.message);
+                if (result.ok) {
+                    setSession(result.data);
+                } else {
+                    setSession(previous);
+                    const latest = await getPitchDay();
+                    if (latest.ok) setSession(latest.data);
+                }
+            } catch {
+                setSession(previous);
+                setStatus("Could not save the pitch order. Refresh and try again.");
+            } finally {
+                saving.current = false;
+            }
         });
     }
 
     function moveTeam(targetId: string) {
-        if (!draggedId || draggedId === targetId) return;
+        if (saving.current || !draggedId || draggedId === targetId) return;
         const next = [...session.teams];
         const from = next.findIndex((team) => team.id === draggedId);
         const to = next.findIndex((team) => team.id === targetId);
@@ -95,7 +115,8 @@ export function PitchDayControl({ initialSession }: { initialSession: PitchSessi
                         <li key={team.id}>
                             <button
                                 type="button"
-                                draggable
+                                disabled={isPending}
+                                draggable={!isPending}
                                 onDragStart={() => setDraggedId(team.id)}
                                 onDragOver={(event) => event.preventDefault()}
                                 onDrop={() => moveTeam(team.id)}

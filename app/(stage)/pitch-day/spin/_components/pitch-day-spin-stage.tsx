@@ -68,7 +68,14 @@ export function PitchDaySpinStage({
         setReelIndex(0);
 
         const startedAt = Date.now();
-        const result = await spinPitchDay();
+        let result: Awaited<ReturnType<typeof spinPitchDay>>;
+        try {
+            result = await spinPitchDay();
+        } catch {
+            setError("The spin request failed. Please try again.");
+            setPhase("error");
+            return;
+        }
         const minimumDuration = reducedMotion || drawTeams.length < 2 ? 800 : SPIN_DURATION;
         const remaining = Math.max(0, minimumDuration - (Date.now() - startedAt));
 
@@ -208,8 +215,8 @@ function SpinView({
             </p>
             <div className="relative mt-6 h-112 overflow-hidden">
                 <div
-                    className={`absolute left-0 top-0 w-full ${reducedMotion ? "" : "transition-transform duration-100 ease-out"}`}
-                    style={{ transform: `translateY(calc(50% - ${activeIndex * 4 + 2}rem))` }}
+                    className={`absolute left-0 top-1/2 w-full ${reducedMotion ? "" : "transition-transform duration-100 ease-out"}`}
+                    style={{ transform: `translateY(-${activeIndex * 4 + 2}rem)` }}
                 >
                     {reelTeams.map(({ copyIndex, position, team }) => {
                         const isCenter = position === activeIndex;

@@ -1,10 +1,16 @@
-import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
-import { getEligiblePitchTeams, getPitchSession } from "@/lib/data/pitch-day";
-import { PitchDaySpinStage } from "./_components/pitch-day-spin-stage";
+import { Suspense } from "react";
+import { PitchDaySpinContent } from "./_components/pitch-day-spin-content";
 
-export default async function PitchDaySpinPage() {
-    await requireOrganizerOrAdmin();
-
-    const [session, eligibleTeams] = await Promise.all([getPitchSession(), getEligiblePitchTeams()]);
-    return <PitchDaySpinStage initialSession={session} initialEligibleTeams={eligibleTeams} />;
+export default function PitchDaySpinPage() {
+    return (
+        <Suspense
+            fallback={
+                <p role="status" className="p-8">
+                    Loading live draw...
+                </p>
+            }
+        >
+            <PitchDaySpinContent />
+        </Suspense>
+    );
 }
