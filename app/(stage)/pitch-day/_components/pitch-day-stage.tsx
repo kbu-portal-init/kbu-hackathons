@@ -47,7 +47,7 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
 
     return (
         <main className="min-h-screen bg-background p-5 text-foreground sm:p-8 lg:p-12">
-            <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-375 flex-col justify-between gap-8">
+            <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-375 flex-col justify-between gap-8 pb-28 sm:pb-32">
                 <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
                         <div className="flex items-center gap-5">
@@ -113,7 +113,7 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
                         )}
                     </div>
                 </section>
-                <footer className="flex items-center justify-between gap-4 border-t-2 border-border pt-5">
+                <footer className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t-2 border-border bg-background px-5 py-4 sm:px-8 lg:px-12">
                     <Button
                         variant="outline"
                         onClick={() => setCurrent((value) => Math.max(0, value - 1))}
