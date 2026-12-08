@@ -38,6 +38,7 @@ export const managementDashboardLinks = [
         icon: ClipboardList,
     },
     { href: "/panel/teams", label: "All Teams", icon: Users },
+    { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
     { href: "/panel/event", label: "Event", icon: CalendarDays },
     { href: "/panel/settings", label: "Settings", icon: Settings },
 ] as const;
@@ -46,6 +47,7 @@ export const adminDashboardLinks = [
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/admin/audits", label: "Audit logs", icon: ClipboardList },
     { href: "/admin/kickoff", label: "Kickoff", icon: Rocket },
+    { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
     { href: "/admin/organizers", label: "Organizers", icon: Users },
     { href: "/admin/settings", label: "Settings", icon: Settings },
     { href: "/panel", label: "Management panel", icon: ShieldCheck },

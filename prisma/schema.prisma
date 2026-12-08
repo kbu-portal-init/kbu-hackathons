@@ -129,12 +129,41 @@ model Team {
   members      TeamMember[]
   registration Registration?
   submission   Submission?
+  pitchEntries PitchSessionEntry[]
   program      EducationProgram
   archivedAt   DateTime?        @db.Timestamptz(3)
   createdAt    DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
 
   @@map("team")
+}
+
+model PitchSession {
+  id          String              @id @default(cuid())
+  name        String              @default("Pitch Day 2")
+  createdById String
+  createdBy   User                @relation("PitchSessionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  entries     PitchSessionEntry[]
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([createdById])
+  @@map("pitch_session")
+}
+
+model PitchSessionEntry {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   PitchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  teamId    String
+  team      Team         @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  position  Int
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([sessionId, teamId])
+  @@unique([sessionId, position])
+  @@index([teamId])
+  @@map("pitch_session_entry")
 }
 
 model TeamMember {
@@ -253,6 +282,7 @@ model User {
   createdAt     DateTime
   updatedAt     DateTime
   sessions      Session[]
+  pitchSessions PitchSession[] @relation("PitchSessionCreator")
   accounts      Account[]
 
   role       String    @default("team") // team | organizer | admin

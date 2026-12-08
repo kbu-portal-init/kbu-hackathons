@@ -7,6 +7,7 @@ import { getApprovedKickoffTeamProfiles } from "@/lib/data/teams";
 import { isKickoffTeamProfilesEnabled } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
+import { StageHeader } from "../_components/stage-chrome";
 import { KickoffStage } from "./_components/kickoff-stage";
 
 export const metadata: Metadata = {
@@ -26,15 +27,18 @@ export default async function KickoffStagePage() {
     const profilesVisible = cookieStore.get("kbu-kickoff-team-bubbles-v1")?.value !== "hidden";
 
     return (
-        <KickoffStage
-            initialStage={stage}
-            initialProfilesVisible={profilesVisible}
-            locale={locale}
-            submissionDeadline={eventSettings?.submissionDeadline ?? null}
-            profilesEnabled={profilesEnabled}
-            teamProfiles={teamProfiles}
-            animationSeed={animationSeed}
-            t={getMessages(locale).kickoff}
-        />
+        <>
+            <StageHeader />
+            <KickoffStage
+                initialStage={stage}
+                initialProfilesVisible={profilesVisible}
+                locale={locale}
+                submissionDeadline={eventSettings?.submissionDeadline ?? null}
+                profilesEnabled={profilesEnabled}
+                teamProfiles={teamProfiles}
+                animationSeed={animationSeed}
+                t={getMessages(locale).kickoff}
+            />
+        </>
     );
 }
