@@ -57,9 +57,6 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
                             Team {current + 1} of {session.teams.length}
                         </p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={refresh}>
-                        <RefreshCw /> Sync order
-                    </Button>
                 </header>
                 <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
