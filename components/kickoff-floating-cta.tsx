@@ -6,35 +6,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { hasEventEnded } from "@/lib/utils/event-time";
 
 const MAX_TIMEOUT_MS = 2_147_000_000;
+export const KICKOFF_CTA_GRACE_PERIOD_MS = 2 * 60 * 60 * 1_000;
 
 type Props = {
     endsAt: string | null;
     initialNow: number;
     label: string;
+    submissionDeadline: string | null;
 };
 
-export function KickoffFloatingCta({ endsAt, initialNow, label }: Props) {
+export function KickoffFloatingCta({ endsAt, initialNow, label, submissionDeadline }: Props) {
     const pathname = usePathname();
-    const [eventEnded, setEventEnded] = useState(() => hasEventEnded(endsAt, initialNow));
+    const [eventEnded, setEventEnded] = useState(() => {
+        const cutoff = getKickoffCtaCutoff(submissionDeadline, endsAt);
+        return cutoff !== null && cutoff <= initialNow;
+    });
 
     useEffect(() => {
-        if (endsAt === null) {
-            setEventEnded(false);
-            return;
-        }
-
-        const endTimestamp = Date.parse(endsAt);
-        if (!Number.isFinite(endTimestamp)) {
+        const cutoff = getKickoffCtaCutoff(submissionDeadline, endsAt);
+        if (cutoff === null) {
             setEventEnded(false);
             return;
         }
 
         let timeoutId: number | undefined;
         const updateVisibility = () => {
-            const remaining = endTimestamp - Date.now();
+            const remaining = cutoff - Date.now();
             if (remaining <= 0) {
                 setEventEnded(true);
                 return;
@@ -48,7 +47,7 @@ export function KickoffFloatingCta({ endsAt, initialNow, label }: Props) {
         return () => {
             if (timeoutId !== undefined) window.clearTimeout(timeoutId);
         };
-    }, [endsAt]);
+    }, [endsAt, submissionDeadline]);
 
     if (eventEnded || pathname === "/kickoff" || pathname.startsWith("/kickoff/")) return null;
 
@@ -66,4 +65,12 @@ export function KickoffFloatingCta({ endsAt, initialNow, label }: Props) {
             </span>
         </Link>
     );
+}
+
+function getKickoffCtaCutoff(submissionDeadline: string | null, endsAt: string | null): number | null {
+    const submissionDeadlineMs = submissionDeadline === null ? Number.NaN : Date.parse(submissionDeadline);
+    if (Number.isFinite(submissionDeadlineMs)) return submissionDeadlineMs + KICKOFF_CTA_GRACE_PERIOD_MS;
+
+    const endsAtMs = endsAt === null ? Number.NaN : Date.parse(endsAt);
+    return Number.isFinite(endsAtMs) ? endsAtMs : null;
 }

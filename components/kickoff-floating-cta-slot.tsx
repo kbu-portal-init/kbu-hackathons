@@ -8,7 +8,14 @@ type Props = {
 export async function KickoffFloatingCtaSlot({ label }: Props) {
     const eventSettings = await getEventSettings();
 
-    return <KickoffFloatingCta endsAt={eventSettings?.endsAt ?? null} initialNow={Date.now()} label={label} />;
+    return (
+        <KickoffFloatingCta
+            endsAt={eventSettings?.endsAt ?? null}
+            initialNow={Date.now()}
+            label={label}
+            submissionDeadline={eventSettings?.submissionDeadline ?? null}
+        />
+    );
 }
 
 export function KickoffFloatingCtaFallback({ label }: Props) {
