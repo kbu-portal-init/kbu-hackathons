@@ -47,17 +47,7 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
 
     return (
         <main className="min-h-screen bg-background p-5 text-foreground sm:p-8 lg:p-12">
-            <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-[1500px] flex-col justify-between gap-8">
-                <header className="flex items-center justify-between gap-4">
-                    <div>
-                        <p className="font-display text-sm font-bold uppercase tracking-[0.3em] text-primary">
-                            KBU Hackathon · Pitch Day 2
-                        </p>
-                        <p className="mt-2 text-sm font-semibold text-muted-foreground">
-                            Team {current + 1} of {session.teams.length}
-                        </p>
-                    </div>
-                </header>
+            <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-375 flex-col justify-between gap-8">
                 <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
                         <div className="flex items-center gap-5">
