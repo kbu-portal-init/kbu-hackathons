@@ -13,7 +13,7 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 | Participant | `/team`, `/team/cards`, `/team/participant-guide`, `/team/submit`, `/team/settings`, `/team/notifications` | Approved team accounts |
 | Management | `/panel`, `/panel/announcements`, `/panel/organizers`, `/panel/registrations`, `/panel/registrations/[id]`, `/panel/teams`, `/panel/teams/[teamId]`, `/panel/notifications`, `/panel/event`, `/panel/pitch-day`, `/panel/settings` | Organizers and administrators |
 | Administrator | `/admin`, `/admin/audits`, `/admin/kickoff`, `/admin/organizers`, `/admin/settings` | Administrators |
-| Stage | `/pitch-day` | Authenticated organizers and administrators; full-screen Pitch Day 2 team order |
+| Stage | `/pitch-day`, `/pitch-day/spin` | Authenticated organizers and administrators; full-screen Pitch Day 2 team order and live draw |
 | API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff` | Authentication and supporting application endpoints |
 
 The bilingual participant guide includes an adaptable pitch outline. Its suggested five-minute pitch and two-minute Q&A format is pending organizer confirmation.
@@ -23,6 +23,14 @@ Its event-end setting loads separately from the page shell. The public kickoff p
 The kickoff screen has a full-screen field of slowly drifting nodes, links that form when nodes draw near, and occasional mint data packets. It can show approved team logos and names as rising bubbles when `KICKOFF_TEAM_PROFILES_ENABLED=true`; visitors can hide or show the bubbles from the kickoff footer. After reveal, the footer also controls subtitle/detail visibility and the stage shows the submission deadline as a borderless `HH:MM:SS` timer with total hours and rotating English quotes. At the deadline, it shows `00:00:00` without quotes. Press unmodified `F8` at any point on `/kickoff` to hide or restore the footer; editable focus is ignored and the footer resets visible on reload. The deadline is read when the page loads, and the team-profile setting is server-side and defaults to off.
 
 Approved teams can save submission drafts without a presentation URL, but finalizing requires a syntactically valid URL in that field.
+
+The `/pitch-day` footer includes optional looping background music, off on each page load. Playback starts on click at 20% volume, continues between teams, and stops when leaving the page.
+
+The fullscreen Live sequence also has Music on/off in its top-right controls. It starts off each time the view opens and stops when the view closes.
+
+The live draw at `/pitch-day/spin` asks for confirmation before each spin, repeat spin, or retry replaces the saved order and manual adjustments. Cancel leaves the order untouched.
+
+At `/panel/pitch-day`, Live sequence has a Fullscreen projection view showing team positions, logos, names, and project titles. Overflowing lists scroll automatically with Pause/Resume controls; reduced motion starts paused. Escape or Exit fullscreen returns to management, with a viewport-sized modal fallback when browser fullscreen is unavailable.
 
 ## Getting started
 
@@ -38,6 +46,8 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+For Pitch Day testing, `pnpm db:seed:pitch-demo` adds 20 approved demo teams, 80 members, and 20 final submissions without resetting existing data. Confirm the development database and set `PITCH_DEMO_DEV_TARGET` as described in the [Database guide](docs/database.md).
 
 ## Documentation
 

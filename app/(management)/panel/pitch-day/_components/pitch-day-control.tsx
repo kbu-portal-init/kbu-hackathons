@@ -3,11 +3,12 @@
 import { GripVertical, MonitorPlay, RefreshCw, Shuffle, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { reorderPitchDay, spinPitchDay } from "@/actions/management/pitch-day";
+import { reorderPitchDay } from "@/actions/management/pitch-day";
 import { PosterPanel } from "@/components/poster-panel";
 import { TeamLogo } from "@/components/team-logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { PitchSessionDTO, PitchTeamDTO } from "@/lib/contracts/pitch-day";
+import { PitchOrderFullscreen } from "./pitch-order-fullscreen";
 
 export function PitchDayControl({ initialSession }: { initialSession: PitchSessionDTO }) {
     const [session, setSession] = useState(initialSession);
@@ -36,15 +37,6 @@ export function PitchDayControl({ initialSession }: { initialSession: PitchSessi
         setDraggedId(null);
     }
 
-    function spin() {
-        setStatus("Spinning…");
-        startTransition(async () => {
-            const result = await spinPitchDay();
-            setStatus(result.ok ? "Saved" : result.error.message);
-            if (result.ok) setSession(result.data);
-        });
-    }
-
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(420px,1.2fr)]">
             <PosterPanel className="relative overflow-hidden p-6 sm:p-8">
@@ -68,9 +60,9 @@ export function PitchDayControl({ initialSession }: { initialSession: PitchSessi
                         Spin once for a fresh order, then drag any team into the exact sequence you want on stage.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                        <Button onClick={spin} disabled={isPending}>
-                            <Shuffle /> {isPending ? "Saving…" : "Spin order"}
-                        </Button>
+                        <Link href="/pitch-day/spin" className={buttonVariants({ variant: "outline" })}>
+                            <Shuffle /> Open spin stage
+                        </Link>
                         <Link href="/pitch-day" className={buttonVariants({ variant: "outline" })}>
                             <MonitorPlay /> Open stage
                         </Link>
@@ -93,7 +85,10 @@ export function PitchDayControl({ initialSession }: { initialSession: PitchSessi
                         </p>
                         <h2 className="mt-1 font-display text-2xl font-bold uppercase">Team order</h2>
                     </div>
-                    <span className="text-xs font-semibold text-muted-foreground">Drag to reorder</span>
+                    <div className="flex flex-col items-end gap-2">
+                        <PitchOrderFullscreen teams={session.teams} disabled={isPending} />
+                        <span className="text-xs font-semibold text-muted-foreground">Drag to reorder</span>
+                    </div>
                 </div>
                 <ol className="space-y-2" aria-label="Pitch team order">
                     {session.teams.map((team, index) => (

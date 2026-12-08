@@ -53,6 +53,19 @@ The shared password lets operators provision accounts non-interactively and appl
 
 ## Database environment variables
 
+### Pitch Day demo fixtures
+
+`pnpm db:seed:pitch-demo` adds 20 `[Demo]` approved, non-archived teams with four members each and validated final submissions. It does not reset existing data, change event settings, send email, or change the saved pitch order. Reruns update the same fixture IDs in one transaction and verify 20 eligible teams, 80 members, and 20 final submissions before committing. Conflicting non-fixture records abort the transaction.
+
+Confirm the development target first, then set `PITCH_DEMO_DEV_TARGET` to the exact `hostname:port/database` from `DATABASE_URL` (without credentials). The script refuses production environments and requires this explicit target match. It loads `.env`, with existing environment variables taking precedence.
+
+```powershell
+$env:PITCH_DEMO_DEV_TARGET = 'localhost:5432/kbu-hackathon'
+pnpm db:seed:pitch-demo
+```
+
+Fixtures have no login credentials, team logos, or member photos, so they exercise image fallbacks. Member addresses satisfy the required student domain but are synthetic and unverified; do not send notifications to them. Project links use `example.com` placeholders. Spin from `/panel/pitch-day` afterward to include these teams in the saved order.
+
 - `DATABASE_URL` — the Prisma/PostgreSQL connection string.
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — used by the Docker database and the production Compose deployment.
 
