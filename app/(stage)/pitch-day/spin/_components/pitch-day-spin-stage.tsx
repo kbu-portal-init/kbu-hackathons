@@ -22,8 +22,15 @@ type SpinPhase = "ready" | "spinning" | "revealed" | "error";
 
 const SPIN_DURATION = 6800;
 
-export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSessionDTO }) {
+export function PitchDaySpinStage({
+    initialSession,
+    initialEligibleTeams,
+}: {
+    initialSession: PitchSessionDTO;
+    initialEligibleTeams: PitchTeamDTO[];
+}) {
     const [session, setSession] = useState(initialSession);
+    const [drawTeams, setDrawTeams] = useState(initialEligibleTeams);
     const [phase, setPhase] = useState<SpinPhase>("ready");
     const [reelIndex, setReelIndex] = useState(0);
     const [error, setError] = useState<string | null>(null);
@@ -31,7 +38,7 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     function requestSpin() {
-        if (phase !== "spinning" && session.teams.length > 0) setConfirmOpen(true);
+        if (phase !== "spinning" && drawTeams.length > 0) setConfirmOpen(true);
     }
 
     useEffect(() => {
@@ -43,17 +50,17 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
     }, []);
 
     useEffect(() => {
-        if (phase !== "spinning" || reducedMotion || session.teams.length < 2) return;
+        if (phase !== "spinning" || reducedMotion || drawTeams.length < 2) return;
 
         const interval = window.setInterval(() => {
-            setReelIndex((current) => Math.min(current + 1, session.teams.length * 3 - 1));
+            setReelIndex((current) => Math.min(current + 1, drawTeams.length * 3 - 1));
         }, 110);
 
         return () => window.clearInterval(interval);
-    }, [phase, reducedMotion, session.teams.length]);
+    }, [phase, reducedMotion, drawTeams.length]);
 
     async function startSpin() {
-        if (phase === "spinning" || session.teams.length === 0) return;
+        if (phase === "spinning" || drawTeams.length === 0) return;
 
         setConfirmOpen(false);
         setError(null);
@@ -62,7 +69,7 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
 
         const startedAt = Date.now();
         const result = await spinPitchDay();
-        const minimumDuration = reducedMotion || session.teams.length < 2 ? 800 : SPIN_DURATION;
+        const minimumDuration = reducedMotion || drawTeams.length < 2 ? 800 : SPIN_DURATION;
         const remaining = Math.max(0, minimumDuration - (Date.now() - startedAt));
 
         if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
@@ -74,11 +81,12 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
         }
 
         setSession(result.data);
+        setDrawTeams(result.data.teams);
         setReelIndex(0);
         setPhase("revealed");
     }
 
-    const teamCount = session.teams.length;
+    const teamCount = phase === "revealed" ? session.teams.length : drawTeams.length;
 
     return (
         <main className="min-h-dvh overflow-x-hidden bg-background px-4 py-6 text-foreground sm:px-8 sm:py-8">
@@ -94,14 +102,16 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
                     </div>
                     <p className="shrink-0 pt-1 text-right text-sm font-semibold text-muted-foreground">
                         {teamCount} teams
-                        <span className="block text-xs font-normal">saved pitch order</span>
+                        <span className="block text-xs font-normal">
+                            {phase === "revealed" ? "saved pitch order" : "eligible for the draw"}
+                        </span>
                     </p>
                 </header>
 
                 <div className="flex flex-1 flex-col justify-center py-8 sm:py-10">
-                    {phase === "ready" ? <ReadyView session={session} onStart={requestSpin} /> : null}
+                    {phase === "ready" ? <ReadyView teams={drawTeams} onStart={requestSpin} /> : null}
                     {phase === "spinning" ? (
-                        <SpinView teams={session.teams} reelIndex={reelIndex} reducedMotion={reducedMotion} />
+                        <SpinView teams={drawTeams} reelIndex={reelIndex} reducedMotion={reducedMotion} />
                     ) : null}
                     {phase === "revealed" ? <RevealView session={session} onSpinAgain={requestSpin} /> : null}
                     {phase === "error" ? <ErrorView message={error} onRetry={requestSpin} /> : null}
@@ -139,8 +149,8 @@ export function PitchDaySpinStage({ initialSession }: { initialSession: PitchSes
     );
 }
 
-function ReadyView({ session, onStart }: { session: PitchSessionDTO; onStart: () => void }) {
-    if (session.teams.length === 0) {
+function ReadyView({ teams, onStart }: { teams: PitchTeamDTO[]; onStart: () => void }) {
+    if (teams.length === 0) {
         return (
             <section className="mx-auto w-full max-w-2xl text-center">
                 <p className="font-display text-2xl font-bold uppercase sm:text-4xl">No teams are ready</p>
@@ -165,7 +175,7 @@ function ReadyView({ session, onStart }: { session: PitchSessionDTO; onStart: ()
                 </Button>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                {session.teams.map((team) => (
+                {teams.map((team) => (
                     <TeamTile key={team.id} team={team} />
                 ))}
             </div>

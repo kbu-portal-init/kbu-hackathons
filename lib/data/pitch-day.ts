@@ -1,7 +1,7 @@
 import "server-only";
 
-import type { PitchSessionDTO } from "@/lib/contracts/pitch-day";
-import { toPitchSessionDTO } from "@/lib/mappers/pitch-day";
+import type { PitchSessionDTO, PitchTeamDTO } from "@/lib/contracts/pitch-day";
+import { toPitchSessionDTO, toPitchTeamDTO } from "@/lib/mappers/pitch-day";
 import prisma from "@/lib/prisma";
 
 const eligibleWhere = {
@@ -39,6 +39,18 @@ const sessionInclude = {
         },
     },
 } as const;
+
+export async function getEligiblePitchTeams(): Promise<PitchTeamDTO[]> {
+    const teams = await prisma.team.findMany({
+        where: eligibleWhere,
+        orderBy: [{ displayName: "asc" }, { id: "asc" }],
+        include: sessionInclude.entries.include.team.include,
+    });
+    return teams.flatMap((team, position) => {
+        const dto = toPitchTeamDTO({ id: team.id, position, team });
+        return dto ? [dto] : [];
+    });
+}
 
 export async function getPitchSession(): Promise<PitchSessionDTO> {
     const [session, eligibleCount, submissionCount] = await Promise.all([

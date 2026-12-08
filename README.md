@@ -30,6 +30,8 @@ The fullscreen Live sequence also has Music on/off in its top-right controls. It
 
 The live draw at `/pitch-day/spin` asks for confirmation before each spin, repeat spin, or retry replaces the saved order and manual adjustments. Cancel leaves the order untouched.
 
+The live draw loads eligible teams independently of the saved order, allowing the first spin without a pre-existing session. Reloading the draw includes newly eligible teams; the server revalidates eligibility when saving.
+
 At `/panel/pitch-day`, Live sequence has a Fullscreen projection view showing team positions, logos, names, and project titles. Overflowing lists scroll automatically with Pause/Resume controls; reduced motion starts paused. Escape or Exit fullscreen returns to management, with a viewport-sized modal fallback when browser fullscreen is unavailable.
 
 ## Getting started
