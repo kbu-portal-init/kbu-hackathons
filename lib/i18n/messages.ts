@@ -447,6 +447,7 @@ export const messages = {
                     title: "Challenge brief",
                     lead: "What your team is expected to build.",
                     body: "The challenge direction is announced at kickoff. Your team chooses its own problem and solution within the announced direction, then explains who is affected and why the solution matters.",
+                    kickoffLink: "Open the kickoff challenge reveal",
                     outcomeLabel: "Expected outcome",
                     outcomes: [
                         "A working prototype built during the event (e.g., a website, mobile app, desktop app, AI agent, CLI tool, or another digital solution—whatever best demonstrates your idea.)",
@@ -487,8 +488,7 @@ export const messages = {
                     title: "Pitching your prototype",
                     lead: "Use the published judging criteria to shape a clear story, and adapt this outline to your project.",
                     timeLabel: "Time (min:sec)",
-                    recommendation:
-                        "Suggested format, pending organizer confirmation. This is not a confirmed event rule, so adjust the timing and order to fit your project.",
+                    recommendation: "Suggested format. Adjust the timing and order to fit your project.",
                     sections: [
                         {
                             time: "0:00–0:45",
@@ -1086,6 +1086,7 @@ export const messages = {
                     title: "รายละเอียดโจทย์",
                     lead: "สิ่งที่ทีมของคุณต้องสร้าง",
                     body: "โจทย์จะประกาศเมื่อเริ่มกิจกรรม ทีมเลือกปัญหาและแนวทางแก้ไขของตนเองภายใต้โจทย์ที่ประกาศ จากนั้นอธิบายว่าผู้ได้รับผลกระทบคือใคร และเหตุใดแนวทางแก้ไขจึงสำคัญ",
+                    kickoffLink: "เปิดดูการประกาศโจทย์ในช่วงเปิดงาน",
                     outcomeLabel: "ผลลัพธ์ที่คาดหวัง",
                     outcomes: [
                         "ต้นแบบที่ใช้งานได้จริงซึ่งสร้างขึ้นระหว่างกิจกรรม (เช่น เว็บไซต์ แอปมือถือ แอปเดสก์ท็อป AI agent เครื่องมือ CLI หรือโซลูชันดิจิทัลอื่นใดที่นำเสนอแนวคิดได้ดีที่สุด)",
@@ -1123,8 +1124,7 @@ export const messages = {
                     title: "แนวทางการนำเสนอผลงาน",
                     lead: "ใช้เกณฑ์การตัดสินที่ประกาศไว้ช่วยเรียบเรียงเรื่องราวให้ชัดเจน และปรับแนวทางนี้ให้เหมาะกับโครงงานของทีม",
                     timeLabel: "เวลา (นาที:วินาที)",
-                    recommendation:
-                        "รูปแบบที่แนะนำนี้อยู่ระหว่างรอการยืนยันจากผู้จัดงาน จึงยังไม่ใช่กติกาของกิจกรรม ทีมสามารถปรับเวลาและลำดับให้เหมาะกับโครงงานได้",
+                    recommendation: "รูปแบบที่แนะนำ ปรับเวลาและลำดับให้เหมาะกับโครงงานของทีมได้",
                     sections: [
                         {
                             time: "0:00–0:45",

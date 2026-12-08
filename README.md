@@ -15,7 +15,7 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 | Administrator | `/admin`, `/admin/audits`, `/admin/kickoff`, `/admin/organizers`, `/admin/settings` | Administrators |
 | API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff` | Authentication and supporting application endpoints |
 
-The bilingual participant guide includes an adaptable pitch outline. Its suggested five-minute pitch and two-minute Q&A format is pending organizer confirmation.
+The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal.
 
 A localized floating kickoff CTA links to `/kickoff` on every route except the kickoff stage itself, and disappears at the configured event end time.
 Its event-end setting loads separately from the page shell. The public kickoff polling API uses a shared Upstash token bucket (60 requests per second, with a 600-request burst per client IP).

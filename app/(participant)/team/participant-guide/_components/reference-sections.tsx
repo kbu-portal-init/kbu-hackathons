@@ -26,6 +26,13 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                     </div>
                     <p className="mt-4 text-sm font-medium text-foreground">{t.guide.challenge.lead}</p>
                     <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t.guide.challenge.body}</p>
+                    <Link
+                        className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}
+                        href="/kickoff"
+                    >
+                        {t.guide.challenge.kickoffLink}
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Link>
                     <p className="mt-5 font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                         {t.guide.challenge.outcomeLabel}
                     </p>
