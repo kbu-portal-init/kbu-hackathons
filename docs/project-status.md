@@ -22,6 +22,7 @@ The branch currently provides:
 - Approved teams can save draft project submissions without a `presentationUrl`, but finalization during the configured submission window requires a syntactically valid URL in that field. Teams can view the submission state at `/team/submit`. Organizers can review full submission details from team management and reopen finalized submissions with audit records.
 - `/team` is a participant overview dashboard: team identity and program, approval date, member verification status, submission state and window, unread notification count with the latest messages, and prioritized next actions. Member-card generation lives at `/team/cards`. All overview reads run in one bounded batch with no per-member or per-notification queries.
 - `/team/participant-guide` is the bilingual Participant Guide with event overview, schedule, prizes, challenge/rules/judging/pitching/submission sections, resource links, and organizer help. Venue, team size, and submission window come from event settings; missing values render as an explicit to-be-announced state rather than invented data.
+- Organizer/admin winner CRUD is available at `/panel/winners`; published results render on the homepage above the event information with optional reveal scheduling and fixed placement ordering.
 
 ## Remaining / follow-up work
 

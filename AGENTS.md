@@ -29,6 +29,7 @@ lib/: auth/ contracts/ data/ services/ mappers/
 - Never run the development seed against production.
 - `pnpm db:seed:pitch-demo` adds or updates 20 isolated Pitch Day demo fixtures (four members and one final submission each). It requires an explicit `PITCH_DEMO_DEV_TARGET` match, rejects production, and leaves existing teams and pitch order intact; see `docs/database.md`.
 - Production admin accounts are provisioned manually with `pnpm admin:provision` from the released migration image; they are not created by deployment or the production seed.
+- Winner records are managed by both organizers and administrators at `/panel/winners`. The homepage showcase is gated by optional `EventSettings.winnerRevealAt` and fixed placement order; it has no presentation URL or manual display-order field.
 
 ## Authentication summary
 

@@ -20,7 +20,8 @@ type Props = {
         | "startsAt"
         | "endsAt"
         | "submissionOpensAt"
-        | "submissionDeadline";
+        | "submissionDeadline"
+        | "winnerRevealAt";
     label: string;
     control: Control<UpsertEventSettingsInput>;
     defaultDate: string;

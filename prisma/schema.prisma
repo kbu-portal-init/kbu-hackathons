@@ -43,6 +43,18 @@ enum AnnouncementStatus {
   ARCHIVED
 }
 
+enum WinnerStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WinnerPlacement {
+  FIRST_RUNNER_UP
+  WINNER
+  SECOND_RUNNER_UP
+}
+
 enum SubmissionStatus {
   DRAFT
   SUBMITTED
@@ -68,6 +80,7 @@ model EventSettings {
   endsAt                DateTime @db.Timestamptz(3)
   submissionOpensAt     DateTime @db.Timestamptz(3)
   submissionDeadline    DateTime @db.Timestamptz(3)
+  winnerRevealAt        DateTime? @db.Timestamptz(3)
    maxThaiTeams          Int
   maxInternationalTeams Int
   minTeamSize           Int
@@ -109,6 +122,26 @@ model Announcement {
   @@index([createdById])
   @@index([createdAt])
   @@map("announcement")
+}
+
+model Winner {
+  id          String          @id @default(cuid())
+  placement   WinnerPlacement
+  teamName    String
+  projectName String
+  summary     String
+  imageUrl    String?
+  status      WinnerStatus    @default(DRAFT)
+  publishedAt DateTime?       @db.Timestamptz(3)
+  createdById String
+  createdBy   User            @relation("WinnerCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@unique([placement])
+  @@index([status, publishedAt])
+  @@index([createdById])
+  @@map("winner")
 }
 
 
@@ -294,6 +327,7 @@ model User {
   displayUsername       String?
   team                  Team?
   announcements         Announcement[]       @relation("AnnouncementCreator")
+  winners               Winner[]             @relation("WinnerCreator")
   reviews               RegistrationReview[]
   auditLogs             AuditLog[]
   receivedNotifications Notification[]       @relation("NotificationRecipient")
