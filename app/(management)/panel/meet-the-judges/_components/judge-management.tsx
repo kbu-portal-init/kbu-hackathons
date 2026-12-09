@@ -114,6 +114,7 @@ function JudgeForm({
     onCancel: () => void;
     onSaved: (judge: JudgeDTO) => void;
 }) {
+    const [formPending, startTransition] = useTransition();
     const [values, setValues] = useState({
         name: judge?.name ?? "",
         position: judge?.position ?? "",
@@ -125,12 +126,17 @@ function JudgeForm({
         <form
             className="border-2 border-primary bg-accent/20 p-5"
             onSubmit={(event) => {
-                console.log("Submitting", values);
                 event.preventDefault();
                 setError("");
-                void saveJudge(values, judge?.id).then((result) =>
-                    result.ok ? onSaved(result.data) : setError(result.error.message),
-                );
+                startTransition(async () => {
+                    try {
+                        const result = await saveJudge(values, judge?.id);
+                        if (result.ok) onSaved(result.data);
+                        else setError(result.error.message);
+                    } catch {
+                        setError("Unable to save this judge. Please try again.");
+                    }
+                });
             }}
         >
             <div className="grid gap-4 sm:grid-cols-2">
@@ -169,7 +175,9 @@ function JudgeForm({
                 </p>
             ) : null}
             <div className="mt-4 flex gap-2">
-                <Button disabled={pending}>{pending ? "Saving..." : "Save judge"}</Button>
+                <Button type="submit" disabled={pending || formPending}>
+                    {pending || formPending ? "Saving..." : "Save judge"}
+                </Button>
                 <Button type="button" variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
