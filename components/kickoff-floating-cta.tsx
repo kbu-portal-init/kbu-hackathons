@@ -49,7 +49,9 @@ export function KickoffFloatingCta({ endsAt, initialNow, label, submissionDeadli
         };
     }, [endsAt, submissionDeadline]);
 
-    if (eventEnded || pathname === "/kickoff" || pathname.startsWith("/kickoff/")) return null;
+    if (eventEnded || pathname === "/kickoff" || pathname.startsWith("/kickoff/") || pathname === "/first-ever") {
+        return null;
+    }
 
     return (
         <Link

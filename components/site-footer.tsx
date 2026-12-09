@@ -42,6 +42,12 @@ export async function SiteFooter() {
                         >
                             {t.common.signIn}
                         </Link>
+                        <Link
+                            href="/first-ever"
+                            className="w-fit hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            {t.footer.firstEverStage}
+                        </Link>
                     </div>
                 </div>
 
