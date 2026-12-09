@@ -62,9 +62,10 @@ export function KickoffNetworkBackground() {
         let lastFrame = 0;
         let packetClock = 0;
         let colors = { link: "", node: "", halo: "", hot: "", packet: "" };
+        const themeElement = canvas.closest<HTMLElement>("[data-kickoff-theme]") ?? document.documentElement;
 
         function readColors() {
-            const theme = getComputedStyle(document.documentElement);
+            const theme = getComputedStyle(themeElement);
             colors = {
                 link: theme.getPropertyValue("--success").trim(),
                 node: theme.getPropertyValue("--kickoff-node").trim(),
@@ -205,7 +206,10 @@ export function KickoffNetworkBackground() {
             readColors();
             if (motionPreference.matches) draw(0);
         });
-        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+        themeObserver.observe(themeElement, {
+            attributes: true,
+            attributeFilter: ["class", "data-kickoff-theme"],
+        });
         window.addEventListener("resize", resize);
         document.addEventListener("visibilitychange", onVisibilityChange);
         motionPreference.addEventListener("change", onMotionChange);

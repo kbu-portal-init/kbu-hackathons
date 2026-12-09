@@ -8,14 +8,17 @@ import { getMessages } from "@/lib/i18n/messages";
 export function StageMusicToggle({
     locale,
     volume = 1,
+    audioSrc = "/audio/kickoff-beat.mp3",
     className,
 }: {
     locale: Locale;
     volume?: number;
+    audioSrc?: string;
     className?: string;
 }) {
     const t = getMessages(locale).common;
     const audioRef = useRef<HTMLAudioElement>(null);
+    const desiredPlayingRef = useRef(false);
     const [playing, setPlaying] = useState(false);
     const [pending, setPending] = useState(false);
 
@@ -23,8 +26,30 @@ export function StageMusicToggle({
         const audio = audioRef.current;
         if (!audio) return;
         audio.volume = volume;
-        return () => audio.pause();
     }, [volume]);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        const shouldResume = desiredPlayingRef.current;
+        audio.pause();
+        audio.src = audioSrc;
+        audio.load();
+        if (!shouldResume) return;
+
+        setPending(true);
+        void audio
+            .play()
+            .then(() => {
+                setPlaying(true);
+            })
+            .catch(() => {
+                desiredPlayingRef.current = false;
+                setPlaying(false);
+            })
+            .finally(() => setPending(false));
+    }, [audioSrc]);
 
     async function toggle() {
         const audio = audioRef.current;
@@ -32,6 +57,7 @@ export function StageMusicToggle({
 
         if (playing) {
             audio.pause();
+            desiredPlayingRef.current = false;
             setPlaying(false);
             return;
         }
@@ -39,8 +65,10 @@ export function StageMusicToggle({
         try {
             setPending(true);
             await audio.play();
+            desiredPlayingRef.current = true;
             setPlaying(true);
         } catch {
+            desiredPlayingRef.current = false;
             setPlaying(false);
         } finally {
             setPending(false);
@@ -52,11 +80,16 @@ export function StageMusicToggle({
             {/* biome-ignore lint/a11y/useMediaCaption: decorative background music, no speech content */}
             <audio
                 ref={audioRef}
-                src="/audio/kickoff-beat.mp3"
+                src={audioSrc}
                 loop
                 preload="none"
-                onPause={() => setPlaying(false)}
-                onError={() => setPlaying(false)}
+                onPause={() => {
+                    if (!pending) setPlaying(false);
+                }}
+                onError={() => {
+                    desiredPlayingRef.current = false;
+                    setPlaying(false);
+                }}
             />
             <button
                 type="button"
