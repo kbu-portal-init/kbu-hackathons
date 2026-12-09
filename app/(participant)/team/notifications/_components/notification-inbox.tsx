@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { markTeamNotificationRead } from "@/actions/participant/notifications";
+import { notifyTeamNotificationRead } from "@/components/team-notification-badge";
 import { Button } from "@/components/ui/button";
 import type { NotificationDTO } from "@/lib/contracts/notifications";
 import type { Locale } from "@/lib/i18n/config";
@@ -23,12 +24,18 @@ export function NotificationInbox({ initial, unreadCount, locale }: Notification
             timeStyle: "short",
             timeZone: "Asia/Bangkok",
         }).format(new Date(value));
-    function markRead(id: string) {
-        markTeamNotificationRead({ notificationId: id }).catch(() => {});
+    async function markRead(id: string) {
         setItems((current) =>
             current.map((item) => (item.id === id ? { ...item, readAt: new Date().toISOString() } : item)),
         );
         setUnread((current) => Math.max(0, current - 1));
+
+        try {
+            await markTeamNotificationRead({ notificationId: id });
+            notifyTeamNotificationRead();
+        } catch {
+            // Keep the optimistic local state; the next refresh reconciles the count.
+        }
     }
     return (
         <div className="flex flex-col gap-4">

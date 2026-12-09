@@ -24,6 +24,8 @@ The kickoff screen has a full-screen field of slowly drifting nodes, links that 
 
 Approved teams can save submission drafts without a presentation URL, but finalizing requires a syntactically valid URL in that field.
 
+The participant sidebar shows the unread notification count after the workspace loads; it refreshes when notifications are read or the tab becomes visible again.
+
 The `/pitch-day` footer includes optional looping background music, off on each page load. Playback starts on click at 20% volume, continues between teams, and stops when leaving the page.
 
 The fullscreen Live sequence also has Music on/off in its top-right controls. It starts off each time the view opens and stops when the view closes.
