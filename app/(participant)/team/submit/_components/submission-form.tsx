@@ -1,6 +1,8 @@
 "use client";
 
+import { CheckIcon } from "lucide-react";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { saveSubmission } from "@/actions/participant/submissions";
 import { ConfirmActionAlertDialog } from "@/components/confirm-action-alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -43,35 +45,54 @@ export function SubmissionForm({
     const [values, setValues] = useState(() => initialValues(submission));
     const [error, setError] = useState("");
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    const [message, setMessage] = useState("");
+    const [draftSaved, setDraftSaved] = useState(false);
+    const [finalized, setFinalized] = useState(false);
     const [isPending, startTransition] = useTransition();
     const locked = submission?.status === "SUBMITTED";
+
+    function updateField(name: keyof FormValues, value: string) {
+        setDraftSaved(false);
+        setFinalized(false);
+        setValues((current) => ({ ...current, [name]: value }));
+    }
 
     function submit(finalize: boolean) {
         setError("");
         setFieldErrors({});
-        setMessage("");
+        setDraftSaved(false);
+        setFinalized(false);
         startTransition(async () => {
             const result = await saveSubmission(values, finalize);
             if (!result.ok) {
                 setError(result.error.message);
                 setFieldErrors(result.error.fieldErrors ?? {});
+                toast.error(result.error.message);
                 return;
             }
-            setMessage(finalize ? "Submission finalized." : "Draft saved.");
+            if (finalize) {
+                setFinalized(true);
+                toast.success("Submission finalized.");
+            } else {
+                setDraftSaved(true);
+                toast.success("Draft saved.");
+            }
         });
     }
 
     async function finalizeSubmission() {
         setError("");
         setFieldErrors({});
+        setDraftSaved(false);
+        setFinalized(false);
         const result = await saveSubmission(values, true);
         if (!result.ok) {
             setError(result.error.message);
             setFieldErrors(result.error.fieldErrors ?? {});
+            toast.error(result.error.message);
             return false;
         }
-        setMessage("Submission finalized.");
+        setFinalized(true);
+        toast.success("Submission finalized.");
         return true;
     }
 
@@ -94,11 +115,6 @@ export function SubmissionForm({
                     className="border-2 border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
                 >
                     {error}
-                </div>
-            )}
-            {message && (
-                <div role="status" className="border-2 border-border bg-accent p-4 font-medium text-accent-foreground">
-                    {message}
                 </div>
             )}
             <form
@@ -145,9 +161,7 @@ export function SubmissionForm({
                                     value={values[name]}
                                     aria-invalid={fieldError ? true : undefined}
                                     aria-describedby={describedBy || undefined}
-                                    onChange={(event) =>
-                                        setValues((current) => ({ ...current, [name]: event.target.value }))
-                                    }
+                                    onChange={(event) => updateField(name, event.target.value)}
                                 />
                             ) : (
                                 <Input
@@ -159,9 +173,7 @@ export function SubmissionForm({
                                     value={values[name]}
                                     aria-invalid={fieldError ? true : undefined}
                                     aria-describedby={describedBy || undefined}
-                                    onChange={(event) =>
-                                        setValues((current) => ({ ...current, [name]: event.target.value }))
-                                    }
+                                    onChange={(event) => updateField(name, event.target.value)}
                                 />
                             )}
                             {name === "presentationUrl" && (
@@ -192,7 +204,16 @@ export function SubmissionForm({
                         disabled={locked || isPending || !submissionOpen}
                         type="submit"
                     >
-                        {isPending ? "Saving..." : "Save draft"}
+                        {isPending ? (
+                            "Saving..."
+                        ) : draftSaved ? (
+                            <span className="inline-flex items-center gap-2">
+                                <CheckIcon aria-hidden="true" className="size-4" />
+                                Draft saved
+                            </span>
+                        ) : (
+                            "Save draft"
+                        )}
                     </Button>
                     <ConfirmActionAlertDialog
                         trigger={
@@ -201,7 +222,14 @@ export function SubmissionForm({
                                 className="h-11 px-5 font-display text-sm font-semibold"
                                 disabled={locked || isPending || !submissionOpen}
                             >
-                                Finalize submission
+                                {finalized ? (
+                                    <span className="inline-flex items-center gap-2">
+                                        <CheckIcon aria-hidden="true" className="size-4" />
+                                        Finalized
+                                    </span>
+                                ) : (
+                                    "Finalize submission"
+                                )}
                             </Button>
                         }
                         title="Finalize submission?"
