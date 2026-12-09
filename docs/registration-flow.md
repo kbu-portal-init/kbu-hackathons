@@ -227,16 +227,16 @@ If the Better Auth user already exists (or the Team already has a `userId`), the
 
 The `organizer` role is an operational role for this application.
 
-Organizer permissions should be implemented using Better Auth's custom access-control/role system rather than simply giving organizers unrestricted admin access.
+Organizer permissions are enforced through the application's role and guard system rather than by granting organizers unrestricted admin access.
 
 Organizer capabilities:
 
 - Create team accounts.
 - Set team passwords.
 - Reset team passwords.
-- Resend account activation/information when implemented.
+- Send the configured team onboarding and account-related notifications.
 - View team users/members.
-- Ban team members/accounts when implemented.
+- Ban eligible team accounts according to the authorization rules.
 - Approve registrations.
 - Reject registrations.
 - Manually verify team member emails.
