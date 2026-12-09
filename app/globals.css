@@ -392,6 +392,45 @@
     }
 }
 
+@keyframes team-enter {
+    from {
+        opacity: 0;
+        transform: translateX(3rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes team-exit-left {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-3rem);
+    }
+}
+
+@keyframes team-exit-right {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(3rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-transition {
+        animation: none;
+    }
+}
+
 html,
 body {
     min-height: 100%;
