@@ -32,4 +32,4 @@ Notification delivery details (templates, SMTP, `sendNotification`) are covered 
 - `docs/registration-flow.md` — registration submission, student email verification, organizer approval, team account provisioning, rejection/withdrawal.
 - `docs/team-account-lifecycle.md` — registration vs. authentication status model, provisioning order, shared-account warning, audit expectations.
 
-These are business-flow specifications, not implementation status; some flows (registration) are not yet implemented. See `docs/project-status.md` for what currently exists.
+These are business-flow specifications, not implementation status. See `docs/project-status.md` for the current implementation inventory.
