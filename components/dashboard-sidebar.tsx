@@ -43,6 +43,7 @@ import {
     resolveActiveHref,
 } from "@/lib/navigation";
 import { ConfirmActionAlertDialog } from "./confirm-action-alert-dialog";
+import { TeamNotificationBadge } from "./team-notification-badge";
 
 type DashboardSidebarProps = {
     area: "participant" | "management" | "admin";
@@ -123,6 +124,9 @@ export function DashboardSidebar({ area, locale, lineContact, children, role, ac
                                             >
                                                 <Icon />
                                                 <span>{localizedLabel}</span>
+                                                {area === "participant" && href === "/team/notifications" ? (
+                                                    <TeamNotificationBadge locale={locale} />
+                                                ) : null}
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                     );
