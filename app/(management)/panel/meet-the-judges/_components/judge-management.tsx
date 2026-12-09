@@ -12,12 +12,18 @@ export function JudgeManagement({ judges: initial }: { judges: JudgeDTO[] }) {
     const [judges, setJudges] = useState(initial);
     const [editing, setEditing] = useState<JudgeDTO | null>(null);
     const [showForm, setShowForm] = useState(false);
+    const [actionError, setActionError] = useState("");
     const [pending, startTransition] = useTransition();
     function remove(id: string) {
         if (!window.confirm("Delete this judge?")) return;
         startTransition(async () => {
             const result = await deleteJudge(id);
-            if (result.ok) setJudges((items) => items.filter((judge) => judge.id !== id));
+            if (result.ok) {
+                setActionError("");
+                setJudges((items) => items.filter((judge) => judge.id !== id));
+            } else {
+                setActionError(result.error.message);
+            }
         });
     }
     return (
@@ -39,8 +45,14 @@ export function JudgeManagement({ judges: initial }: { judges: JudgeDTO[] }) {
                     Open presentation
                 </Button>
             </div>
+            {actionError ? (
+                <p role="alert" className="text-sm text-destructive">
+                    {actionError}
+                </p>
+            ) : null}
             {showForm ? (
                 <JudgeForm
+                    key={editing?.id ?? "new"}
                     judge={editing}
                     pending={pending}
                     onCancel={() => setShowForm(false)}

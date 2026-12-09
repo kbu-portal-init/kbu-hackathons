@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { listPresentationTeams } from "@/lib/data/judges";
-import { TeamPresentation } from "../_components/team-presentation";
-export default function MeetTheTeamsStagePage() {
+import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
+import { MeetTheTeamsContent } from "./_components/meet-the-teams-content";
+
+export default async function MeetTheTeamsStagePage() {
+    await requireOrganizerOrAdmin();
     return (
         <Suspense fallback={<p className="p-8">Loading teams...</p>}>
-            <TeamContent />
+            <MeetTheTeamsContent />
         </Suspense>
     );
-}
-async function TeamContent() {
-    return <TeamPresentation teams={await listPresentationTeams()} />;
 }

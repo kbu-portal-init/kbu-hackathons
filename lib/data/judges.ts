@@ -1,11 +1,12 @@
 import "server-only";
 
 import type { JudgeDTO, PresentationTeamDTO } from "@/lib/contracts/judges";
+import { toJudgeDTO } from "@/lib/mappers/judges";
 import prisma from "@/lib/prisma";
 
 export async function listJudges(): Promise<JudgeDTO[]> {
     const judges = await prisma.judge.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
-    return judges.map((judge) => ({ ...judge, imageUrl: judge.imageUrl ?? null }));
+    return judges.map(toJudgeDTO);
 }
 
 export async function listPresentationTeams(): Promise<PresentationTeamDTO[]> {

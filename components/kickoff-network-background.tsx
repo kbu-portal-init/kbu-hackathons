@@ -2,15 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-type Point = {
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    radius: number;
-    hot: boolean;
-};
-
+type Point = { x: number; y: number; vx: number; vy: number; radius: number; hot: boolean };
 type Packet = { from: number; to: number; progress: number; duration: number };
 
 const FRAME_MS = 1_000 / 30;
@@ -49,9 +41,10 @@ export function KickoffNetworkBackground() {
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
+        const renderingContext = canvas.getContext("2d");
+        if (!renderingContext) return;
+        const context: CanvasRenderingContext2D = renderingContext;
         const element: HTMLCanvasElement = canvas;
-        const context = canvas.getContext("2d");
-        if (!context) return;
 
         const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
         let width = 0;
@@ -76,7 +69,6 @@ export function KickoffNetworkBackground() {
         }
 
         function draw(deltaSeconds: number) {
-            if (!context) return;
             context.clearRect(0, 0, width, height);
             const limit = Math.min(width, height) * 0.23;
             const nearby: Array<[number, number]> = [];
@@ -180,7 +172,7 @@ export function KickoffNetworkBackground() {
             const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
             element.width = Math.round(width * pixelRatio);
             element.height = Math.round(height * pixelRatio);
-            context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             points = makePoints(width, height);
             packets = [];
             packetClock = 0;
@@ -206,10 +198,7 @@ export function KickoffNetworkBackground() {
             readColors();
             if (motionPreference.matches) draw(0);
         });
-        themeObserver.observe(themeElement, {
-            attributes: true,
-            attributeFilter: ["class", "data-kickoff-theme"],
-        });
+        themeObserver.observe(themeElement, { attributes: true, attributeFilter: ["class", "data-kickoff-theme"] });
         window.addEventListener("resize", resize);
         document.addEventListener("visibilitychange", onVisibilityChange);
         motionPreference.addEventListener("change", onMotionChange);

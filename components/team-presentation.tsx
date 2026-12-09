@@ -3,7 +3,7 @@
 import { Pause, Play, Volume2 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KickoffNetworkBackground } from "@/app/(stage)/kickoff/_components/kickoff-network-background";
+import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
 import { TeamLogo } from "@/components/team-logo";
 import { Button } from "@/components/ui/button";
 import type { PresentationTeamDTO } from "@/lib/contracts/judges";
@@ -15,25 +15,15 @@ const AUDIO_TRACKS = [
     { label: "Orvien electronic", src: "/audio/orvien-electronic-corporate-612068.mp3" },
 ] as const;
 const STAGE_THEMES = [
-    {
-        id: "launch",
-        label: "Launch",
-        swatch: "bg-orange-500",
-        audioIndex: 0,
-    },
-    {
-        id: "midnight",
-        label: "Midnight",
-        swatch: "bg-cyan-400",
-        audioIndex: 2,
-    },
-    {
-        id: "afterhours",
-        label: "Afterhours",
-        swatch: "bg-violet-400",
-        audioIndex: 1,
-    },
+    { id: "launch", label: "Launch", swatch: "bg-orange-500", audioIndex: 0 },
+    { id: "midnight", label: "Midnight", swatch: "bg-cyan-400", audioIndex: 2 },
+    { id: "afterhours", label: "Afterhours", swatch: "bg-violet-400", audioIndex: 1 },
 ] as const;
+
+function isInteractiveTarget(target: EventTarget | null) {
+    if (!(target instanceof HTMLElement)) return false;
+    return target.isContentEditable || ["BUTTON", "INPUT", "TEXTAREA", "SELECT", "A"].includes(target.tagName);
+}
 
 export function TeamPresentation({
     teams,
@@ -48,19 +38,35 @@ export function TeamPresentation({
     const [audioOn, setAudioOn] = useState(false);
     const [audioTrack, setAudioTrack] = useState(0);
     const [theme, setTheme] = useState(0);
+    const [reducedMotion, setReducedMotion] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const [transitionId, setTransitionId] = useState<number | null>(null);
     const [motion, setMotion] = useState<"idle" | "next" | "previous">("idle");
+
+    useEffect(() => {
+        const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const update = () => setReducedMotion(preference.matches);
+        update();
+        preference.addEventListener("change", update);
+        return () => preference.removeEventListener("change", update);
+    }, []);
 
     const move = useCallback(
         (direction: 1 | -1) => {
             if (teams.length < 2 || motion !== "idle") return;
+            if (reducedMotion) {
+                setIndex((value) => (value + direction + teams.length) % teams.length);
+                return;
+            }
             setMotion(direction === 1 ? "next" : "previous");
-            window.setTimeout(() => {
+            const nextTransitionId = window.setTimeout(() => {
                 setIndex((value) => (value + direction + teams.length) % teams.length);
                 setMotion("idle");
+                setTransitionId(null);
             }, TRANSITION_MS);
+            setTransitionId(nextTransitionId);
         },
-        [motion, teams.length],
+        [motion, reducedMotion, teams.length],
     );
 
     useEffect(() => {
@@ -69,13 +75,28 @@ export function TeamPresentation({
         return () => window.clearInterval(timer);
     }, [paused, teams.length, motion, move]);
 
+    useEffect(
+        () => () => {
+            if (transitionId !== null) window.clearTimeout(transitionId);
+        },
+        [transitionId],
+    );
+
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "F8") {
                 event.preventDefault();
                 setFooterVisible((value) => !value);
             }
-            if (event.key === " ") {
+            if (
+                event.key === " " &&
+                !event.defaultPrevented &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !event.shiftKey &&
+                !isInteractiveTarget(event.target)
+            ) {
                 event.preventDefault();
                 setPaused((value) => !value);
             }
@@ -98,10 +119,16 @@ export function TeamPresentation({
     }, [audioTrack]);
 
     useEffect(() => {
-        if (!audioRef.current) return;
-        if (audioOn && !paused) void audioRef.current.play();
-        else audioRef.current.pause();
-    }, [audioOn, paused]);
+        const audio = audioRef.current;
+        if (!audio) return;
+        const expectedSource = new URL(AUDIO_TRACKS[audioTrack].src, window.location.href).href;
+        if (audio.src !== expectedSource) return;
+        if (audioOn && !paused) {
+            void audio.play().catch(() => setAudioOn(false));
+        } else {
+            audio.pause();
+        }
+    }, [audioOn, audioTrack, paused]);
 
     if (!teams.length)
         return (
@@ -121,7 +148,7 @@ export function TeamPresentation({
     return (
         <section
             data-kickoff-theme={STAGE_THEMES[theme].id}
-            className={`${management ? "border-2 border-border bg-card" : "relative min-h-dvh bg-background text-foreground"} flex flex-col`}
+            className={`${management ? "border-2 border-border bg-card text-card-foreground" : "relative min-h-dvh bg-background text-foreground"} flex flex-col`}
         >
             {!management ? <KickoffNetworkBackground /> : null}
             {!management ? (

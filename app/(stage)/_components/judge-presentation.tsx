@@ -5,6 +5,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { JudgeDTO } from "@/lib/contracts/judges";
 
+function isInteractiveTarget(target: EventTarget | null) {
+    if (!(target instanceof HTMLElement)) return false;
+    return target.isContentEditable || ["BUTTON", "INPUT", "TEXTAREA", "SELECT", "A"].includes(target.tagName);
+}
+
 export function JudgePresentation({ judges }: { judges: JudgeDTO[] }) {
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -15,7 +20,15 @@ export function JudgePresentation({ judges }: { judges: JudgeDTO[] }) {
     }, [paused, judges.length]);
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === " ") {
+            if (
+                event.key === " " &&
+                !event.defaultPrevented &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !event.shiftKey &&
+                !isInteractiveTarget(event.target)
+            ) {
                 event.preventDefault();
                 setPaused((value) => !value);
             }

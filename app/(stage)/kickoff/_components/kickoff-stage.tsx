@@ -2,6 +2,7 @@
 
 import { Rocket } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
 import type { KickoffStageDTO } from "@/lib/contracts/kickoff";
 import type { KickoffTeamProfileDTO } from "@/lib/contracts/teams";
 import type { Locale } from "@/lib/i18n/config";
@@ -9,7 +10,6 @@ import type { Messages } from "@/lib/i18n/messages";
 import { getKickoffCountdown } from "@/lib/utils/kickoff-countdown";
 import { isKickoffFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 import { StageFooter } from "../../_components/stage-footer";
-import { KickoffNetworkBackground } from "./kickoff-network-background";
 import { KickoffQuote } from "./kickoff-quote";
 import { KickoffTeamBubbles } from "./kickoff-team-bubbles";
 import { getKickoffTheme, KICKOFF_THEME_COOKIE, type KickoffThemeId, kickoffThemes } from "./kickoff-themes";

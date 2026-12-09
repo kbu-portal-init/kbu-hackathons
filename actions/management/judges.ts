@@ -4,6 +4,7 @@ import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import type { ActionResult } from "@/lib/contracts/common";
 import { ErrorCodes } from "@/lib/contracts/errors";
 import { type JudgeDTO, judgeSchema } from "@/lib/contracts/judges";
+import { toJudgeDTO } from "@/lib/mappers/judges";
 import prisma from "@/lib/prisma";
 import { toFieldErrors } from "@/lib/validation/zod";
 
@@ -27,13 +28,34 @@ export async function saveJudge(input: unknown, id?: string): Promise<ActionResu
     };
     const judge = id
         ? await prisma.judge.update({ where: { id }, data })
-        : await prisma.judge.create({ data: { ...data, sortOrder: await prisma.judge.count() } });
-    return { ok: true, data: { ...judge, imageUrl: judge.imageUrl ?? null } };
+        : await prisma.judge.create({
+              data: {
+                  ...data,
+                  sortOrder:
+                      ((
+                          await prisma.judge.findFirst({
+                              orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
+                              select: { sortOrder: true },
+                          })
+                      )?.sortOrder ?? -1) + 1,
+              },
+          });
+    return { ok: true, data: toJudgeDTO(judge) };
 }
 
 export async function deleteJudge(id: string): Promise<ActionResult<null>> {
     await requireOrganizerOrAdmin();
-    await prisma.judge.delete({ where: { id } });
+    try {
+        await prisma.judge.delete({ where: { id } });
+    } catch {
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.DELETE_FAILED,
+                message: "Unable to delete this judge. Please try again.",
+            },
+        };
+    }
     return { ok: true, data: null };
 }
 

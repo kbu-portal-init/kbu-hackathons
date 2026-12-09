@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { TeamPresentation } from "@/app/(stage)/_components/team-presentation";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
 import { Button } from "@/components/ui/button";
-import { listPresentationTeams } from "@/lib/data/judges";
+import { MeetTheTeamsContent } from "./_components/meet-the-teams-content";
 
 export default function MeetTheTeamsPage() {
     return (
@@ -22,11 +21,8 @@ export default function MeetTheTeamsPage() {
                 }
             />
             <Suspense fallback={<p role="status">Loading teams...</p>}>
-                <TeamContent />
+                <MeetTheTeamsContent />
             </Suspense>
         </main>
     );
-}
-async function TeamContent() {
-    return <TeamPresentation teams={await listPresentationTeams()} management />;
 }

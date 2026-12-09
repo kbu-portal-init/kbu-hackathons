@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { listJudges } from "@/lib/data/judges";
-import { JudgePresentation } from "../_components/judge-presentation";
-export default function MeetTheJudgesStagePage() {
+import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
+import { MeetTheJudgesContent } from "./_components/meet-the-judges-content";
+
+export default async function MeetTheJudgesStagePage() {
+    await requireOrganizerOrAdmin();
     return (
         <Suspense fallback={<p className="p-8">Loading judges...</p>}>
-            <JudgeContent />
+            <MeetTheJudgesContent />
         </Suspense>
     );
-}
-async function JudgeContent() {
-    return <JudgePresentation judges={await listJudges()} />;
 }
