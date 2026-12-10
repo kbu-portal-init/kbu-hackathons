@@ -14,6 +14,7 @@ const r2Hostname = (() => {
 
 const nextConfig: NextConfig = {
     output: "standalone",
+    deploymentId: process.env.NEXT_DEPLOYMENT_ID,
     outputFileTracingIncludes: {
         "/team/cards": ["./public/images/card-ref.jpg", "./public/fonts/Ethnocentric-Regular.otf"],
     },
