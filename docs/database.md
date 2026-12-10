@@ -26,6 +26,16 @@ pnpm db:push
 
 The kickoff countdown uses the singleton `kickoff_config` table. Migrations `20261202080350_add_kickoff_config` (table) and `20261202080351_enforce_kickoff_config_checks` (PostgreSQL checks for `id = 1` and a sane `revealAt`) were created with `prisma migrate dev`; the reveal content itself is validated by the update contract, not by the database.
 
+Winner reveal coordination uses the singleton `winner_show_session` table added by `20261210000000_add_winner_show_session`. It is the database source of truth for the protected controller and stage screens; the stage transport is an ephemeral Upstash Realtime notification and can be rebuilt from this row.
+
+Migration `20261210120000_remove_photo_winner_show_phase` removes the unused photo phase from the winner-show enum. If an existing session is in that phase, it is converted to `REVEAL` so the active winner remains visible on stage.
+
+Migration `20261210130000_split_winner_stage_and_home_visibility` adds `Winner.stageReadyAt`. A published winner is eligible for the protected reveal only when it has a stage-ready timestamp; homepage visibility separately requires `publishedAt`. Existing published winners are backfilled as stage-ready and keep their existing homepage publication state.
+
+Migration `20261210140000_make_winner_summary_nullable` makes the winner project summary optional. Empty management-form values are stored as `NULL` and omitted from public winner cards and reveal content.
+
+Migration `20261210150000_link_winners_to_submissions` links each winner to a submitted project and removes copied team/project-name columns. It backfills legacy rows by matching their stored team and project names; unresolved rows intentionally stop the migration so they can be mapped safely first.
+
 ### One-off student verification expiry update
 
 The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.
@@ -65,6 +75,8 @@ pnpm db:seed:pitch-demo
 ```
 
 Fixtures have no login credentials, team logos, or member photos, so they exercise image fallbacks. Member addresses satisfy the required student domain but are synthetic and unverified; do not send notifications to them. Project links use `example.com` placeholders. Spin from `/panel/pitch-day` afterward to include these teams in the saved order.
+
+Judges are stored in the `judge` table with a name, position, organization, optional direct `imageUrl`, and presentation `sortOrder`. Organizer and administrator actions manage judge CRUD. Presentation teams are queried from approved, non-archived `Team` records with their existing logos and member profile images.
 
 - `DATABASE_URL` — the Prisma/PostgreSQL connection string.
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — used by the Docker database and the production Compose deployment.

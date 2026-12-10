@@ -20,6 +20,7 @@ export const upsertEventSettingsSchema = z
         endsAt: eventDateSchema,
         submissionOpensAt: eventDateSchema,
         submissionDeadline: eventDateSchema,
+        winnerRevealAt: z.preprocess((value) => (value === "" ? undefined : value), eventDateSchema.optional()),
         maxThaiTeams: z.coerce.number().int().min(0, "Max Thai program teams cannot be negative"),
         maxInternationalTeams: z.coerce.number().int().min(0, "Max international program teams cannot be negative"),
         minTeamSize: z.coerce.number().int().min(1, "Min team size must be at least 1"),
@@ -59,6 +60,7 @@ export type EventSettingsDTO = {
     endsAt: string;
     submissionOpensAt: string;
     submissionDeadline: string;
+    winnerRevealAt: string | null;
     maxThaiTeams: number;
     maxInternationalTeams: number;
     minTeamSize: number;

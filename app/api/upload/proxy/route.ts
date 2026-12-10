@@ -17,6 +17,7 @@ const proxySchema = z.object({
         "admin-profile-image",
         "organizer-profile-image",
         "announcement-image",
+        "winner-image",
         "member-profile-image",
         "management-member-profile-image",
     ]),
@@ -28,6 +29,7 @@ const IMAGE_CATEGORIES = [
     "admin-profile-image",
     "organizer-profile-image",
     "announcement-image",
+    "winner-image",
     "member-profile-image",
     "management-member-profile-image",
 ] as const;
@@ -73,6 +75,11 @@ async function getUploadOwner(category: string, teamId?: string, memberId?: stri
         if (category === "announcement-image") {
             await requireOrganizerOrAdmin();
             return "announcements";
+        }
+
+        if (category === "winner-image") {
+            await requireOrganizerOrAdmin();
+            return "winners";
         }
 
         if (category === "member-profile-image") {

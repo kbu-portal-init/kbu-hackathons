@@ -12,7 +12,7 @@ export function TeamLogo({ imageUrl, name, size = "small" }: TeamLogoProps) {
 
     return (
         <span
-            className={`flex shrink-0 items-center justify-center overflow-hidden border-2 border-border bg-accent text-accent-foreground ${
+            className={`flex shrink-0 items-center justify-center overflow-hidden border-2 border-border bg-card text-card-foreground ${
                 isLarge ? "size-14" : "size-10"
             }`}
         >

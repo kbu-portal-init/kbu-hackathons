@@ -9,6 +9,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { StageHeader } from "../_components/stage-chrome";
 import { KickoffStage } from "./_components/kickoff-stage";
+import { getKickoffThemeId, KICKOFF_THEME_COOKIE } from "./_components/kickoff-themes";
 
 export const metadata: Metadata = {
     title: "Kickoff countdown | KBU Hackathon 2026",
@@ -25,9 +26,10 @@ export default async function KickoffStagePage() {
         cookies(),
     ]);
     const profilesVisible = cookieStore.get("kbu-kickoff-team-bubbles-v1")?.value !== "hidden";
+    const initialTheme = getKickoffThemeId(cookieStore.get(KICKOFF_THEME_COOKIE)?.value);
 
     return (
-        <>
+        <div data-kickoff-theme={initialTheme} className="min-h-dvh bg-background text-foreground">
             <StageHeader />
             <KickoffStage
                 initialStage={stage}
@@ -37,8 +39,9 @@ export default async function KickoffStagePage() {
                 profilesEnabled={profilesEnabled}
                 teamProfiles={teamProfiles}
                 animationSeed={animationSeed}
+                initialTheme={initialTheme}
                 t={getMessages(locale).kickoff}
             />
-        </>
+        </div>
     );
 }

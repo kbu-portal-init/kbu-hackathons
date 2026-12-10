@@ -20,6 +20,7 @@ import { DateSection } from "./date-section";
 import { EventImagesSection } from "./event-images-section";
 import { GeneralInfoSection } from "./general-info-section";
 import { TeamConfigurationSection } from "./team-configuration-section";
+import { WinnerRevealSection } from "./winner-reveal-section";
 
 type Props = {
     settings: EventSettingsDTO | null;
@@ -43,6 +44,7 @@ export function EventSettingsForm({ settings, defaultDate }: Props) {
     const subDeadline = settings
         ? getDateTimeInputParts(settings.submissionDeadline)
         : { date: defaultDate, time: "17:00" };
+    const winnerReveal = settings?.winnerRevealAt ? getDateTimeInputParts(settings.winnerRevealAt) : null;
 
     const form = useForm<UpsertEventSettingsInput>({
         // biome-ignore lint/suspicious/noExplicitAny: zodResolver preprocess causes input/output type mismatch
@@ -59,6 +61,9 @@ export function EventSettingsForm({ settings, defaultDate }: Props) {
             endsAt: combineDateTimeInTimeZone(evtEnd.date, evtEnd.time),
             submissionOpensAt: combineDateTimeInTimeZone(subOpen.date, subOpen.time),
             submissionDeadline: combineDateTimeInTimeZone(subDeadline.date, subDeadline.time),
+            winnerRevealAt: settings?.winnerRevealAt
+                ? combineDateTimeInTimeZone(winnerReveal?.date ?? defaultDate, winnerReveal?.time ?? "18:00")
+                : undefined,
             maxThaiTeams: settings?.maxThaiTeams ?? 5,
             maxInternationalTeams: settings?.maxInternationalTeams ?? 5,
             minTeamSize: settings?.minTeamSize ?? 2,
@@ -121,6 +126,12 @@ export function EventSettingsForm({ settings, defaultDate }: Props) {
                     ]}
                 />
                 <TeamConfigurationSection control={form.control} />
+                <WinnerRevealSection
+                    control={form.control}
+                    configured={Boolean(settings?.winnerRevealAt)}
+                    defaultDate={winnerReveal?.date ?? defaultDate}
+                    defaultTime={winnerReveal?.time ?? "18:00"}
+                />
             </div>
 
             <Separator />

@@ -8,15 +8,15 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 
 | Area | Routes | Access |
 | --- | --- | --- |
-| Public | `/`, `/announcements`, `/announcements/[announcementId]`, `/resources`, `/resources/[id]`, `/cards/[token]`, `/kickoff` | Public event information, shared participant cards, and the kickoff countdown stage |
+| Public | `/`, `/announcements`, `/announcements/[announcementId]`, `/resources`, `/resources/[id]`, `/cards/[token]`, `/kickoff` | Public event information, homepage winner showcase, shared participant cards, and the kickoff countdown stage |
 | Account | `/register`, `/login`, `/reset-password`, `/student-email/verify` | Registration, sign-in, password reset, and email verification |
 | Participant | `/team`, `/team/cards`, `/team/participant-guide`, `/team/submit`, `/team/settings`, `/team/notifications` | Approved team accounts |
-| Management | `/panel`, `/panel/announcements`, `/panel/organizers`, `/panel/registrations`, `/panel/registrations/[id]`, `/panel/teams`, `/panel/teams/[teamId]`, `/panel/notifications`, `/panel/event`, `/panel/pitch-day`, `/panel/settings` | Organizers and administrators |
+| Management | `/panel`, `/panel/announcements`, `/panel/winners`, `/panel/winners/show`, `/panel/organizers`, `/panel/registrations`, `/panel/registrations/[id]`, `/panel/teams`, `/panel/teams/[teamId]`, `/panel/meet-the-judges`, `/panel/meet-the-teams`, `/panel/notifications`, `/panel/event`, `/panel/pitch-day`, `/panel/settings` | Organizers and administrators; winner stage readiness and homepage publication are controlled separately |
 | Administrator | `/admin`, `/admin/audits`, `/admin/kickoff`, `/admin/organizers`, `/admin/settings` | Administrators |
-| Stage | `/first-ever`, `/pitch-day`, `/pitch-day/spin` | Public first-event display, plus authenticated organizers and administrators for the full-screen Pitch Day 2 team order and live draw |
-| API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff` | Authentication and supporting application endpoints |
+| Stage | `/first-ever`, `/pitch-day`, `/pitch-day/spin`, `/meet-the-judges`, `/meet-the-teams`, `/winner-stage/preview/[winnerId]`, `/winner-stage/first-runner-up`, `/winner-stage/winner`, `/winner-stage/second-runner-up` | Public first-event display, plus authenticated organizers and administrators for fullscreen Pitch Day 2, judge, approved-team, winner preview, and winner reveal presentations |
+| API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff`, `/api/realtime` | Authentication and supporting application endpoints; protected winner-stage realtime transport |
 
-The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal. Kickoff and Pitch Day are full-screen stage experiences; their detailed interaction behavior is kept in the implementation and tests.
+The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal. Kickoff and Pitch Day are full-screen stage experiences; kickoff includes four selectable projection palettes paired with local stage audio. `/kickoff` and `/first-ever` keep their operator footers hidden until F8 reveals them; the first-ever footer provides mutually exclusive kickoff and victory music controls.
 
 The shared kickoff CTA, polling endpoint, and stage configuration follow the caching and access rules described in [Architecture](docs/architecture.md). The `/first-ever` route is a public full-screen display linked only from the public footer.
 
@@ -25,6 +25,8 @@ Approved teams can save submission drafts without a presentation URL, but finali
 The participant sidebar shows the unread notification count after the workspace loads; it refreshes when notifications are read or the tab becomes visible again.
 
 Pitch order saves are serialized, eligibility is revalidated server-side, and saved stage reads exclude teams that are no longer eligible. See [Architecture](docs/architecture.md) for the persistence and rendering boundaries.
+
+Winner records link to submitted projects and their teams; optional winner summaries and images act as presentation overrides. Empty summaries remain hidden on public winner cards and protected reveal screens.
 
 ## Getting started
 

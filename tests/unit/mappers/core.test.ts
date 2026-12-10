@@ -22,6 +22,7 @@ describe("core DTO mappers", () => {
             endsAt: date,
             submissionOpensAt: date,
             submissionDeadline: date,
+            winnerRevealAt: null,
             maxThaiTeams: 10,
             maxInternationalTeams: 10,
             minTeamSize: 2,

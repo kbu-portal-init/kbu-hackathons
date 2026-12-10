@@ -3,11 +3,14 @@ import {
     CalendarDays,
     ClipboardList,
     FileText,
+    Gavel,
     IdCard,
     LayoutDashboard,
+    MonitorPlay,
     Rocket,
     Settings,
     ShieldCheck,
+    Trophy,
     Upload,
     Users,
 } from "lucide-react";
@@ -31,6 +34,8 @@ export const participantDashboardLinks = [
 export const managementDashboardLinks = [
     { href: "/panel", label: "Overview", icon: LayoutDashboard },
     { href: "/panel/announcements", label: "Announcements", icon: Bell },
+    { href: "/panel/winners", label: "Winners", icon: Trophy },
+    { href: "/panel/winners/show", label: "Winner reveal", icon: MonitorPlay },
     { href: "/panel/notifications", label: "Notifications", icon: Bell },
     {
         href: "/panel/registrations",
@@ -38,6 +43,8 @@ export const managementDashboardLinks = [
         icon: ClipboardList,
     },
     { href: "/panel/teams", label: "All Teams", icon: Users },
+    { href: "/panel/meet-the-judges", label: "Meet the Judges", icon: Gavel },
+    { href: "/panel/meet-the-teams", label: "Meet the Teams", icon: Users },
     { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
     { href: "/panel/event", label: "Event", icon: CalendarDays },
     { href: "/panel/settings", label: "Settings", icon: Settings },
