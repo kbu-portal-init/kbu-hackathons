@@ -24,6 +24,12 @@ export const publicLinks = [
     { href: "/kickoff", label: "Kickoff" },
 ] as const;
 
+export const winnerPresentationLinks = {
+    management: "/panel/winners",
+    controller: "/panel/winners/show",
+    podium: "/winner-stage/podium",
+} as const;
+
 export const participantDashboardLinks = [
     { href: "/team", label: "Our Team", icon: Users },
     { href: "/team/cards", label: "Member cards", icon: IdCard },
@@ -38,8 +44,8 @@ export const managementDashboardLinks = [
     { href: "/panel", label: "Overview", icon: LayoutDashboard },
     { href: "/panel/announcements", label: "Announcements", icon: Bell },
     { href: "/panel/gallery", label: "Gallery", icon: Images },
-    { href: "/panel/winners", label: "Winners", icon: Trophy },
-    { href: "/panel/winners/show", label: "Winner reveal", icon: MonitorPlay },
+    { href: winnerPresentationLinks.management, label: "Winners", icon: Trophy },
+    { href: winnerPresentationLinks.controller, label: "Winner reveal", icon: MonitorPlay },
     { href: "/panel/notifications", label: "Notifications", icon: Bell },
     {
         href: "/panel/registrations",
