@@ -41,7 +41,6 @@ export const managementDashboardLinks = [
     },
     { href: "/panel/teams", label: "All Teams", icon: Users },
     { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
-    { href: "/panel/winners", label: "Winners", icon: Trophy },
     { href: "/panel/event", label: "Event", icon: CalendarDays },
     { href: "/panel/settings", label: "Settings", icon: Settings },
 ] as const;
