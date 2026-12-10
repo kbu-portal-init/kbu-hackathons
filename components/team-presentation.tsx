@@ -13,11 +13,13 @@ const AUDIO_TRACKS = [
     { label: "Kickoff beat", src: "/audio/kickoff-beat.mp3" },
     { label: "Atlas upbeat", src: "/audio/atlasaudio-upbeat-corporate-636762.mp3" },
     { label: "Orvien electronic", src: "/audio/orvien-electronic-corporate-612068.mp3" },
+    { label: "Spirit of victory", src: "/audio/331music-spirit-of-victory-595019.mp3" },
 ] as const;
 const STAGE_THEMES = [
     { id: "launch", label: "Launch", swatch: "bg-orange-500", audioIndex: 0 },
     { id: "midnight", label: "Midnight", swatch: "bg-cyan-400", audioIndex: 2 },
     { id: "afterhours", label: "Afterhours", swatch: "bg-violet-400", audioIndex: 1 },
+    { id: "victory", label: "Victory", swatch: "bg-amber-300", audioIndex: 3 },
 ] as const;
 
 function isInteractiveTarget(target: EventTarget | null) {
