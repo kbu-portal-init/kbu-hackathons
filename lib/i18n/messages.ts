@@ -31,6 +31,7 @@ export const messages = {
             contact: "Contact us",
             helpLink: "Need help?",
             privacy: "Privacy",
+            firstEverStage: "First-ever stage",
         },
         home: {
             registerTeam: "Register Your Team",
@@ -722,6 +723,7 @@ export const messages = {
             contact: "ติดต่อเรา",
             helpLink: "ต้องการความช่วยเหลือ?",
             privacy: "ความเป็นส่วนตัว",
+            firstEverStage: "เวทีแฮกกาธอนครั้งแรก",
         },
         home: {
             registerTeam: "สมัครทีมของคุณ",
