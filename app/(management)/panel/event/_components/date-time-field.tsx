@@ -100,8 +100,9 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
                                         required
                                         onChange={(e) => {
                                             const t = e.target.value;
+                                            if (!t) return;
                                             setTime(t);
-                                            field.onChange(t ? combineDateTimeInTimeZone(date, t) : undefined);
+                                            field.onChange(combineDateTimeInTimeZone(date, t));
                                         }}
                                         className="mt-2 h-8 text-xs"
                                     />

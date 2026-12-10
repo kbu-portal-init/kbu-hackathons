@@ -51,6 +51,7 @@ async function main() {
     await prisma.$transaction([
         prisma.studentEmailVerification.deleteMany(),
         prisma.registrationReview.deleteMany(),
+        prisma.winnerShowSession.deleteMany(),
         prisma.winner.deleteMany(),
         prisma.submission.deleteMany(),
         prisma.registration.deleteMany(),

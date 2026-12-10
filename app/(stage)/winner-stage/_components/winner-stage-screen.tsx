@@ -112,7 +112,10 @@ export function WinnerStageScreen({
             void (async () => {
                 try {
                     const result = await getWinnerShowAction();
-                    if (result.ok) applyShow(result.data);
+                    if (result.ok) {
+                        const applied = applyShow(result.data);
+                        if (!applied) router.refresh();
+                    }
                 } catch {
                     // Realtime remains the primary transport; the next interval retries the database read.
                 }
@@ -120,7 +123,7 @@ export function WinnerStageScreen({
         }, 4_000);
 
         return () => window.clearInterval(timer);
-    }, [applyShow]);
+    }, [applyShow, router]);
 
     useEffect(() => {
         if (!celebrating) return;

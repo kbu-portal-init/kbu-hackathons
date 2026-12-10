@@ -60,14 +60,17 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
             void (async () => {
                 try {
                     const result = await getWinnerShow();
-                    if (result.ok) applyShow(result.data);
+                    if (result.ok) {
+                        applyShow(result.data);
+                        router.refresh();
+                    }
                 } catch {
                     // Realtime remains the primary transport; the next interval retries the database read.
                 }
             })();
         }, 5_000);
         return () => window.clearInterval(timer);
-    }, [applyShow]);
+    }, [applyShow, router]);
 
     useEffect(() => {
         applyShow(initialShow);
