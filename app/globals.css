@@ -154,26 +154,26 @@
 }
 
 [data-kickoff-theme="victory"] {
-    --background: #fff8e7;
-    --foreground: #24160b;
-    --card: #ffefbd;
-    --card-foreground: #24160b;
-    --popover: #ffefbd;
-    --popover-foreground: #24160b;
-    --primary: #c2410c;
-    --primary-foreground: #fff8e7;
-    --secondary: #f7d58a;
-    --secondary-foreground: #24160b;
-    --muted: #f5e3b2;
-    --muted-foreground: #76562d;
+    --background: #052e16;
+    --foreground: #ecfdf5;
+    --card: #14532d;
+    --card-foreground: #ecfdf5;
+    --popover: #14532d;
+    --popover-foreground: #ecfdf5;
+    --primary: #22c55e;
+    --primary-foreground: #052e16;
+    --secondary: #14532d;
+    --secondary-foreground: #dcfce7;
+    --muted: #0f3d24;
+    --muted-foreground: #bbf7d0;
     --accent: #facc15;
     --accent-foreground: #3b2400;
-    --border: #24160b;
-    --input: #d9b66e;
-    --ring: #c2410c;
-    --success: #15803d;
-    --kickoff-node: #ea580c;
-    --kickoff-halo: #f59e0b;
+    --border: #bbf7d0;
+    --input: #166534;
+    --ring: #4ade80;
+    --success: #86efac;
+    --kickoff-node: #22c55e;
+    --kickoff-halo: #facc15;
     --kickoff-packet: #facc15;
 }
 
