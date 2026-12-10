@@ -18,6 +18,8 @@ const proxySchema = z.object({
         "organizer-profile-image",
         "announcement-image",
         "winner-image",
+        "gallery-image",
+        "team-gallery-image",
         "member-profile-image",
         "management-member-profile-image",
     ]),
@@ -30,6 +32,8 @@ const IMAGE_CATEGORIES = [
     "organizer-profile-image",
     "announcement-image",
     "winner-image",
+    "gallery-image",
+    "team-gallery-image",
     "member-profile-image",
     "management-member-profile-image",
 ] as const;
@@ -80,6 +84,16 @@ async function getUploadOwner(category: string, teamId?: string, memberId?: stri
         if (category === "winner-image") {
             await requireOrganizerOrAdmin();
             return "winners";
+        }
+
+        if (category === "gallery-image") {
+            await requireOrganizerOrAdmin();
+            return "gallery";
+        }
+
+        if (category === "team-gallery-image") {
+            const { team } = await requireApprovedTeam();
+            return team.id;
         }
 
         if (category === "member-profile-image") {
@@ -185,11 +199,15 @@ export async function POST(request: NextRequest) {
         }
 
         const key =
-            category === "admin-profile-image"
-                ? `uploads/admins/${owner}/${crypto.randomUUID()}.${extension}`
-                : category === "organizer-profile-image"
-                  ? `uploads/organizers/${owner}/${crypto.randomUUID()}.${extension}`
-                  : `uploads/${owner}/${crypto.randomUUID()}.${extension}`;
+            category === "gallery-image"
+                ? `uploads/gallery/${crypto.randomUUID()}.${extension}`
+                : category === "team-gallery-image"
+                  ? `uploads/${owner}/gallery/${crypto.randomUUID()}.${extension}`
+                  : category === "admin-profile-image"
+                    ? `uploads/admins/${owner}/${crypto.randomUUID()}.${extension}`
+                    : category === "organizer-profile-image"
+                      ? `uploads/organizers/${owner}/${crypto.randomUUID()}.${extension}`
+                      : `uploads/${owner}/${crypto.randomUUID()}.${extension}`;
         const deleteToken =
             category === "management-member-profile-image" && typeof memberId === "string"
                 ? createManagementUploadDeleteToken({ key, teamId: owner, memberId })

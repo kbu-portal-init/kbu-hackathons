@@ -50,6 +50,9 @@ ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_GA_ID
 ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 
+ARG NEXT_DEPLOYMENT_ID
+ENV NEXT_DEPLOYMENT_ID=$NEXT_DEPLOYMENT_ID
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
@@ -57,7 +60,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Compile Next.js standalone bundle. The Sentry auth token is mounted only for this build step.
-RUN --mount=type=secret,id=sentry_auth_token,target=/run/secrets/sentry_auth_token,required=false SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" pnpm build
+RUN --mount=type=secret,id=sentry_auth_token,target=/run/secrets/sentry_auth_token,required=false \
+    --mount=type=secret,id=next_server_actions_encryption_key,target=/run/secrets/next_server_actions_encryption_key,required=true \
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
+    NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/next_server_actions_encryption_key)" \
+    pnpm build
 
 # ------------------------------------------------------------------------------
 # Stage 3: Minimal Unprivileged Runtime

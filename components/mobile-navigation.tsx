@@ -18,6 +18,7 @@ export function MobileNavigation({ locale, destination }: { locale: Locale; dest
         "/register": t.register,
         "/announcements": t.announcements,
         "/resources": t.resources,
+        "/gallery": t.gallery,
         "/kickoff": t.kickoff,
     };
 

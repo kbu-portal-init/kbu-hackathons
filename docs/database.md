@@ -36,6 +36,10 @@ Migration `20261210140000_make_winner_summary_nullable` makes the winner project
 
 Migration `20261210150000_link_winners_to_submissions` links each winner to a submitted project and removes copied team/project-name columns. It backfills legacy rows by matching their stored team and project names; unresolved rows intentionally stop the migration so they can be mapped safely first.
 
+Migration `20261210160000_add_gallery` adds the singleton `gallery_settings` table and the `gallery_image` table. Gallery settings store `isEnabled` and the public sort field (`CREATED_AT` or `UPDATED_AT`). Each image has an independent `PENDING`, `APPROVED`, `REJECTED`, or `ARCHIVED` status, may belong to an approved team, and records its storage key, submitter, reviewer, review timestamp, and optional rejection reason. Public reads filter by the enabled singleton and approved status; no caption or public team label is stored.
+
+Migration `20261210170000_make_gallery_image_key_unique` adds a unique index for `GalleryImage.imageKey`, making gallery finalization idempotent under concurrent requests.
+
 ### One-off student verification expiry update
 
 The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.
