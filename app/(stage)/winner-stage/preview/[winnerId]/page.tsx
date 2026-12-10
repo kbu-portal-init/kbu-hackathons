@@ -8,8 +8,13 @@ export default function WinnerPreviewPage({ params }: { params: Promise<{ winner
     return (
         <Suspense
             fallback={
-                <main className="flex min-h-dvh items-center justify-center bg-background p-8 text-foreground">
-                    <p className="font-display text-sm font-bold uppercase tracking-[0.25em]">Loading preview...</p>
+                <main
+                    data-winner-preview=""
+                    className="flex min-h-dvh items-center justify-center bg-background p-8 text-foreground"
+                >
+                    <p role="status" className="font-display text-lg font-bold">
+                        Loading preview...
+                    </p>
                 </main>
             }
         >

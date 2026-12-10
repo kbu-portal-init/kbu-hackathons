@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { winnerPresentationLinks } from "@/lib/navigation";
 
 const MAX_TIMEOUT_MS = 2_147_000_000;
 export const KICKOFF_CTA_GRACE_PERIOD_MS = 2 * 60 * 60 * 1_000;
@@ -49,7 +50,13 @@ export function KickoffFloatingCta({ endsAt, initialNow, label, submissionDeadli
         };
     }, [endsAt, submissionDeadline]);
 
-    if (eventEnded || pathname === "/kickoff" || pathname.startsWith("/kickoff/") || pathname === "/first-ever") {
+    if (
+        eventEnded ||
+        pathname === "/kickoff" ||
+        pathname.startsWith("/kickoff/") ||
+        pathname === "/first-ever" ||
+        pathname === winnerPresentationLinks.podium
+    ) {
         return null;
     }
 
