@@ -26,7 +26,10 @@ export function HomeGalleryFooterClient({ copy }: { copy: Messages["home"] }) {
     if (!visible) return null;
 
     return (
-        <div className="fixed inset-x-0 bottom-20 z-30 border-t-2 border-foreground bg-primary text-primary-foreground shadow-[0_-8px_20px_rgba(0,0,0,0.12)] sm:bottom-24">
+        <div
+            data-home-gallery-footer
+            className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-foreground bg-primary text-primary-foreground shadow-[0_-8px_20px_rgba(0,0,0,0.12)]"
+        >
             <Link
                 href="/gallery"
                 className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-5 py-3 font-display text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8"

@@ -265,6 +265,19 @@
     --tracking-widest: calc(var(--tracking-normal) + 0.13em);
 }
 
+/* Keep the global kickoff action clear of the optional homepage gallery bar.
+   The bar remains flush with the viewport edge; this selector only applies
+   while that bar is mounted on the homepage. */
+body:has([data-home-gallery-footer]) .kickoff-floating-cta {
+    bottom: calc(4rem + max(1rem, env(safe-area-inset-bottom)));
+}
+
+@media (min-width: 640px) {
+    body:has([data-home-gallery-footer]) .kickoff-floating-cta {
+        bottom: 5.5rem;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
