@@ -10,6 +10,7 @@ export async function SiteFooter() {
         "/register": t.common.register,
         "/announcements": t.common.announcements,
         "/resources": t.common.resources,
+        "/gallery": t.common.gallery,
         "/kickoff": t.common.kickoff,
     } as Record<string, string>;
 

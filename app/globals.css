@@ -177,6 +177,32 @@
     --kickoff-packet: #facc15;
 }
 
+/* Gallery presets are scoped to the public gallery shell so projection controls
+   can change the atmosphere without changing the shared site theme. */
+[data-gallery-theme="launch"] {
+    --gallery-surface: #f5f0e7;
+    --gallery-ink: #26332e;
+    --gallery-accent: #b85c38;
+}
+
+[data-gallery-theme="midnight"] {
+    --gallery-surface: #101c21;
+    --gallery-ink: #e9f1ee;
+    --gallery-accent: #69b3aa;
+}
+
+[data-gallery-theme="afterhours"] {
+    --gallery-surface: #211c28;
+    --gallery-ink: #f1e9f5;
+    --gallery-accent: #c79ad9;
+}
+
+[data-gallery-theme="victory"] {
+    --gallery-surface: #f2ead4;
+    --gallery-ink: #28382d;
+    --gallery-accent: #a67327;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
