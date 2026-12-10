@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revalidateTag } from "next/cache";
+import { Prisma } from "@/generated/prisma/client";
 import type { ActionResult } from "@/lib/contracts/common";
 import type {
     GalleryActionResult,
@@ -93,6 +94,11 @@ async function createGalleryImage(
         revalidateTag("gallery", "max");
         return { ok: true, data: toGalleryImageDTO(image) };
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            const existing = await findGalleryImageByKey(input.imageKey);
+            if (existing) return { ok: true, data: existing };
+        }
+
         return {
             ok: false,
             error: galleryError(
@@ -124,6 +130,15 @@ export function createManagementGalleryImage(input: GalleryImageInput, actorId: 
         keyPrefix: "uploads/gallery",
         status: "APPROVED",
     });
+}
+
+export async function findGalleryImageByKey(imageKey: string): Promise<GalleryImageDTO | null> {
+    const image = await prisma.galleryImage.findUnique({
+        where: { imageKey },
+        include: galleryImageInclude,
+    });
+
+    return image ? toGalleryImageDTO(image) : null;
 }
 
 export async function reviewGalleryImage(

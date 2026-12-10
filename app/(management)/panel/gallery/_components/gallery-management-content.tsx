@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,23 +9,25 @@ import { GalleryDirectUpload } from "@/components/gallery-direct-upload";
 import { PosterPanel } from "@/components/poster-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { PaginationMeta } from "@/lib/contracts/common";
 import type { GalleryImageDTO, GallerySettingsDTO, GallerySortBy } from "@/lib/contracts/gallery";
 
 const filters = ["ALL", "PENDING", "APPROVED", "REJECTED", "ARCHIVED"] as const;
 
 export function GalleryManagementContent({
     items,
+    meta,
     settings,
     selectedFilter,
 }: {
     items: GalleryImageDTO[];
+    meta: PaginationMeta;
     settings: GallerySettingsDTO | null;
     selectedFilter: (typeof filters)[number];
 }) {
     const router = useRouter();
     const [isEnabled, setIsEnabled] = useState(settings?.isEnabled ?? false);
     const [sortBy, setSortBy] = useState<GallerySortBy>(settings?.sortBy ?? "CREATED_AT");
-    const [activeFilter, setActiveFilter] = useState<(typeof filters)[number]>(selectedFilter);
     const [saving, setSaving] = useState(false);
 
     const handleSettingsSave = async () => {
@@ -61,6 +63,16 @@ export function GalleryManagementContent({
         if (filter === "ALL") return "/panel/gallery";
         return `/panel/gallery?status=${filter}`;
     };
+
+    const pageHref = (page: number) => {
+        const params = new URLSearchParams();
+        if (selectedFilter !== "ALL") params.set("status", selectedFilter);
+        if (page > 1) params.set("page", String(page));
+        const query = params.toString();
+        return `/panel/gallery${query ? `?${query}` : ""}`;
+    };
+
+    const pageCount = Math.max(1, Math.ceil(meta.total / meta.pageSize));
 
     return (
         <div className="space-y-6">
@@ -123,10 +135,9 @@ export function GalleryManagementContent({
                 {filters.map((filter) => (
                     <Button
                         key={filter}
-                        variant={activeFilter === filter ? "default" : "outline"}
+                        variant={selectedFilter === filter ? "default" : "outline"}
                         size="sm"
                         onClick={() => {
-                            setActiveFilter(filter);
                             router.push(filterHref(filter));
                         }}
                     >
@@ -205,6 +216,32 @@ export function GalleryManagementContent({
                         </article>
                     ))}
                 </div>
+            )}
+
+            {(meta.total > 0 || meta.page > 1) && (
+                <nav aria-label="Gallery pagination" className="flex flex-wrap items-center justify-between gap-3">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={meta.page <= 1}
+                        onClick={() => router.push(pageHref(meta.page - 1))}
+                    >
+                        <ChevronLeft data-icon="inline-start" />
+                        Previous
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                        Page {meta.page} of {pageCount} · {meta.total} images
+                    </span>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!meta.hasNextPage}
+                        onClick={() => router.push(pageHref(meta.page + 1))}
+                    >
+                        Next
+                        <ChevronRight data-icon="inline-end" />
+                    </Button>
+                </nav>
             )}
         </div>
     );

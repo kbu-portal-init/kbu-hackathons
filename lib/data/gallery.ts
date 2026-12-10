@@ -31,6 +31,13 @@ export class InvalidGalleryCursorError extends Error {
     }
 }
 
+export class ExpiredGalleryCursorError extends Error {
+    constructor() {
+        super("Gallery cursor expired after a sort change");
+        this.name = "ExpiredGalleryCursorError";
+    }
+}
+
 function encodePublicGalleryCursor(cursor: PublicGalleryCursor) {
     return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
 }
@@ -133,7 +140,7 @@ export async function getPublicGallery(input: Partial<PublicGalleryQuery> = {}):
 
     const cursor = input.cursor ? decodePublicGalleryCursor(input.cursor) : null;
     if (cursor && cursor.sortBy !== resolvedSettings.sortBy) {
-        throw new InvalidGalleryCursorError();
+        throw new ExpiredGalleryCursorError();
     }
 
     const sortField = resolvedSettings.sortBy === "UPDATED_AT" ? "updatedAt" : "createdAt";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { publicGalleryQuerySchema } from "@/lib/contracts/gallery";
-import { getPublicGallery, InvalidGalleryCursorError } from "@/lib/data/gallery";
+import { ExpiredGalleryCursorError, getPublicGallery, InvalidGalleryCursorError } from "@/lib/data/gallery";
 
 export async function GET(request: Request) {
     const url = new URL(request.url);
@@ -24,6 +24,9 @@ export async function GET(request: Request) {
             { headers: { "Cache-Control": "no-store" } },
         );
     } catch (error) {
+        if (error instanceof ExpiredGalleryCursorError) {
+            return NextResponse.json({ error: "GALLERY_CURSOR_EXPIRED" }, { status: 409 });
+        }
         if (error instanceof InvalidGalleryCursorError) {
             return NextResponse.json({ error: "Invalid gallery cursor" }, { status: 400 });
         }

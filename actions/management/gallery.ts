@@ -8,14 +8,12 @@ import type {
     ListGalleryImagesInput,
 } from "@/lib/contracts/gallery";
 import {
-    galleryImageInputSchema,
     listGalleryImagesSchema,
     reviewGalleryImageSchema,
     updateGallerySettingsSchema,
 } from "@/lib/contracts/gallery";
 import { listGalleryImages as listGalleryImagesData } from "@/lib/data/gallery";
 import {
-    createManagementGalleryImage,
     reviewGalleryImage as reviewGalleryImageService,
     saveGallerySettings as saveGallerySettingsService,
 } from "@/lib/services/gallery";
@@ -45,24 +43,6 @@ export async function listGalleryImages(input: unknown): Promise<GalleryListActi
             error: { code: "GALLERY_LIST_FAILED", message: "Failed to load gallery images." },
         };
     }
-}
-
-export async function createGalleryImage(input: unknown): Promise<GalleryActionResult> {
-    const session = await requireOrganizerOrAdmin();
-    const parsed = galleryImageInputSchema.safeParse(input);
-
-    if (!parsed.success) {
-        return {
-            ok: false,
-            error: {
-                code: "VALIDATION_ERROR",
-                message: "Invalid gallery image",
-                fieldErrors: toFieldErrors(parsed.error),
-            },
-        };
-    }
-
-    return createManagementGalleryImage(parsed.data, session.user.id);
 }
 
 export async function reviewGalleryImage(input: unknown): Promise<GalleryActionResult> {

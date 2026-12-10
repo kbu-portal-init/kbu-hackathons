@@ -1,9 +1,10 @@
 import { getPublicGallery } from "@/lib/data/gallery";
-import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 import { GalleryExperience } from "./gallery-experience";
 
-export async function GalleryContent({ locale }: { locale: Locale }) {
+export async function GalleryContent() {
+    const locale = await getLocale();
     const [gallery, t] = await Promise.all([getPublicGallery(), Promise.resolve(getMessages(locale))]);
 
     return (

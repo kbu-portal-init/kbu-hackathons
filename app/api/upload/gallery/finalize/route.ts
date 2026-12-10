@@ -1,11 +1,11 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { type NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireApprovedTeam, requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { type GalleryUploadCategory, galleryFinalizeRequestSchema } from "@/lib/contracts/gallery-upload";
 import { MAX_IMAGE_SIZE } from "@/lib/contracts/storage";
 import { isR2Configured, R2_BUCKET, R2_PUBLIC_URL, r2 } from "@/lib/r2";
-import { createManagementGalleryImage, submitTeamGalleryImage } from "@/lib/services/gallery";
+import { createManagementGalleryImage, findGalleryImageByKey, submitTeamGalleryImage } from "@/lib/services/gallery";
 import { toFieldErrors } from "@/lib/validation/zod";
 
 const MAX_IMAGE_DIMENSION = 1600;
@@ -14,6 +14,7 @@ type FinalizeContext = {
     actorId: string;
     teamId: string | null;
     pendingPrefix: string;
+    permanentPrefix: string;
 };
 
 type FinalizeResult = {
@@ -31,6 +32,7 @@ async function getFinalizeContext(category: GalleryUploadCategory): Promise<Fina
                 actorId: session.user.id,
                 teamId: null,
                 pendingPrefix: "uploads/gallery/pending",
+                permanentPrefix: "uploads/gallery",
             };
         }
 
@@ -39,6 +41,7 @@ async function getFinalizeContext(category: GalleryUploadCategory): Promise<Fina
             actorId: user.id,
             teamId: team.id,
             pendingPrefix: `uploads/${team.id}/gallery/pending`,
+            permanentPrefix: `uploads/${team.id}/gallery`,
         };
     } catch {
         return null;
@@ -48,6 +51,10 @@ async function getFinalizeContext(category: GalleryUploadCategory): Promise<Fina
 function isPendingGalleryKey(key: string, pendingPrefix: string): boolean {
     if (!key.startsWith(`${pendingPrefix}/`)) return false;
     return /^[a-f0-9-]+\.webp$/i.test(key.slice(pendingPrefix.length + 1));
+}
+
+function getPermanentGalleryKey(key: string, context: FinalizeContext): string {
+    return `${context.permanentPrefix}/${key.slice(context.pendingPrefix.length + 1)}`;
 }
 
 async function removePendingObject(key: string) {
@@ -65,7 +72,12 @@ async function finalizeOne(key: string, context: FinalizeContext): Promise<Final
         return { key, ok: false, error: "Invalid gallery upload key" };
     }
 
+    const permanentKey = getPermanentGalleryKey(key, context);
+
     try {
+        const existing = (await findGalleryImageByKey(permanentKey)) ?? (await findGalleryImageByKey(key));
+        if (existing) return { key, ok: true, image: existing };
+
         const head = await r2?.send(new HeadObjectCommand({ Bucket: R2_BUCKET, Key: key }));
         const size = head?.ContentLength ?? 0;
 
@@ -95,19 +107,26 @@ async function finalizeOne(key: string, context: FinalizeContext): Promise<Final
             return { key, ok: false, error: "The uploaded image is invalid or animated" };
         }
 
-        const imageUrl = `${R2_PUBLIC_URL}/${key}`;
+        await r2?.send(
+            new CopyObjectCommand({
+                Bucket: R2_BUCKET,
+                CopySource: `${R2_BUCKET}/${key}`,
+                Key: permanentKey,
+            }),
+        );
+
+        const imageUrl = `${R2_PUBLIC_URL}/${permanentKey}`;
         const result = context.teamId
-            ? await submitTeamGalleryImage({ imageUrl, imageKey: key }, context.actorId, context.teamId)
-            : await createManagementGalleryImage({ imageUrl, imageKey: key }, context.actorId);
+            ? await submitTeamGalleryImage({ imageUrl, imageKey: permanentKey }, context.actorId, context.teamId)
+            : await createManagementGalleryImage({ imageUrl, imageKey: permanentKey }, context.actorId);
 
         if (!result.ok) {
-            await removePendingObject(key);
             return { key, ok: false, error: result.error.message };
         }
 
+        await removePendingObject(key);
         return { key, ok: true, image: result.data };
     } catch (error) {
-        await removePendingObject(key);
         console.error("Gallery finalize error:", error);
         return { key, ok: false, error: "Could not finalize this gallery image" };
     }

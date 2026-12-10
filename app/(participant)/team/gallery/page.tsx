@@ -1,19 +1,18 @@
+import { Suspense } from "react";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
-import { requireApprovedTeam } from "@/lib/auth/guards";
-import { listTeamGalleryImages } from "@/lib/data/gallery";
-import { TeamGalleryManagement } from "./_components/team-gallery-management";
+import { DashboardListSkeleton } from "@/components/dashboard-skeletons";
+import { TeamGalleryPageContent } from "./_components/team-gallery-page-content";
 
-export default async function TeamGalleryPage() {
-    const { team } = await requireApprovedTeam();
-    const images = await listTeamGalleryImages(team.id);
-
+export default function TeamGalleryPage() {
     return (
         <main className="space-y-8">
             <DashboardPageHeader
                 title="Gallery submissions"
-                description="Share images from your project for the public KBU gallery. Each image is reviewed separately."
+                description="Share memories from your team, your build, demos, and the moments in between. Each image is reviewed separately."
             />
-            <TeamGalleryManagement images={images} />
+            <Suspense fallback={<DashboardListSkeleton />}>
+                <TeamGalleryPageContent />
+            </Suspense>
         </main>
     );
 }

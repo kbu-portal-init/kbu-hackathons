@@ -53,7 +53,9 @@ export default async function Home() {
 
             {/* Final call to action section */}
             <HomeFinalCta locale={locale} />
-            <HomeGalleryFooter />
+            <Suspense fallback={null}>
+                <HomeGalleryFooter />
+            </Suspense>
         </main>
     );
 }

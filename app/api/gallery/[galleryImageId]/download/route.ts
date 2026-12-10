@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ gal
         headers: {
             "Content-Type": response.headers.get("content-type") ?? "image/webp",
             "Content-Disposition": `attachment; filename="kbu-gallery-${image.id}.webp"`,
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "no-store",
         },
     });
 }

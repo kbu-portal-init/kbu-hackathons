@@ -901,6 +901,7 @@ export const messages = {
                     "/team/participant-guide": "คู่มือผู้เข้าร่วม",
                     "/team/submit": "ส่งผลงาน",
                     "/team/settings": "การตั้งค่า",
+                    "/team/gallery": "แกลเลอรี",
                 },
                 management: {
                     "/panel": "ภาพรวม",
@@ -910,6 +911,7 @@ export const messages = {
                     "/panel/teams": "ทุกทีม",
                     "/panel/event": "กิจกรรม",
                     "/panel/settings": "การตั้งค่า",
+                    "/panel/gallery": "แกลเลอรี",
                 },
                 admin: {
                     "/admin": "ภาพรวม",
@@ -917,6 +919,7 @@ export const messages = {
                     "/admin/kickoff": "คิกออฟ",
                     "/admin/organizers": "ผู้จัดงาน",
                     "/admin/settings": "การตั้งค่า",
+                    "/admin/gallery": "แกลเลอรี",
                     "/panel": "แผงจัดการ",
                 },
             },

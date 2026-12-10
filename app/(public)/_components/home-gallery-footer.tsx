@@ -4,8 +4,12 @@ import { getLocale } from "@/lib/i18n/server";
 import { HomeGalleryFooterClient } from "./home-gallery-footer-client";
 
 export async function HomeGalleryFooter() {
-    const [settings, locale] = await Promise.all([getGallerySettings(), getLocale()]);
-    if (!settings?.isEnabled) return null;
+    try {
+        const [settings, locale] = await Promise.all([getGallerySettings(), getLocale()]);
+        if (!settings?.isEnabled) return null;
 
-    return <HomeGalleryFooterClient copy={getMessages(locale).home} />;
+        return <HomeGalleryFooterClient copy={getMessages(locale).home} />;
+    } catch {
+        return null;
+    }
 }

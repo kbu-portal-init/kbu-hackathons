@@ -26,6 +26,7 @@ type QueueItem = {
     previewUrl: string;
     status: QueueStatus;
     progress: number;
+    uploadedKey?: string;
     error?: string;
 };
 
@@ -212,10 +213,21 @@ export function GalleryDirectUpload({
         if (queued.length === 0) return;
 
         setIsBusy(true);
-        const prepared: PreparedUpload[] = [];
+        const reusable: PreparedUpload[] = queued
+            .filter((item) => item.uploadedKey)
+            .map((item) => ({
+                id: item.id,
+                file: item.source,
+                key: item.uploadedKey ?? "",
+                uploadUrl: "",
+                contentType: GALLERY_UPLOAD_CONTENT_TYPE,
+            }));
+        const prepared: PreparedUpload[] = [...reusable];
+        const uploaded: PreparedUpload[] = [...reusable];
+        const newItems = queued.filter((item) => !item.uploadedKey);
 
         await Promise.all(
-            queued.map(async (item) => {
+            newItems.map(async (item) => {
                 updateItem(item.id, { status: "optimizing", progress: 0, error: undefined });
                 try {
                     const optimized = await optimizeImage(item.source);
@@ -241,29 +253,36 @@ export function GalleryDirectUpload({
         }
 
         try {
-            const presignResponse = await fetch("/api/upload/presign", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    category,
-                    files: prepared.map((item) => ({
-                        contentType: item.file.type,
-                        size: item.file.size,
+            const needsUpload = prepared.filter((item) => !item.key);
+            const signedUploads: PreparedUpload[] = [];
+            if (needsUpload.length > 0) {
+                const presignResponse = await fetch("/api/upload/presign", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        category,
+                        files: needsUpload.map((item) => ({
+                            contentType: item.file.type,
+                            size: item.file.size,
+                        })),
+                    }),
+                });
+                const presignBody = (await presignResponse.json()) as Partial<PresignResponse> & { error?: string };
+                if (!presignResponse.ok || !presignBody.uploads || presignBody.uploads.length !== needsUpload.length) {
+                    throw new Error(presignBody.error || "Could not prepare the gallery uploads.");
+                }
+
+                signedUploads.push(
+                    ...needsUpload.map((item, index) => ({
+                        ...item,
+                        key: presignBody.uploads?.[index]?.key ?? "",
+                        uploadUrl: presignBody.uploads?.[index]?.uploadUrl ?? "",
+                        contentType: GALLERY_UPLOAD_CONTENT_TYPE,
                     })),
-                }),
-            });
-            const presignBody = (await presignResponse.json()) as Partial<PresignResponse> & { error?: string };
-            if (!presignResponse.ok || !presignBody.uploads || presignBody.uploads.length !== prepared.length) {
-                throw new Error(presignBody.error || "Could not prepare the gallery uploads.");
+                );
             }
 
-            const signedUploads = prepared.map((item, index) => ({
-                ...item,
-                key: presignBody.uploads?.[index]?.key ?? "",
-                uploadUrl: presignBody.uploads?.[index]?.uploadUrl ?? "",
-                contentType: GALLERY_UPLOAD_CONTENT_TYPE,
-            }));
-            const uploaded: PreparedUpload[] = [];
+            for (const item of reusable) updateItem(item.id, { status: "finalizing", progress: 100, error: undefined });
             let nextIndex = 0;
 
             const worker = async () => {
@@ -276,7 +295,7 @@ export function GalleryDirectUpload({
                     try {
                         await uploadToR2(upload, (progress) => updateItem(upload.id, { progress }));
                         uploaded.push(upload);
-                        updateItem(upload.id, { status: "finalizing", progress: 100 });
+                        updateItem(upload.id, { status: "finalizing", progress: 100, uploadedKey: upload.key });
                     } catch (error) {
                         updateItem(upload.id, {
                             status: "error",
@@ -309,7 +328,7 @@ export function GalleryDirectUpload({
                 if (!item) continue;
                 if (result.ok) {
                     succeeded += 1;
-                    updateItem(item.id, { status: "done", progress: 100 });
+                    updateItem(item.id, { status: "done", progress: 100, uploadedKey: undefined });
                 } else {
                     updateItem(item.id, { status: "error", error: result.error || "Could not save this image." });
                 }
@@ -324,7 +343,8 @@ export function GalleryDirectUpload({
             if (failed > 0) toast.error(`${failed} ${failed === 1 ? "image" : "images"} could not be saved.`);
         } catch (error) {
             const message = error instanceof Error ? error.message : "Gallery upload failed.";
-            for (const item of prepared) {
+            const affected = uploaded.length > 0 ? uploaded : prepared;
+            for (const item of affected) {
                 updateItem(item.id, { status: "error", error: message });
             }
             toast.error(message);

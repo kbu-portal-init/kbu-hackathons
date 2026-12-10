@@ -355,7 +355,7 @@ model GalleryImage {
   teamId          String?
   team            Team?             @relation(fields: [teamId], references: [id], onDelete: Restrict)
   imageUrl        String
-  imageKey        String
+  imageKey        String            @unique
   status          GalleryImageStatus @default(PENDING)
   submittedById   String
   submittedBy     User              @relation("GalleryImageSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
