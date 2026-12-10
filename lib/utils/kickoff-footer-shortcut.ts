@@ -4,7 +4,7 @@ type KeyboardTargetLike = {
     getAttribute?: (name: string) => string | null;
 };
 
-type KickoffFooterShortcutEvent = {
+type StageFooterShortcutEvent = {
     altKey: boolean;
     code: string;
     ctrlKey: boolean;
@@ -30,7 +30,7 @@ function isEditableTarget(target: unknown): boolean {
     );
 }
 
-export function isKickoffFooterShortcut(event: KickoffFooterShortcutEvent): boolean {
+export function isStageFooterShortcut(event: StageFooterShortcutEvent): boolean {
     return (
         event.key === "F8" &&
         event.code === "F8" &&
@@ -43,3 +43,5 @@ export function isKickoffFooterShortcut(event: KickoffFooterShortcutEvent): bool
         !isEditableTarget(event.target)
     );
 }
+
+export const isKickoffFooterShortcut = isStageFooterShortcut;

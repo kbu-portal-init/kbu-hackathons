@@ -195,6 +195,20 @@ model Team {
   @@map("team")
 }
 
+model Judge {
+  id           String   @id @default(cuid())
+  name         String
+  position     String
+  organization String
+  imageUrl     String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([sortOrder])
+  @@map("judge")
+}
+
 model PitchSession {
   id          String              @id @default(cuid())
   name        String              @default("Pitch Day 2")

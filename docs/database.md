@@ -76,6 +76,8 @@ pnpm db:seed:pitch-demo
 
 Fixtures have no login credentials, team logos, or member photos, so they exercise image fallbacks. Member addresses satisfy the required student domain but are synthetic and unverified; do not send notifications to them. Project links use `example.com` placeholders. Spin from `/panel/pitch-day` afterward to include these teams in the saved order.
 
+Judges are stored in the `judge` table with a name, position, organization, optional direct `imageUrl`, and presentation `sortOrder`. Organizer and administrator actions manage judge CRUD. Presentation teams are queried from approved, non-archived `Team` records with their existing logos and member profile images.
+
 - `DATABASE_URL` — the Prisma/PostgreSQL connection string.
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — used by the Docker database and the production Compose deployment.
 

@@ -103,6 +103,80 @@
     --kickoff-packet: #5eead4;
 }
 
+/* Kickoff presets stay inside the projected stage shell. They reuse the
+   semantic variables so controls and stage components follow one palette. */
+[data-kickoff-theme="midnight"] {
+    --background: #07141d;
+    --foreground: #e7f8fb;
+    --card: #102733;
+    --card-foreground: #e7f8fb;
+    --popover: #102733;
+    --popover-foreground: #e7f8fb;
+    --primary: #22d3ee;
+    --primary-foreground: #06202b;
+    --secondary: #163b4a;
+    --secondary-foreground: #b8edf4;
+    --muted: #12313d;
+    --muted-foreground: #9fc6ce;
+    --accent: #a3e635;
+    --accent-foreground: #122006;
+    --border: #b8edf4;
+    --input: #2a5260;
+    --ring: #22d3ee;
+    --success: #67e8f9;
+    --kickoff-node: #0ea5e9;
+    --kickoff-halo: #67e8f9;
+    --kickoff-packet: #a3e635;
+}
+
+[data-kickoff-theme="afterhours"] {
+    --background: #17131f;
+    --foreground: #f8f2ff;
+    --card: #282136;
+    --card-foreground: #f8f2ff;
+    --popover: #282136;
+    --popover-foreground: #f8f2ff;
+    --primary: #c084fc;
+    --primary-foreground: #21132f;
+    --secondary: #3b2b4f;
+    --secondary-foreground: #ead8ff;
+    --muted: #332540;
+    --muted-foreground: #c4afd8;
+    --accent: #facc15;
+    --accent-foreground: #302300;
+    --border: #ead8ff;
+    --input: #59456d;
+    --ring: #c084fc;
+    --success: #d8b4fe;
+    --kickoff-node: #a855f7;
+    --kickoff-halo: #d8b4fe;
+    --kickoff-packet: #facc15;
+}
+
+[data-kickoff-theme="victory"] {
+    --background: #fff8e7;
+    --foreground: #24160b;
+    --card: #ffefbd;
+    --card-foreground: #24160b;
+    --popover: #ffefbd;
+    --popover-foreground: #24160b;
+    --primary: #c2410c;
+    --primary-foreground: #fff8e7;
+    --secondary: #f7d58a;
+    --secondary-foreground: #24160b;
+    --muted: #f5e3b2;
+    --muted-foreground: #76562d;
+    --accent: #facc15;
+    --accent-foreground: #3b2400;
+    --border: #24160b;
+    --input: #d9b66e;
+    --ring: #c2410c;
+    --success: #15803d;
+    --kickoff-node: #ea580c;
+    --kickoff-halo: #f59e0b;
+    --kickoff-packet: #facc15;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -339,6 +413,45 @@
 @media (prefers-reduced-motion: reduce) {
     .faq-disclosure::details-content {
         transition: none;
+    }
+}
+
+@keyframes team-enter {
+    from {
+        opacity: 0;
+        transform: translateX(3rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes team-exit-left {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-3rem);
+    }
+}
+
+@keyframes team-exit-right {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(3rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-transition {
+        animation: none;
     }
 }
 
