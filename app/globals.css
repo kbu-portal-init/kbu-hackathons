@@ -203,6 +203,34 @@
     --gallery-accent: #a67327;
 }
 
+/* Winner previews use one fixed projection palette, independent of site theme. */
+[data-winner-preview] {
+    --background: #201713;
+    --foreground: #f7f4ee;
+    --card: #2a211b;
+    --card-foreground: #f7f4ee;
+    --primary: #fb923c;
+    --primary-foreground: #241a14;
+    --muted-foreground: #e0d5ca;
+    --accent: #ffd43b;
+    --accent-foreground: #241a14;
+    --border: #f7f4ee;
+    --winner-preview-scrim: linear-gradient(
+        90deg,
+        rgb(32 23 19 / 96%) 0%,
+        rgb(32 23 19 / 88%) 45%,
+        rgb(32 23 19 / 75%) 100%
+    );
+}
+
+[data-winner-preview="FIRST_RUNNER_UP"] {
+    --accent: #d5dce3;
+}
+
+[data-winner-preview="SECOND_RUNNER_UP"] {
+    --accent: #daa174;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);

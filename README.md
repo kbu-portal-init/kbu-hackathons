@@ -30,6 +30,8 @@ Pitch order saves are serialized, eligibility is revalidated server-side, and sa
 
 Winner records link to submitted projects and their teams; optional winner summaries and images act as presentation overrides. Empty summaries remain hidden on public winner cards and protected reveal screens.
 
+Protected winner previews use the KBU campus photo with a static charcoal overlay, a stacked event heading, and gold, silver, or bronze award badges. This fixed projection palette is scoped to the preview and its loading state.
+
 ## Getting started
 
 Requirements: Node.js 22+, pnpm 10.27+, and Docker.
