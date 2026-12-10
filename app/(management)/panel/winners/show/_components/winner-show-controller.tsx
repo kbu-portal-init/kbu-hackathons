@@ -3,7 +3,7 @@
 import { ExternalLink, Megaphone, Radio, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     finishWinnerShow,
     getWinnerShow,
@@ -12,7 +12,7 @@ import {
     revealWinnerShow,
 } from "@/actions/management/winner-show";
 import { Button } from "@/components/ui/button";
-import type { WinnerDTO, WinnerPlacement, WinnerShowDTO } from "@/lib/contracts/winners";
+import type { WinnerDTO, WinnerPlacement, WinnerShowDTO, WinnerShowEvent } from "@/lib/contracts/winners";
 import { useWinnerShowRealtime } from "@/lib/realtime/winner-show-client";
 
 const placements: Array<{ value: WinnerPlacement; label: string; emoji: string; slug: string }> = [
@@ -31,32 +31,47 @@ const phaseLabel = {
 export function WinnerShowController({ initialShow, winners }: { initialShow: WinnerShowDTO; winners: WinnerDTO[] }) {
     const router = useRouter();
     const [show, setShow] = useState(initialShow);
+    const showRef = useRef(initialShow);
     const [pending, setPending] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const winnerByPlacement = new Map(winners.map((winner) => [winner.placement, winner]));
+    const applyShow = useCallback((next: WinnerShowDTO | WinnerShowEvent) => {
+        const normalized: WinnerShowDTO = "id" in next ? next : { ...showRef.current, ...next };
+        if (normalized.revision <= showRef.current.revision) return false;
+
+        showRef.current = normalized;
+        setShow(normalized);
+        return true;
+    }, []);
 
     const { status } = useWinnerShowRealtime({
         channels: ["winner-show-2026"],
         events: ["winner-show.changed", "winner.changed"],
         onData: ({ event, data }) => {
             if (event === "winner-show.changed") {
-                setShow((current) => (data.revision > current.revision ? { ...current, ...data } : current));
+                applyShow(data);
                 return;
             } else router.refresh();
         },
     });
 
     useEffect(() => {
-        if (status === "connected") return;
-        const timer = window.setInterval(async () => {
-            const result = await getWinnerShow();
-            if (result.ok) {
-                setShow((current) => (result.data.revision > current.revision ? result.data : current));
-                router.refresh();
-            }
+        const timer = window.setInterval(() => {
+            void (async () => {
+                try {
+                    const result = await getWinnerShow();
+                    if (result.ok) applyShow(result.data);
+                } catch {
+                    // Realtime remains the primary transport; the next interval retries the database read.
+                }
+            })();
         }, 5_000);
         return () => window.clearInterval(timer);
-    }, [router, status]);
+    }, [applyShow]);
+
+    useEffect(() => {
+        applyShow(initialShow);
+    }, [applyShow, initialShow]);
 
     async function run(
         key: string,
@@ -66,7 +81,7 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
         setError(null);
         try {
             const result = await action();
-            if (result.ok && result.data) setShow(result.data);
+            if (result.ok && result.data) applyShow(result.data);
             if (!result.ok) setError(result.error?.message ?? "Could not update the reveal.");
         } catch {
             setError("Could not update the reveal.");

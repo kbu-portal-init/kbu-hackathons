@@ -157,18 +157,32 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
                                         />
                                     </div>
                                 )}
-                                <FileUpload
-                                    category="winner-image"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    currentFile={imageUrl}
-                                    onUploadComplete={(url) =>
-                                        setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
-                                    }
-                                    label="Upload winner image"
-                                    uploadHint="JPG, PNG, or WEBP"
-                                    inputId="winner-image-upload"
-                                    variant="detailed"
-                                />
+                                <div className="space-y-3">
+                                    <FileUpload
+                                        category="winner-image"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        currentFile={imageUrl}
+                                        onUploadComplete={(url) =>
+                                            setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
+                                        }
+                                        label="Upload winner image"
+                                        uploadHint="JPG, PNG, or WEBP"
+                                        inputId="winner-image-upload"
+                                        variant="detailed"
+                                    />
+                                    {imageUrl ? (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                setValue("imageUrl", "", { shouldDirty: true, shouldValidate: true })
+                                            }
+                                        >
+                                            Clear image override
+                                        </Button>
+                                    ) : null}
+                                </div>
                                 {errors.imageUrl && <FieldError errors={[errors.imageUrl]} />}
                             </Field>
                         </FieldGroup>

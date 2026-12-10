@@ -53,7 +53,7 @@ export function WinnerStageScreen({
     const applyShow = useCallback(
         (next: WinnerShowDTO | WinnerShowEvent) => {
             const normalized: WinnerShowDTO = "id" in next ? next : { ...showRef.current, ...next };
-            if (normalized.revision <= showRef.current.revision) return;
+            if (normalized.revision <= showRef.current.revision) return false;
 
             const previousPhase = showRef.current.phase;
 
@@ -67,11 +67,12 @@ export function WinnerStageScreen({
                 normalized.phase !== "FINISHED"
             ) {
                 router.replace(stagePathByPlacement[normalized.activePlacement]);
-                return;
+                return false;
             }
 
             if (normalized.phase === "REVEAL" && previousPhase !== "REVEAL") setCelebrating(true);
             router.refresh();
+            return true;
         },
         [placement, router],
     );
@@ -107,18 +108,19 @@ export function WinnerStageScreen({
     }, [initialShow]);
 
     useEffect(() => {
-        if (status === "connected") return;
-
-        const timer = window.setInterval(async () => {
-            const result = await getWinnerShowAction();
-            if (result.ok) {
-                applyShow(result.data);
-                router.refresh();
-            }
+        const timer = window.setInterval(() => {
+            void (async () => {
+                try {
+                    const result = await getWinnerShowAction();
+                    if (result.ok) applyShow(result.data);
+                } catch {
+                    // Realtime remains the primary transport; the next interval retries the database read.
+                }
+            })();
         }, 4_000);
 
         return () => window.clearInterval(timer);
-    }, [applyShow, router, status]);
+    }, [applyShow]);
 
     useEffect(() => {
         if (!celebrating) return;

@@ -1,12 +1,12 @@
 import { handle } from "@upstash/realtime";
 import { auth } from "@/lib/auth/config";
-import { winnerShowRealtime } from "@/lib/realtime/winner-show";
+import { WINNER_SHOW_CHANNEL, winnerShowRealtime } from "@/lib/realtime/winner-show";
 
 export const GET = winnerShowRealtime
     ? handle({
           realtime: winnerShowRealtime,
           middleware: async ({ request, channels }) => {
-              if (!channels.includes("winner-show-2026")) {
+              if (channels.length !== 1 || channels[0] !== WINNER_SHOW_CHANNEL) {
                   return new Response("Unknown realtime channel", { status: 403 });
               }
 

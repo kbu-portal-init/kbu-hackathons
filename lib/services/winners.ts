@@ -184,6 +184,7 @@ export async function publishWinner(input: WinnerIdInput, actorId: string): Prom
 export async function archiveWinner(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
     try {
         const result = await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM "winner" WHERE id = ${input.winnerId} FOR UPDATE`;
             const result = await tx.winner.updateMany({
                 where: { id: input.winnerId, status: "PUBLISHED" },
                 data: { status: "ARCHIVED", stageReadyAt: null, publishedAt: null },
@@ -291,8 +292,10 @@ export async function deleteWinner(input: WinnerIdInput, actorId: string): Promi
                 include: winnerWithSubmissionInclude,
             });
             if (!current) throw new Error("WINNER_NOT_FOUND");
-            if (current.status !== "DRAFT") throw new Error("WINNER_INVALID_TRANSITION");
-            await tx.winner.delete({ where: { id: current.id } });
+            const deleted = await tx.winner.deleteMany({
+                where: { id: current.id, status: "DRAFT" },
+            });
+            if (deleted.count === 0) throw await transitionError(tx, current.id);
             await tx.auditLog.create({
                 data: { actorId, action: "WINNER_DELETED", targetType: "Winner", targetId: current.id },
             });

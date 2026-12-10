@@ -2,7 +2,7 @@
 
 import { enUS } from "date-fns/locale";
 import { CalendarIcon, Clock } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,11 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
     const [time, setTime] = useState(defaultTime);
     const selectedDate = getLocalCalendarDate(date);
 
+    useEffect(() => {
+        setDate(defaultDate);
+        setTime(defaultTime);
+    }, [defaultDate, defaultTime]);
+
     return (
         <Controller
             name={name}
@@ -78,9 +83,9 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
                                         if (selected) {
                                             const selectedDateValue = toDateInputValue(selected);
                                             setDate(selectedDateValue);
-                                            if (time) {
-                                                field.onChange(combineDateTimeInTimeZone(selectedDateValue, time));
-                                            }
+                                            field.onChange(
+                                                time ? combineDateTimeInTimeZone(selectedDateValue, time) : undefined,
+                                            );
                                         }
                                     }}
                                 />
@@ -96,7 +101,7 @@ export function DateTimeField({ name, label, control, defaultDate, defaultTime }
                                         onChange={(e) => {
                                             const t = e.target.value;
                                             setTime(t);
-                                            if (t) field.onChange(combineDateTimeInTimeZone(date, t));
+                                            field.onChange(t ? combineDateTimeInTimeZone(date, t) : undefined);
                                         }}
                                         className="mt-2 h-8 text-xs"
                                     />

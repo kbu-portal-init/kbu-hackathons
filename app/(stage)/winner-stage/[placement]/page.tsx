@@ -30,7 +30,7 @@ export default function WinnerStagePage({ params }: { params: Promise<{ placemen
 
 async function WinnerStageContent({ slug }: { slug: string }) {
     await requireOrganizerOrAdmin();
-    const placement = placementBySlug[slug];
+    const placement = Object.hasOwn(placementBySlug, slug) ? placementBySlug[slug] : undefined;
     if (!placement) notFound();
 
     const [show, winner] = await Promise.all([getWinnerShow(), getStageReadyWinnerByPlacement(placement)]);

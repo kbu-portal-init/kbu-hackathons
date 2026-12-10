@@ -36,6 +36,12 @@ export async function transitionWinnerShow(
 
         const session = await prisma.$transaction(async (tx) => {
             if (activePlacement) {
+                await tx.$queryRaw`
+                    SELECT id
+                    FROM "winner"
+                    WHERE placement = ${activePlacement}
+                    FOR UPDATE
+                `;
                 const winner = await tx.winner.findUnique({
                     where: { placement: activePlacement },
                     select: { status: true, stageReadyAt: true },
@@ -80,13 +86,13 @@ export async function resetWinnerShowForPlacement(
     placement: WinnerPlacement,
     actorId: string,
 ) {
-    const current = await tx.winnerShowSession.findUnique({ where: { id: WINNER_SHOW_ID } });
-    if (!current || current.activePlacement !== placement) return null;
-
-    const updated = await tx.winnerShowSession.update({
-        where: { id: WINNER_SHOW_ID },
+    const result = await tx.winnerShowSession.updateMany({
+        where: { id: WINNER_SHOW_ID, activePlacement: placement },
         data: { phase: "IDLE", activePlacement: null, revision: { increment: 1 }, updatedById: actorId },
     });
+    if (result.count === 0) return null;
+
+    const updated = await tx.winnerShowSession.findUniqueOrThrow({ where: { id: WINNER_SHOW_ID } });
 
     await tx.auditLog.create({
         data: {
@@ -102,5 +108,10 @@ export async function resetWinnerShowForPlacement(
 }
 
 export async function readWinnerShow(): Promise<WinnerShowActionResult> {
-    return { ok: true, data: await getWinnerShow() };
+    try {
+        return { ok: true, data: await getWinnerShow() };
+    } catch (error) {
+        console.error("[winner-show] read failed", error);
+        return { ok: false, error: { code: "WINNER_SHOW_READ_FAILED", message: "Could not load the winner reveal." } };
+    }
 }

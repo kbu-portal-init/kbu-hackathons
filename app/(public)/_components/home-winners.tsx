@@ -4,6 +4,7 @@ import type { PublicWinnerDTO, WinnerPlacement } from "@/lib/contracts/winners";
 import { listPublicWinners } from "@/lib/data/winners";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { isOwnedR2PublicUrl } from "@/lib/r2";
 
 const placements: WinnerPlacement[] = ["FIRST_RUNNER_UP", "WINNER", "SECOND_RUNNER_UP"];
 
@@ -71,6 +72,7 @@ function WinnerCard({
                                 src={winner.imageUrl}
                                 alt={`${winner.teamName} project image`}
                                 fill
+                                unoptimized={!isOwnedR2PublicUrl(winner.imageUrl, "uploads")}
                                 className="object-cover"
                                 sizes="(max-width: 1024px) 100vw, 33vw"
                             />
@@ -85,10 +87,10 @@ function WinnerCard({
                         )}
                     </div>
                     <h3 className="mt-5 font-display text-2xl font-bold leading-tight sm:text-3xl">
-                        {winner.teamName}
+                        {winner.projectName}
                     </h3>
                     <p className="mt-1 font-display text-sm font-semibold opacity-75">
-                        {t.projectBy} {winner.projectName}
+                        {t.projectBy} {winner.teamName}
                     </p>
                     {winner.summary ? (
                         <p className="mt-4 line-clamp-4 text-sm leading-6 opacity-80">{winner.summary}</p>
@@ -115,9 +117,7 @@ export async function HomeWinners({ locale }: { locale: Locale }) {
 
     if (!result.revealAt && result.items.length === 0) return null;
 
-    const revealAt = result.revealAt ? new Date(result.revealAt).getTime() : null;
-    const revealed = revealAt === null || revealAt <= Date.now();
-    const showCelebration = revealed && result.items.length > 0;
+    const showCelebration = result.revealed && result.items.length > 0;
 
     return (
         <section className="border-b-2 border-border bg-primary text-primary-foreground">
@@ -141,7 +141,7 @@ export async function HomeWinners({ locale }: { locale: Locale }) {
                     )}
                 </div>
 
-                {!revealed ? (
+                {!result.revealed ? (
                     <div className="mt-8 border-2 border-primary-foreground/40 bg-primary-foreground/10 p-6 sm:p-8">
                         <p className="font-display text-sm font-bold uppercase tracking-widest">{t.winnersReveal}</p>
                         <time

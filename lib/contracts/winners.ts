@@ -78,7 +78,7 @@ export type PublicWinnerDTO = Omit<
     WinnerDTO,
     "createdById" | "status" | "stageReadyAt" | "submissionId" | "teamId" | "imageOverrideUrl"
 >;
-export type PublicWinnersData = { revealAt: string | null; items: PublicWinnerDTO[] };
+export type PublicWinnersData = { revealAt: string | null; revealed: boolean; items: PublicWinnerDTO[] };
 export type WinnerActionResult = ActionResult<WinnerDTO>;
 export type WinnerListActionResult = ListActionResult<WinnerDTO>;
 export type PublicWinnerListActionResult = ActionResult<PublicWinnersData>;

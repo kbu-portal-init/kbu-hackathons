@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { PosterPanel } from "@/components/poster-panel";
@@ -22,6 +22,10 @@ export function WinnerRevealSection({
     defaultTime: string;
 }) {
     const [enabled, setEnabled] = useState(configured);
+
+    useEffect(() => {
+        setEnabled(configured);
+    }, [configured]);
 
     return (
         <PosterPanel className="p-6 sm:col-span-2">

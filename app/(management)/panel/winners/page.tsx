@@ -43,6 +43,7 @@ async function WinnerContent({ page, pageSize, status }: WinnersQuery) {
             items={winnersResult.data.items}
             meta={winnersResult.data.meta}
             submissions={submissionsResult.data}
+            initialStatus={status}
         />
     );
 }

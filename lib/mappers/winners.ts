@@ -39,6 +39,8 @@ export function mapWinnerToPublicDTO(winner: WinnerWithSubmission): PublicWinner
         createdById: _createdById,
         status: _status,
         stageReadyAt: _stageReadyAt,
+        submissionId: _submissionId,
+        teamId: _teamId,
         imageOverrideUrl: _imageOverrideUrl,
         ...publicWinner
     } = mapWinnerToDTO(winner);

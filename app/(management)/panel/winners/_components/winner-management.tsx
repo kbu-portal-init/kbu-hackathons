@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -31,7 +31,12 @@ import { handleActionError } from "@/lib/utils/action-error";
 import { WinnerFormDialog } from "./winner-form-dialog";
 import { WinnerTable } from "./winner-table";
 
-type Props = { items: WinnerDTO[]; meta: PaginationMeta; submissions: WinnerSubmissionOptionDTO[] };
+type Props = {
+    items: WinnerDTO[];
+    meta: PaginationMeta;
+    submissions: WinnerSubmissionOptionDTO[];
+    initialStatus?: string;
+};
 const statusFilters = ["ALL", "DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 type StatusFilter = (typeof statusFilters)[number];
 const statusLabels: Record<StatusFilter, string> = {
@@ -41,9 +46,13 @@ const statusLabels: Record<StatusFilter, string> = {
     ARCHIVED: "Archived",
 };
 
-export function WinnerManagement({ items, meta, submissions }: Props) {
+function normalizeStatusFilter(value: string | undefined): StatusFilter {
+    return statusFilters.includes(value as StatusFilter) ? (value as StatusFilter) : "ALL";
+}
+
+export function WinnerManagement({ items, meta, submissions, initialStatus }: Props) {
     const router = useRouter();
-    const [filter, setFilter] = useState<StatusFilter>("ALL");
+    const [filter, setFilter] = useState<StatusFilter>(() => normalizeStatusFilter(initialStatus));
     const [isPending, startTransition] = useTransition();
     const [createOpen, setCreateOpen] = useState(false);
     const [editOpen, setEditOpen] = useState(false);
@@ -55,6 +64,10 @@ export function WinnerManagement({ items, meta, submissions }: Props) {
         resolver: zodResolver(updateWinnerSchema),
         defaultValues: { winnerId: "", placement: "WINNER", submissionId: "", summary: "", imageUrl: "" },
     });
+
+    useEffect(() => {
+        setFilter(normalizeStatusFilter(initialStatus));
+    }, [initialStatus]);
 
     const changeFilter = (next: StatusFilter) => {
         setFilter(next);
@@ -122,6 +135,13 @@ export function WinnerManagement({ items, meta, submissions }: Props) {
         }
     };
 
+    const runAction = (fn: typeof publishWinner, id: string, message: string) =>
+        new Promise<boolean>((resolve) => {
+            startTransition(async () => {
+                resolve(await action(fn, id, message));
+            });
+        });
+
     const pageHref = (page: number) => {
         const params = new URLSearchParams({ page: String(page), pageSize: String(meta.pageSize) });
         if (filter !== "ALL") params.set("status", filter);
@@ -152,15 +172,13 @@ export function WinnerManagement({ items, meta, submissions }: Props) {
                 isPending={isPending}
                 onEdit={edit}
                 onPublish={(id) => {
-                    startTransition(() => {
-                        void action(publishWinner, id, "Winner ready for reveal");
-                    });
+                    void runAction(publishWinner, id, "Winner ready for reveal");
                 }}
-                onPublishToHome={(id) => action(publishWinnerToHome, id, "Winner published to homepage")}
-                onUnpublishFromHome={(id) => action(unpublishWinnerFromHome, id, "Winner hidden from homepage")}
-                onArchive={(id) => action(archiveWinner, id, "Winner archived")}
-                onUnarchive={(id) => action(unarchiveWinner, id, "Winner ready for reveal")}
-                onDelete={(id) => action(deleteWinner, id, "Winner deleted")}
+                onPublishToHome={(id) => runAction(publishWinnerToHome, id, "Winner published to homepage")}
+                onUnpublishFromHome={(id) => runAction(unpublishWinnerFromHome, id, "Winner hidden from homepage")}
+                onArchive={(id) => runAction(archiveWinner, id, "Winner archived")}
+                onUnarchive={(id) => runAction(unarchiveWinner, id, "Winner ready for reveal")}
+                onDelete={(id) => runAction(deleteWinner, id, "Winner deleted")}
             />
             <PaginationFooter
                 page={meta.page}

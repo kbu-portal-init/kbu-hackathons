@@ -54,6 +54,7 @@ export async function getStageReadyWinnerByPlacement(placement: WinnerPlacement)
 
 export async function listPublicWinners(): Promise<{
     revealAt: string | null;
+    revealed: boolean;
     items: PublicWinnerDTO[];
 }> {
     const [settings, winners] = await Promise.all([
@@ -70,6 +71,7 @@ export async function listPublicWinners(): Promise<{
 
     return {
         revealAt,
+        revealed,
         items: revealed ? winners.map(mapWinnerToPublicDTO) : [],
     };
 }
