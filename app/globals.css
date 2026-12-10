@@ -203,7 +203,7 @@
     --gallery-accent: #a67327;
 }
 
-/* Winner previews use one fixed projection palette, independent of site theme. */
+/* Winner previews and the podium share a fixed, scoped projection palette. */
 [data-winner-preview] {
     --background: #201713;
     --foreground: #f7f4ee;
@@ -223,11 +223,13 @@
     );
 }
 
-[data-winner-preview="FIRST_RUNNER_UP"] {
+[data-winner-preview="FIRST_RUNNER_UP"],
+[data-winner-preview] [data-winner-placement="FIRST_RUNNER_UP"] {
     --accent: #d5dce3;
 }
 
-[data-winner-preview="SECOND_RUNNER_UP"] {
+[data-winner-preview="SECOND_RUNNER_UP"],
+[data-winner-preview] [data-winner-placement="SECOND_RUNNER_UP"] {
     --accent: #daa174;
 }
 
