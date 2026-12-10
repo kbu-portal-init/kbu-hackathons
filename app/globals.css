@@ -160,7 +160,7 @@
     --card-foreground: #24160b;
     --popover: #ffefbd;
     --popover-foreground: #24160b;
-    --primary: #c2410c;
+    --primary: #166534;
     --primary-foreground: #fff8e7;
     --secondary: #f7d58a;
     --secondary-foreground: #24160b;
@@ -170,10 +170,10 @@
     --accent-foreground: #3b2400;
     --border: #24160b;
     --input: #d9b66e;
-    --ring: #c2410c;
+    --ring: #166534;
     --success: #15803d;
-    --kickoff-node: #ea580c;
-    --kickoff-halo: #f59e0b;
+    --kickoff-node: #15803d;
+    --kickoff-halo: #facc15;
     --kickoff-packet: #facc15;
 }
 
