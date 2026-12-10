@@ -33,6 +33,10 @@ export const messages = {
             privacy: "Privacy",
             firstEverStage: "First-ever stage",
         },
+        stageAudio: {
+            kickoffBeat: "Kickoff beat",
+            spiritOfVictory: "Spirit of Victory",
+        },
         home: {
             registerTeam: "Register Your Team",
             latestAnnouncements: "Latest announcements",
@@ -687,6 +691,7 @@ export const messages = {
                 launch: "Launchpad",
                 midnight: "Midnight Circuit",
                 afterhours: "Afterhours Signal",
+                victory: "Spirit of Victory",
             },
             submissionCountdown: "Submission closes in",
             submissionClosed: "Submission closed",
@@ -724,6 +729,10 @@ export const messages = {
             helpLink: "ต้องการความช่วยเหลือ?",
             privacy: "ความเป็นส่วนตัว",
             firstEverStage: "เวทีแฮกกาธอนครั้งแรก",
+        },
+        stageAudio: {
+            kickoffBeat: "จังหวะเปิดงาน",
+            spiritOfVictory: "เพลงแห่งชัยชนะ",
         },
         home: {
             registerTeam: "สมัครทีมของคุณ",
@@ -1325,6 +1334,7 @@ export const messages = {
                 launch: "เริ่มต้น",
                 midnight: "วงจรยามคืน",
                 afterhours: "สัญญาณหลังเวลา",
+                victory: "พลังแห่งชัยชนะ",
             },
             submissionCountdown: "เหลือเวลาก่อนปิดรับผลงาน",
             submissionClosed: "ปิดรับผลงานแล้ว",

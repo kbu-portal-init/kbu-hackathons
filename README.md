@@ -16,7 +16,7 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 | Stage | `/first-ever`, `/pitch-day`, `/pitch-day/spin`, `/meet-the-judges`, `/meet-the-teams` | Public first-event display, plus authenticated organizers and administrators for fullscreen Pitch Day 2, judge, and approved-team presentations |
 | API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff` | Authentication and supporting application endpoints |
 
-The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal. Kickoff and Pitch Day are full-screen stage experiences; kickoff includes three selectable projection palettes paired with local stage audio, and their detailed interaction behavior is kept in the implementation and tests.
+The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal. Kickoff and Pitch Day are full-screen stage experiences; kickoff includes four selectable projection palettes paired with local stage audio. `/kickoff` and `/first-ever` keep their operator footers hidden until F8 reveals them; the first-ever footer provides mutually exclusive kickoff and victory music controls.
 
 The shared kickoff CTA, polling endpoint, and stage configuration follow the caching and access rules described in [Architecture](docs/architecture.md). The `/first-ever` route is a public full-screen display linked only from the public footer.
 

@@ -64,7 +64,7 @@ export function KickoffStage({
     const [pollFailed, setPollFailed] = useState(false);
     const [profilesVisible, setProfilesVisible] = useState(initialProfilesVisible);
     const [detailsVisible, setDetailsVisible] = useState(true);
-    const [footerVisible, setFooterVisible] = useState(true);
+    const [footerVisible, setFooterVisible] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const contentFetchRef = useRef(false);
     const contentFetchSequenceRef = useRef<number | null>(null);

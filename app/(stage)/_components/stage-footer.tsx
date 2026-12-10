@@ -25,6 +25,11 @@ type Props = {
     selectedThemeId?: string;
     onSelectTheme?: (themeId: string) => void;
     audioSrc?: string;
+    audioOptions?: ReadonlyArray<{
+        id: string;
+        label: string;
+        audioSrc: string;
+    }>;
 };
 
 const actionClassName =
@@ -43,6 +48,7 @@ export const StageFooter = memo(function StageFooter({
     selectedThemeId,
     onSelectTheme,
     audioSrc,
+    audioOptions,
 }: Props) {
     const t = getMessages(locale);
     const profileLabel = profilesVisible ? t.kickoff.hideTeamBubbles : t.kickoff.showTeamBubbles;
@@ -117,7 +123,20 @@ export const StageFooter = memo(function StageFooter({
                         })}
                     </fieldset>
                 )}
-                <StageMusicToggle audioSrc={audioSrc} locale={locale} />
+                {audioOptions?.length ? (
+                    audioOptions.map((option) => (
+                        <StageMusicToggle
+                            key={option.id}
+                            audioSrc={option.audioSrc}
+                            exclusiveGroup="stage-footer-audio"
+                            exclusiveId={option.id}
+                            label={option.label}
+                            locale={locale}
+                        />
+                    ))
+                ) : (
+                    <StageMusicToggle audioSrc={audioSrc} locale={locale} />
+                )}
                 <LanguageSwitcher
                     locale={locale}
                     className="border-primary-foreground/40 [&_button[aria-pressed=false]]:text-primary-foreground"

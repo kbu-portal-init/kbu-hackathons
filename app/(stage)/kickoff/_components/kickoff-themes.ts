@@ -16,6 +16,11 @@ export const kickoffThemes = [
         audioSrc: "/audio/atlasaudio-upbeat-corporate-636762.mp3",
         swatchClassName: "bg-violet-400",
     },
+    {
+        id: "victory",
+        audioSrc: "/audio/331music-spirit-of-victory-595019.mp3",
+        swatchClassName: "bg-amber-300",
+    },
 ] as const;
 
 export type KickoffThemeId = (typeof kickoffThemes)[number]["id"];

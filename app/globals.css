@@ -153,6 +153,30 @@
     --kickoff-packet: #facc15;
 }
 
+[data-kickoff-theme="victory"] {
+    --background: #fff8e7;
+    --foreground: #24160b;
+    --card: #ffefbd;
+    --card-foreground: #24160b;
+    --popover: #ffefbd;
+    --popover-foreground: #24160b;
+    --primary: #c2410c;
+    --primary-foreground: #fff8e7;
+    --secondary: #f7d58a;
+    --secondary-foreground: #24160b;
+    --muted: #f5e3b2;
+    --muted-foreground: #76562d;
+    --accent: #facc15;
+    --accent-foreground: #3b2400;
+    --border: #24160b;
+    --input: #d9b66e;
+    --ring: #c2410c;
+    --success: #15803d;
+    --kickoff-node: #ea580c;
+    --kickoff-halo: #f59e0b;
+    --kickoff-packet: #facc15;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
