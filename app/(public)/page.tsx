@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AboutContent } from "@/app/(public)/_components/about-content";
 import { HomeAnnouncements, HomeAnnouncementsSkeleton } from "@/app/(public)/_components/home-announcements";
 import { HomeFinalCta, HomeHero } from "@/app/(public)/_components/home-event";
+import { HomeWinners } from "@/app/(public)/_components/home-winners";
 import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 
@@ -12,6 +13,8 @@ export default async function Home() {
 
     return (
         <main className="bg-background">
+            <HomeWinners locale={locale} />
+
             {/* Hero section */}
             <HomeHero locale={locale} />
 

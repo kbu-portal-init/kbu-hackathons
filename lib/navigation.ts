@@ -6,9 +6,11 @@ import {
     Gavel,
     IdCard,
     LayoutDashboard,
+    MonitorPlay,
     Rocket,
     Settings,
     ShieldCheck,
+    Trophy,
     Upload,
     Users,
 } from "lucide-react";
@@ -32,6 +34,8 @@ export const participantDashboardLinks = [
 export const managementDashboardLinks = [
     { href: "/panel", label: "Overview", icon: LayoutDashboard },
     { href: "/panel/announcements", label: "Announcements", icon: Bell },
+    { href: "/panel/winners", label: "Winners", icon: Trophy },
+    { href: "/panel/winners/show", label: "Winner reveal", icon: MonitorPlay },
     { href: "/panel/notifications", label: "Notifications", icon: Bell },
     {
         href: "/panel/registrations",

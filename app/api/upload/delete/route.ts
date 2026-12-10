@@ -43,6 +43,11 @@ async function getUploadOwner(key: string) {
             return "announcements";
         }
 
+        if (key.startsWith("uploads/winners/")) {
+            await requireOrganizerOrAdmin();
+            return "winners";
+        }
+
         return (await requireApprovedTeam()).team.id;
     } catch {
         return null;

@@ -1,0 +1,1 @@
+ALTER TABLE "winner" ALTER COLUMN "summary" DROP NOT NULL;
