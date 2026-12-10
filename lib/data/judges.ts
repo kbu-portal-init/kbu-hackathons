@@ -10,9 +10,20 @@ export async function listJudges(): Promise<JudgeDTO[]> {
 }
 
 export async function listPresentationTeams(): Promise<PresentationTeamDTO[]> {
+    const orderedTeamIds = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT t.id
+        FROM "team" AS t
+        INNER JOIN "registration" AS r ON r."teamId" = t.id
+        LEFT JOIN "registration_review" AS rr
+            ON rr."registrationId" = r.id
+            AND rr.decision = 'APPROVED'
+        WHERE t."archivedAt" IS NULL
+          AND r.status = 'APPROVED'
+        GROUP BY t.id
+        ORDER BY MIN(rr."createdAt") ASC NULLS LAST, t.id ASC
+    `;
     const teams = await prisma.team.findMany({
-        where: { archivedAt: null, registration: { status: "APPROVED" } },
-        orderBy: { displayName: "asc" },
+        where: { id: { in: orderedTeamIds.map(({ id }) => id) } },
         select: {
             id: true,
             displayName: true,
@@ -20,6 +31,10 @@ export async function listPresentationTeams(): Promise<PresentationTeamDTO[]> {
             members: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true, imageUrl: true } },
         },
     });
+    const position = new Map(orderedTeamIds.map(({ id }, index) => [id, index]));
+    teams.sort(
+        (a, b) => (position.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (position.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    );
     return teams.map((team) => ({
         id: team.id,
         name: team.displayName,
