@@ -152,7 +152,7 @@ export function JudgePresentation({ judges }: { judges: JudgeDTO[] }) {
                         </span>
                     </div>
                     <div
-                        key={judge.id + "-" + motion}
+                        key={`${judge.id}-${motion}`}
                         className={
                             "grid gap-10 " +
                             (judge.imageUrl ? "md:grid-cols-[minmax(16rem,32%)_1fr]" : "md:grid-cols-1") +
@@ -200,7 +200,7 @@ export function JudgePresentation({ judges }: { judges: JudgeDTO[] }) {
                                 <button
                                     key={option.id}
                                     type="button"
-                                    aria-label={"Theme: " + option.label}
+                                    aria-label={`Theme: ${option.label}`}
                                     aria-pressed={theme === themeIndex}
                                     onClick={() => {
                                         setTheme(themeIndex);
@@ -215,7 +215,7 @@ export function JudgePresentation({ judges }: { judges: JudgeDTO[] }) {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        className={"size-3 border border-current " + option.swatch}
+                                        className={`size-3 border border-current ${option.swatch}`}
                                     />
                                 </button>
                             ))}
