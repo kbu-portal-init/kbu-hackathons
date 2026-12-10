@@ -2,6 +2,7 @@
 
 import { Rocket } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
 import type { KickoffStageDTO } from "@/lib/contracts/kickoff";
 import type { KickoffTeamProfileDTO } from "@/lib/contracts/teams";
 import type { Locale } from "@/lib/i18n/config";
@@ -9,9 +10,9 @@ import type { Messages } from "@/lib/i18n/messages";
 import { getKickoffCountdown } from "@/lib/utils/kickoff-countdown";
 import { isKickoffFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 import { StageFooter } from "../../_components/stage-footer";
-import { KickoffNetworkBackground } from "./kickoff-network-background";
 import { KickoffQuote } from "./kickoff-quote";
 import { KickoffTeamBubbles } from "./kickoff-team-bubbles";
+import { getKickoffTheme, KICKOFF_THEME_COOKIE, type KickoffThemeId, kickoffThemes } from "./kickoff-themes";
 
 type Props = {
     initialStage: KickoffStageDTO | null;
@@ -21,6 +22,7 @@ type Props = {
     profilesEnabled: boolean;
     teamProfiles: KickoffTeamProfileDTO[];
     animationSeed: string;
+    initialTheme: KickoffThemeId;
     t: Messages["kickoff"];
 };
 
@@ -53,20 +55,30 @@ export function KickoffStage({
     profilesEnabled,
     teamProfiles,
     animationSeed,
+    initialTheme,
     t,
 }: Props) {
     const [stage, setStage] = useState<KickoffStageDTO | null>(initialStage);
+    const [themeId, setThemeId] = useState<KickoffThemeId>(initialTheme);
     const [now, setNow] = useState<number | null>(null);
     const [pollFailed, setPollFailed] = useState(false);
     const [profilesVisible, setProfilesVisible] = useState(initialProfilesVisible);
     const [detailsVisible, setDetailsVisible] = useState(true);
-    const [footerVisible, setFooterVisible] = useState(true);
+    const [footerVisible, setFooterVisible] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const contentFetchRef = useRef(false);
     const contentFetchSequenceRef = useRef<number | null>(null);
     const pollFailuresRef = useRef(0);
     const stageRequestSequenceRef = useRef(0);
     const lastAcceptedSequenceRef = useRef(0);
+
+    useEffect(() => {
+        const themeElement = containerRef.current?.closest<HTMLElement>("[data-kickoff-theme]");
+        if (!themeElement) return;
+        themeElement.dataset.kickoffTheme = themeId;
+        // biome-ignore lint/suspicious/noDocumentCookie: This kickoff-only preference must be available to the next server render.
+        document.cookie = `${KICKOFF_THEME_COOKIE}=${themeId}; path=/kickoff; max-age=31536000; samesite=lax`;
+    }, [themeId]);
 
     // Local tick: drives the countdown and the exact reveal transition.
     useEffect(() => {
@@ -196,6 +208,9 @@ export function KickoffStage({
         if (targets.length === 0) return;
         const contentTargets = containerRef.current?.querySelectorAll<HTMLElement>("[data-content-reveal]") ?? [];
         const detailsTargets = containerRef.current?.querySelectorAll<HTMLElement>("[data-details-reveal]") ?? [];
+        // Only a full view swap should hide every reveal target. Partial updates
+        // animate their own nodes so persistent title and status text stay visible.
+        const shouldArm = viewChanged;
         const entranceTargets = viewChanged
             ? targets
             : contentChanged
@@ -213,7 +228,7 @@ export function KickoffStage({
 
         let killed = false;
         let cleanup = () => {};
-        root.classList.add("fx-armed");
+        if (shouldArm) root.classList.add("fx-armed");
 
         import("gsap")
             .then(({ gsap }) => {
@@ -226,14 +241,14 @@ export function KickoffStage({
                 cleanup = () => gsap.killTweensOf(targets);
             })
             .catch(() => {
-                root.classList.remove("fx-armed");
+                if (shouldArm) root.classList.remove("fx-armed");
                 for (const target of targets) target.style.opacity = "1";
             });
 
         return () => {
             killed = true;
             cleanup();
-            root.classList.remove("fx-armed");
+            if (shouldArm) root.classList.remove("fx-armed");
         };
     }, [view, contentSignature, detailsVisible]);
 
@@ -255,6 +270,18 @@ export function KickoffStage({
     const toggleDetails = useCallback(() => {
         setDetailsVisible((visible) => !visible);
     }, []);
+
+    const selectTheme = useCallback((nextThemeId: string) => {
+        if (kickoffThemes.some((theme) => theme.id === nextThemeId)) {
+            setThemeId(nextThemeId as KickoffThemeId);
+        }
+    }, []);
+    const themeOptions = kickoffThemes.map((theme) => ({
+        id: theme.id,
+        label: t.themes[theme.id],
+        swatchClassName: theme.swatchClassName,
+    }));
+    const activeTheme = getKickoffTheme(themeId);
 
     return (
         <>
@@ -378,6 +405,10 @@ export function KickoffStage({
                 detailsEnabled={revealed && hasSupportingContent}
                 detailsVisible={detailsVisible}
                 onToggleDetails={toggleDetails}
+                themeOptions={themeOptions}
+                selectedThemeId={themeId}
+                onSelectTheme={selectTheme}
+                audioSrc={activeTheme.audioSrc}
             />
         </>
     );
