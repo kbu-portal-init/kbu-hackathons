@@ -13,10 +13,10 @@ export default async function Home() {
 
     return (
         <main className="bg-background">
+            <HomeWinners locale={locale} />
+
             {/* Hero section */}
             <HomeHero locale={locale} />
-
-            <HomeWinners locale={locale} />
 
             {/* About section & Need help section & FAQ section */}
             <section className="border-b-2 border-border bg-secondary">

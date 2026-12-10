@@ -6,14 +6,18 @@ import type {
     PublicWinnerListActionResult,
     WinnerActionResult,
     WinnerListActionResult,
+    WinnerSubmissionOptionsActionResult,
 } from "@/lib/contracts/winners";
 import { CreateWinnerInputSchema, ListWinnerSchema, updateWinnerSchema, winnerIdSchema } from "@/lib/contracts/winners";
-import { listPublicWinners, listWinners } from "@/lib/data/winners";
+import { listPublicWinners, listWinnerSubmissionOptions, listWinners } from "@/lib/data/winners";
 import {
     archiveWinner as archiveWinnerService,
     createWinner as createWinnerService,
     deleteWinner as deleteWinnerService,
     publishWinner as publishWinnerService,
+    publishWinnerToHome as publishWinnerToHomeService,
+    unarchiveWinner as unarchiveWinnerService,
+    unpublishWinnerFromHome as unpublishWinnerFromHomeService,
     updateWinner as updateWinnerService,
 } from "@/lib/services/winners";
 import { toFieldErrors } from "@/lib/validation/zod";
@@ -86,8 +90,17 @@ async function withId(
 export async function publishWinner(input: unknown) {
     return withId(input, publishWinnerService);
 }
+export async function publishWinnerToHome(input: unknown) {
+    return withId(input, publishWinnerToHomeService);
+}
+export async function unpublishWinnerFromHome(input: unknown) {
+    return withId(input, unpublishWinnerFromHomeService);
+}
 export async function archiveWinner(input: unknown) {
     return withId(input, archiveWinnerService);
+}
+export async function unarchiveWinner(input: unknown) {
+    return withId(input, unarchiveWinnerService);
 }
 export async function deleteWinner(input: unknown) {
     return withId(input, deleteWinnerService);
@@ -99,5 +112,18 @@ export async function listPublishedWinners(): Promise<PublicWinnerListActionResu
     } catch (error) {
         console.error("[winners] public list failed", error);
         return { ok: false, error: { code: "WINNER_LIST_FAILED", message: "Failed to load winners." } };
+    }
+}
+
+export async function listWinnerSubmissionOptionsAction(): Promise<WinnerSubmissionOptionsActionResult> {
+    await requireOrganizerOrAdmin();
+    try {
+        return { ok: true, data: await listWinnerSubmissionOptions() };
+    } catch (error) {
+        console.error("[winners] submission options failed", error);
+        return {
+            ok: false,
+            error: { code: "WINNER_SUBMISSIONS_FAILED", message: "Failed to load submitted projects." },
+        };
     }
 }

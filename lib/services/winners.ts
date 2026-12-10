@@ -1,10 +1,19 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
-import type { CreateWinnerInput, UpdateWinnerInput, WinnerActionResult, WinnerIdInput } from "@/lib/contracts/winners";
-import { mapWinnerToDTO } from "@/lib/mappers/winners";
+import type {
+    CreateWinnerInput,
+    UpdateWinnerInput,
+    WinnerActionResult,
+    WinnerIdInput,
+    WinnerPlacement,
+} from "@/lib/contracts/winners";
+import { mapWinnerShowToEvent } from "@/lib/mappers/winner-show";
+import { mapWinnerToDTO, winnerWithSubmissionInclude } from "@/lib/mappers/winners";
 import prisma from "@/lib/prisma";
 import { isOwnedR2PublicUrl } from "@/lib/r2";
+import { publishWinnerChangedEvent, publishWinnerShowEvent } from "@/lib/realtime/winner-show";
+import { resetWinnerShowForPlacement } from "@/lib/services/winner-show";
 
 function winnerError(error: unknown, fallbackCode: string, fallbackMessage: string) {
     if (error instanceof Error) {
@@ -15,6 +24,10 @@ function winnerError(error: unknown, fallbackCode: string, fallbackMessage: stri
                 return { code: error.message, message: "Invalid winner status transition" };
             case "WINNER_PLACEMENT_TAKEN":
                 return { code: error.message, message: "That placement already has a winner." };
+            case "WINNER_SUBMISSION_NOT_ELIGIBLE":
+                return { code: error.message, message: "Choose a submitted team project." };
+            case "WINNER_SUBMISSION_TAKEN":
+                return { code: error.message, message: "That team project is already assigned to a winner." };
             case "INVALID_WINNER_IMAGE":
                 return { code: error.message, message: "Invalid winner image." };
         }
@@ -33,17 +46,41 @@ function validateImage(imageUrl: string | undefined) {
     }
 }
 
+function uniquePlacements(placements: WinnerPlacement[]) {
+    return [...new Set(placements)];
+}
+
+async function ensureEligibleSubmission(tx: Prisma.TransactionClient, submissionId: string) {
+    const submission = await tx.submission.findUnique({
+        where: { id: submissionId },
+        select: { status: true, team: { select: { archivedAt: true } } },
+    });
+    if (submission?.status !== "SUBMITTED" || submission.team.archivedAt !== null) {
+        throw new Error("WINNER_SUBMISSION_NOT_ELIGIBLE");
+    }
+}
+
+async function getWinnerWithSubmission(tx: Prisma.TransactionClient, winnerId: string) {
+    return tx.winner.findUniqueOrThrow({ where: { id: winnerId }, include: winnerWithSubmissionInclude });
+}
+
+function mapConstraintError(error: unknown) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") return error;
+    const target = String(error.meta?.target ?? "");
+    return new Error(target.includes("submissionId") ? "WINNER_SUBMISSION_TAKEN" : "WINNER_PLACEMENT_TAKEN");
+}
+
 export async function createWinner(input: CreateWinnerInput, actorId: string): Promise<WinnerActionResult> {
     try {
         validateImage(input.imageUrl);
         const winner = await prisma.$transaction(async (tx) => {
             try {
+                await ensureEligibleSubmission(tx, input.submissionId);
                 const created = await tx.winner.create({
                     data: {
                         placement: input.placement,
-                        teamName: input.teamName,
-                        projectName: input.projectName,
-                        summary: input.summary,
+                        submissionId: input.submissionId,
+                        summary: input.summary || null,
                         imageUrl: input.imageUrl || null,
                         createdById: actorId,
                     },
@@ -54,17 +91,15 @@ export async function createWinner(input: CreateWinnerInput, actorId: string): P
                         action: "WINNER_CREATED",
                         targetType: "Winner",
                         targetId: created.id,
-                        details: { placement: created.placement, teamName: created.teamName },
+                        details: { placement: created.placement, submissionId: created.submissionId },
                     },
                 });
-                return created;
+                return getWinnerWithSubmission(tx, created.id);
             } catch (error) {
-                if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-                    throw new Error("WINNER_PLACEMENT_TAKEN");
-                }
-                throw error;
+                throw mapConstraintError(error);
             }
         });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
         return { ok: true, data: mapWinnerToDTO(winner) };
     } catch (error) {
         return { ok: false, error: winnerError(error, "WINNER_CREATION_FAILED", "Failed to create winner.") };
@@ -74,17 +109,19 @@ export async function createWinner(input: CreateWinnerInput, actorId: string): P
 export async function updateWinner(input: UpdateWinnerInput, actorId: string): Promise<WinnerActionResult> {
     try {
         validateImage(input.imageUrl);
-        const winner = await prisma.$transaction(async (tx) => {
+        const result = await prisma.$transaction(async (tx) => {
             const current = await tx.winner.findUnique({ where: { id: input.winnerId } });
             if (!current) throw new Error("WINNER_NOT_FOUND");
             try {
+                if (input.submissionId !== undefined && input.submissionId !== current.submissionId) {
+                    await ensureEligibleSubmission(tx, input.submissionId);
+                }
                 const updated = await tx.winner.update({
                     where: { id: input.winnerId },
                     data: {
                         ...(input.placement !== undefined ? { placement: input.placement } : {}),
-                        ...(input.teamName !== undefined ? { teamName: input.teamName } : {}),
-                        ...(input.projectName !== undefined ? { projectName: input.projectName } : {}),
-                        ...(input.summary !== undefined ? { summary: input.summary } : {}),
+                        ...(input.submissionId !== undefined ? { submissionId: input.submissionId } : {}),
+                        ...(input.summary !== undefined ? { summary: input.summary || null } : {}),
                         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl || null } : {}),
                     },
                 });
@@ -94,18 +131,25 @@ export async function updateWinner(input: UpdateWinnerInput, actorId: string): P
                         action: "WINNER_UPDATED",
                         targetType: "Winner",
                         targetId: updated.id,
-                        details: { placement: updated.placement, teamName: updated.teamName },
+                        details: { placement: updated.placement, submissionId: updated.submissionId },
                     },
                 });
-                return updated;
+                const show =
+                    current.placement !== updated.placement
+                        ? await resetWinnerShowForPlacement(tx, current.placement as WinnerPlacement, actorId)
+                        : null;
+                return {
+                    winner: await getWinnerWithSubmission(tx, updated.id),
+                    show,
+                    placements: uniquePlacements([current.placement, updated.placement]),
+                };
             } catch (error) {
-                if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-                    throw new Error("WINNER_PLACEMENT_TAKEN");
-                }
-                throw error;
+                throw mapConstraintError(error);
             }
         });
-        return { ok: true, data: mapWinnerToDTO(winner) };
+        if (result.show) await publishWinnerShowEvent(mapWinnerShowToEvent(result.show));
+        await publishWinnerChangedEvent({ placements: result.placements });
+        return { ok: true, data: mapWinnerToDTO(result.winner) };
     } catch (error) {
         return { ok: false, error: winnerError(error, "WINNER_UPDATE_FAILED", "Failed to update winner.") };
     }
@@ -121,15 +165,16 @@ export async function publishWinner(input: WinnerIdInput, actorId: string): Prom
         const winner = await prisma.$transaction(async (tx) => {
             const result = await tx.winner.updateMany({
                 where: { id: input.winnerId, status: "DRAFT" },
-                data: { status: "PUBLISHED", publishedAt: new Date() },
+                data: { status: "PUBLISHED", stageReadyAt: new Date() },
             });
             if (result.count === 0) throw await transitionError(tx, input.winnerId);
-            const published = await tx.winner.findUniqueOrThrow({ where: { id: input.winnerId } });
+            const published = await getWinnerWithSubmission(tx, input.winnerId);
             await tx.auditLog.create({
-                data: { actorId, action: "WINNER_PUBLISHED", targetType: "Winner", targetId: published.id },
+                data: { actorId, action: "WINNER_STAGE_READY", targetType: "Winner", targetId: published.id },
             });
             return published;
         });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
         return { ok: true, data: mapWinnerToDTO(winner) };
     } catch (error) {
         return { ok: false, error: winnerError(error, "WINNER_PUBLISH_FAILED", "Failed to publish winner.") };
@@ -138,28 +183,113 @@ export async function publishWinner(input: WinnerIdInput, actorId: string): Prom
 
 export async function archiveWinner(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
     try {
-        const winner = await prisma.$transaction(async (tx) => {
+        const result = await prisma.$transaction(async (tx) => {
             const result = await tx.winner.updateMany({
                 where: { id: input.winnerId, status: "PUBLISHED" },
-                data: { status: "ARCHIVED" },
+                data: { status: "ARCHIVED", stageReadyAt: null, publishedAt: null },
             });
             if (result.count === 0) throw await transitionError(tx, input.winnerId);
-            const archived = await tx.winner.findUniqueOrThrow({ where: { id: input.winnerId } });
+            const archived = await getWinnerWithSubmission(tx, input.winnerId);
             await tx.auditLog.create({
                 data: { actorId, action: "WINNER_ARCHIVED", targetType: "Winner", targetId: archived.id },
             });
-            return archived;
+            const show = await resetWinnerShowForPlacement(tx, archived.placement as WinnerPlacement, actorId);
+            return { winner: archived, show };
         });
-        return { ok: true, data: mapWinnerToDTO(winner) };
+        if (result.show) await publishWinnerShowEvent(mapWinnerShowToEvent(result.show));
+        await publishWinnerChangedEvent({ placements: [result.winner.placement as WinnerPlacement] });
+        return { ok: true, data: mapWinnerToDTO(result.winner) };
     } catch (error) {
         return { ok: false, error: winnerError(error, "WINNER_ARCHIVE_FAILED", "Failed to archive winner.") };
+    }
+}
+
+export async function unarchiveWinner(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
+    try {
+        const winner = await prisma.$transaction(async (tx) => {
+            const result = await tx.winner.updateMany({
+                where: { id: input.winnerId, status: "ARCHIVED" },
+                data: { status: "PUBLISHED", stageReadyAt: new Date(), publishedAt: null },
+            });
+            if (result.count === 0) throw await transitionError(tx, input.winnerId);
+            const published = await getWinnerWithSubmission(tx, input.winnerId);
+            await tx.auditLog.create({
+                data: { actorId, action: "WINNER_STAGE_READY", targetType: "Winner", targetId: published.id },
+            });
+            return published;
+        });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
+        return { ok: true, data: mapWinnerToDTO(winner) };
+    } catch (error) {
+        return { ok: false, error: winnerError(error, "WINNER_UNARCHIVE_FAILED", "Failed to unarchive winner.") };
+    }
+}
+
+export async function publishWinnerToHome(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
+    try {
+        const winner = await prisma.$transaction(async (tx) => {
+            const result = await tx.winner.updateMany({
+                where: { id: input.winnerId, status: "PUBLISHED", stageReadyAt: { not: null }, publishedAt: null },
+                data: { publishedAt: new Date() },
+            });
+            if (result.count === 0) throw await transitionError(tx, input.winnerId);
+            const published = await getWinnerWithSubmission(tx, input.winnerId);
+            await tx.auditLog.create({
+                data: {
+                    actorId,
+                    action: "WINNER_HOME_PUBLISHED",
+                    targetType: "Winner",
+                    targetId: published.id,
+                },
+            });
+            return published;
+        });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
+        return { ok: true, data: mapWinnerToDTO(winner) };
+    } catch (error) {
+        return {
+            ok: false,
+            error: winnerError(error, "WINNER_HOME_PUBLISH_FAILED", "Failed to publish winner to the homepage."),
+        };
+    }
+}
+
+export async function unpublishWinnerFromHome(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
+    try {
+        const winner = await prisma.$transaction(async (tx) => {
+            const result = await tx.winner.updateMany({
+                where: { id: input.winnerId, status: "PUBLISHED", publishedAt: { not: null } },
+                data: { publishedAt: null },
+            });
+            if (result.count === 0) throw await transitionError(tx, input.winnerId);
+            const unpublished = await getWinnerWithSubmission(tx, input.winnerId);
+            await tx.auditLog.create({
+                data: {
+                    actorId,
+                    action: "WINNER_HOME_UNPUBLISHED",
+                    targetType: "Winner",
+                    targetId: unpublished.id,
+                },
+            });
+            return unpublished;
+        });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
+        return { ok: true, data: mapWinnerToDTO(winner) };
+    } catch (error) {
+        return {
+            ok: false,
+            error: winnerError(error, "WINNER_HOME_UNPUBLISH_FAILED", "Failed to hide winner from the homepage."),
+        };
     }
 }
 
 export async function deleteWinner(input: WinnerIdInput, actorId: string): Promise<WinnerActionResult> {
     try {
         const winner = await prisma.$transaction(async (tx) => {
-            const current = await tx.winner.findUnique({ where: { id: input.winnerId } });
+            const current = await tx.winner.findUnique({
+                where: { id: input.winnerId },
+                include: winnerWithSubmissionInclude,
+            });
             if (!current) throw new Error("WINNER_NOT_FOUND");
             if (current.status !== "DRAFT") throw new Error("WINNER_INVALID_TRANSITION");
             await tx.winner.delete({ where: { id: current.id } });
@@ -168,6 +298,7 @@ export async function deleteWinner(input: WinnerIdInput, actorId: string): Promi
             });
             return current;
         });
+        await publishWinnerChangedEvent({ placements: [winner.placement as WinnerPlacement] });
         return { ok: true, data: mapWinnerToDTO(winner) };
     } catch (error) {
         return { ok: false, error: winnerError(error, "WINNER_DELETE_FAILED", "Failed to delete winner.") };

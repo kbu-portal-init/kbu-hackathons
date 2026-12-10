@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { listWinnersAction } from "@/actions/management/winners";
+import { listWinnerSubmissionOptionsAction, listWinnersAction } from "@/actions/management/winners";
 import { DashboardPageHeader } from "@/components/dashboard-page-header";
 import { DashboardListSkeleton } from "@/components/dashboard-skeletons";
 import { WinnerManagement } from "./_components/winner-management";
@@ -11,7 +12,15 @@ export default function PanelWinnersPage({ searchParams }: { searchParams: Promi
         <main className="space-y-8">
             <DashboardPageHeader
                 title="Winners"
-                description="Create, publish, and manage the public winner showcase."
+                description="Prepare winners for the protected reveal and publish them to the homepage when ready."
+                actions={
+                    <Link
+                        href="/panel/winners/show"
+                        className="inline-flex min-h-12 items-center justify-center border-2 border-border bg-accent px-6 font-display text-base font-semibold text-accent-foreground transition-colors hover:bg-foreground hover:text-background"
+                    >
+                        Open reveal controller
+                    </Link>
+                }
             />
             <Suspense fallback={<DashboardListSkeleton />}>
                 {searchParams.then(({ page, pageSize, status }) => (
@@ -23,7 +32,17 @@ export default function PanelWinnersPage({ searchParams }: { searchParams: Promi
 }
 
 async function WinnerContent({ page, pageSize, status }: WinnersQuery) {
-    const result = await listWinnersAction({ page: page ?? "1", pageSize: pageSize ?? "10", status });
-    if (!result.ok) throw new Error(result.error.message);
-    return <WinnerManagement items={result.data.items} meta={result.data.meta} />;
+    const [winnersResult, submissionsResult] = await Promise.all([
+        listWinnersAction({ page: page ?? "1", pageSize: pageSize ?? "10", status }),
+        listWinnerSubmissionOptionsAction(),
+    ]);
+    if (!winnersResult.ok) throw new Error(winnersResult.error.message);
+    if (!submissionsResult.ok) throw new Error(submissionsResult.error.message);
+    return (
+        <WinnerManagement
+            items={winnersResult.data.items}
+            meta={winnersResult.data.meta}
+            submissions={submissionsResult.data}
+        />
+    );
 }

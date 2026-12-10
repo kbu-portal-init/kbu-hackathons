@@ -1,7 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 
@@ -9,10 +9,16 @@ export function StageMusicToggle({
     locale,
     volume = 1,
     className,
+    src = "/audio/kickoff-beat.mp3",
+    showLabel = false,
+    keyboardShortcut,
 }: {
     locale: Locale;
     volume?: number;
     className?: string;
+    src?: string;
+    showLabel?: boolean;
+    keyboardShortcut?: string;
 }) {
     const t = getMessages(locale).common;
     const audioRef = useRef<HTMLAudioElement>(null);
@@ -26,7 +32,7 @@ export function StageMusicToggle({
         return () => audio.pause();
     }, [volume]);
 
-    async function toggle() {
+    const toggle = useCallback(async () => {
         const audio = audioRef.current;
         if (!audio || pending) return;
 
@@ -45,14 +51,27 @@ export function StageMusicToggle({
         } finally {
             setPending(false);
         }
-    }
+    }, [pending, playing]);
+
+    useEffect(() => {
+        if (!keyboardShortcut) return;
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key !== keyboardShortcut) return;
+            event.preventDefault();
+            void toggle();
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [keyboardShortcut, toggle]);
 
     return (
         <>
             {/* biome-ignore lint/a11y/useMediaCaption: decorative background music, no speech content */}
             <audio
                 ref={audioRef}
-                src="/audio/kickoff-beat.mp3"
+                src={src}
                 loop
                 preload="none"
                 onPause={() => setPlaying(false)}
@@ -62,7 +81,9 @@ export function StageMusicToggle({
                 type="button"
                 disabled={pending}
                 aria-pressed={playing}
+                aria-keyshortcuts={keyboardShortcut}
                 aria-label={playing ? t.musicOn : t.musicOff}
+                title={playing ? t.musicOn : t.musicOff}
                 onClick={() => void toggle()}
                 className={
                     className ??
@@ -74,7 +95,9 @@ export function StageMusicToggle({
                 ) : (
                     <VolumeX aria-hidden="true" className="size-4" />
                 )}
-                <span className="sr-only sm:not-sr-only">{playing ? t.musicOn : t.musicOff}</span>
+                <span className={showLabel ? undefined : "sr-only sm:not-sr-only"}>
+                    {playing ? t.musicOn : t.musicOff}
+                </span>
             </button>
         </>
     );

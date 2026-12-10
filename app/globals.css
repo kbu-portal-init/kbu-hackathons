@@ -353,6 +353,69 @@ body {
     font-family: var(--font-sans);
 }
 
+@keyframes winner-celebration {
+    0% {
+        opacity: 0;
+        transform: translateY(8px) rotate(-8deg) scale(0.78);
+    }
+    65% {
+        transform: translateY(-2px) rotate(3deg) scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .winner-celebration {
+        animation: winner-celebration 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+}
+
+@keyframes stage-reveal-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(18px);
+    }
+    55% {
+        transform: scale(1.015) translateY(-3px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage-reveal-pop {
+        animation: stage-reveal-pop 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+}
+
+@keyframes stage-wave-letter {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    22% {
+        transform: translateY(-0.14em) rotate(-3deg);
+    }
+    44% {
+        transform: translateY(0.04em) rotate(2deg);
+    }
+    66% {
+        transform: translateY(-0.06em) rotate(-1deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage-wave-letter {
+        animation: stage-wave-letter 1.8s ease-in-out infinite;
+        transform-origin: 50% 100%;
+    }
+}
+
 code,
 pre,
 kbd,

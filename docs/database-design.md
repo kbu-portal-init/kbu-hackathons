@@ -16,7 +16,8 @@ Status: design reference. `prisma/schema.prisma` is the active schema. This docu
 | --- | --- |
 | User, Account, Session, Verification | Better Auth identities, credentials, sessions and tokens. |
 | EventSettings | Single event title, description, venue, image URLs, promo URL, registration window, event dates, submission opening/deadline, optional winner reveal time, per-program team capacity (`maxThaiTeams`, `maxInternationalTeams`; their sum is the total capacity), and roster limits. |
-| Winner | Structured public result with a unique placement (1st Runner-Up, Winner, or 2nd Runner-Up), team/project copy, optional image, publication status, and audit creator. |
+| Winner | Structured result linked to one submitted `Submission` (and its `Team`), with a unique placement (1st Runner-Up, Winner, or 2nd Runner-Up), optional nullable presentation summary/image overrides, separate stage-ready and homepage-publication timestamps, and audit creator. |
+| WinnerShowSession | Singleton persisted controller state for the protected winner reveal: active placement, waiting/reveal/finished phase, monotonic revision, and the last staff updater. |
 | KickoffConfig | Singleton (`id = 1`) kickoff reveal schedule: `revealAt` plus the stage headline, subtitle, and detail content revealed after that instant. |
 | Team | Stable team identity, reserved login name, education program (Thai or International), optional image URL and optional provisioned auth account. |
 | TeamMember | Roster, student notification email and role such as development, data, design, product, marketing, presentation, or `OTHER`. |

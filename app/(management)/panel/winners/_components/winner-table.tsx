@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ConfirmActionAlertDialog } from "@/components/confirm-action-alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { WinnerDTO, WinnerPlacement } from "@/lib/contracts/winners";
+import type { WinnerDTO, WinnerPlacement, WinnerStatus } from "@/lib/contracts/winners";
 import { formatDateForDisplay } from "@/lib/utils/date-format";
 
 type Props = {
@@ -13,7 +14,10 @@ type Props = {
     isPending: boolean;
     onEdit: (winner: WinnerDTO) => void;
     onPublish: (id: string) => void;
+    onPublishToHome: (id: string) => Promise<boolean>;
+    onUnpublishFromHome: (id: string) => Promise<boolean>;
     onArchive: (id: string) => Promise<boolean>;
+    onUnarchive: (id: string) => Promise<boolean>;
     onDelete: (id: string) => Promise<boolean>;
 };
 const placementLabels: Record<WinnerPlacement, string> = {
@@ -21,8 +25,23 @@ const placementLabels: Record<WinnerPlacement, string> = {
     WINNER: "Winner",
     SECOND_RUNNER_UP: "2nd Runner-Up",
 };
+const statusLabels: Record<WinnerStatus, string> = {
+    DRAFT: "Draft",
+    PUBLISHED: "Stage ready",
+    ARCHIVED: "Archived",
+};
 
-export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, onDelete }: Props) {
+export function WinnerTable({
+    items,
+    isPending,
+    onEdit,
+    onPublish,
+    onPublishToHome,
+    onUnpublishFromHome,
+    onArchive,
+    onUnarchive,
+    onDelete,
+}: Props) {
     return (
         <div className="border-2 border-border bg-card">
             <Table>
@@ -31,14 +50,15 @@ export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, on
                         <TableHead>Placement</TableHead>
                         <TableHead>Team / project</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Published</TableHead>
+                        <TableHead>Stage</TableHead>
+                        <TableHead>Homepage</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {items.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                            <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                                 No winners found.
                             </TableCell>
                         </TableRow>
@@ -68,15 +88,32 @@ export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, on
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant="outline">
-                                        {item.status.charAt(0) + item.status.slice(1).toLowerCase()}
-                                    </Badge>
+                                    <Badge variant="outline">{statusLabels[item.status]}</Badge>
                                 </TableCell>
                                 <TableCell>
-                                    {item.publishedAt ? formatDateForDisplay(item.publishedAt) : "Not published"}
+                                    {item.stageReadyAt ? (
+                                        <span className="text-sm">Ready {formatDateForDisplay(item.stageReadyAt)}</span>
+                                    ) : (
+                                        <span className="text-sm text-muted-foreground">Not ready</span>
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    {item.publishedAt ? (
+                                        <span className="text-sm">
+                                            Visible {formatDateForDisplay(item.publishedAt)}
+                                        </span>
+                                    ) : (
+                                        <span className="text-sm text-muted-foreground">Hidden</span>
+                                    )}
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex justify-end gap-2">
+                                        <Link
+                                            href={`/winner-stage/preview/${item.id}`}
+                                            className={buttonVariants({ variant: "outline", size: "sm" })}
+                                        >
+                                            View
+                                        </Link>
                                         {item.status === "DRAFT" && (
                                             <>
                                                 <Button
@@ -92,7 +129,7 @@ export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, on
                                                     onClick={() => onPublish(item.id)}
                                                     disabled={isPending}
                                                 >
-                                                    Publish
+                                                    Prepare for stage
                                                 </Button>
                                                 <ConfirmActionAlertDialog
                                                     trigger={
@@ -119,6 +156,29 @@ export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, on
                                                 >
                                                     Edit
                                                 </Button>
+                                                {item.publishedAt ? (
+                                                    <ConfirmActionAlertDialog
+                                                        trigger={
+                                                            <Button variant="outline" size="sm" disabled={isPending}>
+                                                                Hide homepage
+                                                            </Button>
+                                                        }
+                                                        title="Hide winner from homepage?"
+                                                        description="The winner will remain ready for the protected reveal but disappear from the homepage."
+                                                        confirmLabel="Hide homepage"
+                                                        pendingLabel="Hiding..."
+                                                        onConfirm={() => onUnpublishFromHome(item.id)}
+                                                    />
+                                                ) : (
+                                                    <Button
+                                                        variant="accent"
+                                                        size="sm"
+                                                        onClick={() => void onPublishToHome(item.id)}
+                                                        disabled={isPending}
+                                                    >
+                                                        Show homepage
+                                                    </Button>
+                                                )}
                                                 <ConfirmActionAlertDialog
                                                     trigger={
                                                         <Button variant="outline" size="sm" disabled={isPending}>
@@ -132,6 +192,20 @@ export function WinnerTable({ items, isPending, onEdit, onPublish, onArchive, on
                                                     onConfirm={() => onArchive(item.id)}
                                                 />
                                             </>
+                                        )}
+                                        {item.status === "ARCHIVED" && (
+                                            <ConfirmActionAlertDialog
+                                                trigger={
+                                                    <Button variant="outline" size="sm" disabled={isPending}>
+                                                        Unarchive
+                                                    </Button>
+                                                }
+                                                title="Unarchive winner?"
+                                                description="This winner will be ready for the protected reveal again, but remain hidden from the homepage."
+                                                confirmLabel="Unarchive"
+                                                pendingLabel="Unarchiving..."
+                                                onConfirm={() => onUnarchive(item.id)}
+                                            />
                                         )}
                                     </div>
                                 </TableCell>

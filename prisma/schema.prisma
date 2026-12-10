@@ -55,6 +55,13 @@ enum WinnerPlacement {
   SECOND_RUNNER_UP
 }
 
+enum WinnerShowPhase {
+  IDLE
+  OPEN
+  REVEAL
+  FINISHED
+}
+
 enum SubmissionStatus {
   DRAFT
   SUBMITTED
@@ -125,23 +132,40 @@ model Announcement {
 }
 
 model Winner {
-  id          String          @id @default(cuid())
-  placement   WinnerPlacement
-  teamName    String
-  projectName String
-  summary     String
-  imageUrl    String?
-  status      WinnerStatus    @default(DRAFT)
-  publishedAt DateTime?       @db.Timestamptz(3)
-  createdById String
-  createdBy   User            @relation("WinnerCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  id           String          @id @default(cuid())
+  placement    WinnerPlacement
+  submissionId String          @unique
+  submission   Submission      @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+  summary      String?
+  imageUrl     String?
+  status       WinnerStatus    @default(DRAFT)
+  stageReadyAt DateTime?       @db.Timestamptz(3)
+  publishedAt  DateTime?       @db.Timestamptz(3)
+  createdById  String
+  createdBy    User            @relation("WinnerCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @db.Timestamptz(3)
 
   @@unique([placement])
   @@index([status, publishedAt])
+  @@index([status, stageReadyAt])
   @@index([createdById])
   @@map("winner")
+}
+
+model WinnerShowSession {
+  id              String          @id @default("winner-show-2026")
+  phase           WinnerShowPhase @default(IDLE)
+  activePlacement WinnerPlacement?
+  revision        Int             @default(0)
+  updatedById     String?
+  updatedBy       User?           @relation("WinnerShowUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([updatedAt])
+  @@index([updatedById])
+  @@map("winner_show_session")
 }
 
 
@@ -280,6 +304,7 @@ model Submission {
   demoVideoUrl    String?
   additionalNotes String?
   status          SubmissionStatus @default(DRAFT)
+  winner          Winner?
   submittedAt     DateTime?        @db.Timestamptz(3)
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
@@ -328,6 +353,7 @@ model User {
   team                  Team?
   announcements         Announcement[]       @relation("AnnouncementCreator")
   winners               Winner[]             @relation("WinnerCreator")
+  winnerShowUpdates     WinnerShowSession[]  @relation("WinnerShowUpdater")
   reviews               RegistrationReview[]
   auditLogs             AuditLog[]
   receivedNotifications Notification[]       @relation("NotificationRecipient")

@@ -5,7 +5,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { archiveWinner, createWinner, deleteWinner, publishWinner, updateWinner } from "@/actions/management/winners";
+import {
+    archiveWinner,
+    createWinner,
+    deleteWinner,
+    publishWinner,
+    publishWinnerToHome,
+    unarchiveWinner,
+    unpublishWinnerFromHome,
+    updateWinner,
+} from "@/actions/management/winners";
 import { PaginationFooter } from "@/components/pagination-footer";
 import { Button } from "@/components/ui/button";
 import type { PaginationMeta } from "@/lib/contracts/common";
@@ -16,16 +25,23 @@ import {
     type UpdateWinnerInput,
     updateWinnerSchema,
     type WinnerDTO,
+    type WinnerSubmissionOptionDTO,
 } from "@/lib/contracts/winners";
 import { handleActionError } from "@/lib/utils/action-error";
 import { WinnerFormDialog } from "./winner-form-dialog";
 import { WinnerTable } from "./winner-table";
 
-type Props = { items: WinnerDTO[]; meta: PaginationMeta };
+type Props = { items: WinnerDTO[]; meta: PaginationMeta; submissions: WinnerSubmissionOptionDTO[] };
 const statusFilters = ["ALL", "DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 type StatusFilter = (typeof statusFilters)[number];
+const statusLabels: Record<StatusFilter, string> = {
+    ALL: "All",
+    DRAFT: "Draft",
+    PUBLISHED: "Stage ready",
+    ARCHIVED: "Archived",
+};
 
-export function WinnerManagement({ items, meta }: Props) {
+export function WinnerManagement({ items, meta, submissions }: Props) {
     const router = useRouter();
     const [filter, setFilter] = useState<StatusFilter>("ALL");
     const [isPending, startTransition] = useTransition();
@@ -33,11 +49,11 @@ export function WinnerManagement({ items, meta }: Props) {
     const [editOpen, setEditOpen] = useState(false);
     const createForm = useForm<CreateWinnerFormInput, unknown, CreateWinnerInput>({
         resolver: zodResolver(CreateWinnerInputSchema) as never,
-        defaultValues: { placement: "WINNER", teamName: "", projectName: "", summary: "", imageUrl: "" },
+        defaultValues: { placement: "WINNER", submissionId: "", summary: "", imageUrl: "" },
     });
     const editForm = useForm<UpdateWinnerInput>({
         resolver: zodResolver(updateWinnerSchema),
-        defaultValues: { winnerId: "", placement: "WINNER", teamName: "", projectName: "", summary: "", imageUrl: "" },
+        defaultValues: { winnerId: "", placement: "WINNER", submissionId: "", summary: "", imageUrl: "" },
     });
 
     const changeFilter = (next: StatusFilter) => {
@@ -85,10 +101,9 @@ export function WinnerManagement({ items, meta }: Props) {
         editForm.reset({
             winnerId: winner.id,
             placement: winner.placement,
-            teamName: winner.teamName,
-            projectName: winner.projectName,
-            summary: winner.summary,
-            imageUrl: winner.imageUrl ?? "",
+            submissionId: winner.submissionId,
+            summary: winner.summary ?? "",
+            imageUrl: winner.imageOverrideUrl ?? "",
         });
         setEditOpen(true);
     };
@@ -124,7 +139,7 @@ export function WinnerManagement({ items, meta }: Props) {
                             size="sm"
                             onClick={() => changeFilter(status)}
                         >
-                            {status.charAt(0) + status.slice(1).toLowerCase()}
+                            {statusLabels[status]}
                         </Button>
                     ))}
                 </div>
@@ -138,10 +153,13 @@ export function WinnerManagement({ items, meta }: Props) {
                 onEdit={edit}
                 onPublish={(id) => {
                     startTransition(() => {
-                        void action(publishWinner, id, "Winner published");
+                        void action(publishWinner, id, "Winner ready for reveal");
                     });
                 }}
+                onPublishToHome={(id) => action(publishWinnerToHome, id, "Winner published to homepage")}
+                onUnpublishFromHome={(id) => action(unpublishWinnerFromHome, id, "Winner hidden from homepage")}
                 onArchive={(id) => action(archiveWinner, id, "Winner archived")}
+                onUnarchive={(id) => action(unarchiveWinner, id, "Winner ready for reveal")}
                 onDelete={(id) => action(deleteWinner, id, "Winner deleted")}
             />
             <PaginationFooter
@@ -156,8 +174,9 @@ export function WinnerManagement({ items, meta }: Props) {
                 open={createOpen}
                 onOpenChange={setCreateOpen}
                 form={createForm}
+                submissions={submissions}
                 title="Create winner"
-                description="Add a result to the public homepage showcase."
+                description="Link a submitted team project to this protected reveal and homepage result."
                 submitLabel="Create winner"
                 pendingLabel="Creating..."
                 isPending={isPending}
@@ -167,6 +186,7 @@ export function WinnerManagement({ items, meta }: Props) {
                 open={editOpen}
                 onOpenChange={setEditOpen}
                 form={editForm}
+                submissions={submissions}
                 title="Edit winner"
                 description="Update the placement and project details."
                 submitLabel="Save changes"

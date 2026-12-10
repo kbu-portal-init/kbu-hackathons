@@ -2,8 +2,14 @@ import "server-only";
 
 import type { ListResult } from "@/lib/contracts/common";
 import { DEFAULT_PAGE_SIZE } from "@/lib/contracts/common";
-import type { ListWinnerInput, PublicWinnerDTO, WinnerDTO } from "@/lib/contracts/winners";
-import { mapWinnerToDTO, mapWinnerToPublicDTO } from "@/lib/mappers/winners";
+import type {
+    ListWinnerInput,
+    PublicWinnerDTO,
+    WinnerDTO,
+    WinnerPlacement,
+    WinnerSubmissionOptionDTO,
+} from "@/lib/contracts/winners";
+import { mapWinnerToDTO, mapWinnerToPublicDTO, winnerWithSubmissionInclude } from "@/lib/mappers/winners";
 import prisma from "@/lib/prisma";
 
 export async function listWinners(input: ListWinnerInput): Promise<ListResult<WinnerDTO>> {
@@ -14,6 +20,7 @@ export async function listWinners(input: ListWinnerInput): Promise<ListResult<Wi
     const [winners, total] = await Promise.all([
         prisma.winner.findMany({
             where,
+            include: winnerWithSubmissionInclude,
             orderBy: [{ placement: "asc" }, { createdAt: "desc" }],
             skip,
             take: pageSize,
@@ -28,8 +35,21 @@ export async function listWinners(input: ListWinnerInput): Promise<ListResult<Wi
 }
 
 export async function getWinnerById(winnerId: string): Promise<WinnerDTO | null> {
-    const winner = await prisma.winner.findUnique({ where: { id: winnerId } });
+    const winner = await prisma.winner.findUnique({ where: { id: winnerId }, include: winnerWithSubmissionInclude });
     return winner ? mapWinnerToDTO(winner) : null;
+}
+
+export async function getWinnerPreviewById(winnerId: string): Promise<PublicWinnerDTO | null> {
+    const winner = await prisma.winner.findUnique({ where: { id: winnerId }, include: winnerWithSubmissionInclude });
+    return winner ? mapWinnerToPublicDTO(winner) : null;
+}
+
+export async function getStageReadyWinnerByPlacement(placement: WinnerPlacement): Promise<PublicWinnerDTO | null> {
+    const winner = await prisma.winner.findUnique({
+        where: { placement, status: "PUBLISHED", stageReadyAt: { not: null } },
+        include: winnerWithSubmissionInclude,
+    });
+    return winner ? mapWinnerToPublicDTO(winner) : null;
 }
 
 export async function listPublicWinners(): Promise<{
@@ -39,7 +59,8 @@ export async function listPublicWinners(): Promise<{
     const [settings, winners] = await Promise.all([
         prisma.eventSettings.findUnique({ where: { id: 1 }, select: { winnerRevealAt: true } }),
         prisma.winner.findMany({
-            where: { status: "PUBLISHED" },
+            where: { status: "PUBLISHED", publishedAt: { not: null } },
+            include: winnerWithSubmissionInclude,
             orderBy: { placement: "asc" },
         }),
     ]);
@@ -51,4 +72,27 @@ export async function listPublicWinners(): Promise<{
         revealAt,
         items: revealed ? winners.map(mapWinnerToPublicDTO) : [],
     };
+}
+
+export async function listWinnerSubmissionOptions(): Promise<WinnerSubmissionOptionDTO[]> {
+    const submissions = await prisma.submission.findMany({
+        where: { OR: [{ team: { archivedAt: null } }, { winner: { isNot: null } }] },
+        orderBy: [{ team: { displayName: "asc" } }, { title: "asc" }],
+        select: {
+            id: true,
+            title: true,
+            status: true,
+            team: { select: { displayName: true, imageUrl: true } },
+            winner: { select: { id: true } },
+        },
+    });
+
+    return submissions.map((submission) => ({
+        id: submission.id,
+        teamName: submission.team.displayName,
+        projectName: submission.title,
+        teamImageUrl: submission.team.imageUrl,
+        status: submission.status,
+        winnerId: submission.winner?.id ?? null,
+    }));
 }

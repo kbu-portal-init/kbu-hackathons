@@ -11,16 +11,15 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { WinnerSubmissionOptionDTO } from "@/lib/contracts/winners";
 
 type FormFields = {
     winnerId?: string;
     placement?: "FIRST_RUNNER_UP" | "WINNER" | "SECOND_RUNNER_UP";
-    teamName?: string;
-    projectName?: string;
-    summary?: string;
+    submissionId?: string;
+    summary?: string | null;
     imageUrl?: string;
 };
 type Props<TInput extends FormFields, TOutput extends FieldValues = TInput> = {
@@ -32,6 +31,7 @@ type Props<TInput extends FormFields, TOutput extends FieldValues = TInput> = {
     submitLabel: string;
     pendingLabel: string;
     isPending: boolean;
+    submissions: WinnerSubmissionOptionDTO[];
     onSubmit: (values: TOutput) => void;
 };
 
@@ -43,6 +43,9 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
     const { register, watch, setValue, formState } = typedForm;
     const imageUrl = watch("imageUrl");
     const placement = watch("placement") ?? "WINNER";
+    const submissionId = watch("submissionId") ?? "";
+    const winnerId = watch("winnerId");
+    const selectedSubmission = props.submissions.find((submission) => submission.id === submissionId);
     const errors = formState.errors;
     const close = (open: boolean) => {
         if (!open) form.reset();
@@ -83,46 +86,70 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
                                 </Select>
                                 {errors.placement && <FieldError errors={[errors.placement]} />}
                             </Field>
-                            <Field data-invalid={!!errors.teamName}>
-                                <FieldLabel htmlFor="winner-team">Team name</FieldLabel>
-                                <Input
-                                    id="winner-team"
-                                    {...register("teamName")}
-                                    placeholder="Team name"
-                                    aria-invalid={!!errors.teamName}
-                                />
-                                {errors.teamName && <FieldError errors={[errors.teamName]} />}
-                            </Field>
-                            <Field data-invalid={!!errors.projectName}>
-                                <FieldLabel htmlFor="winner-project">Project name</FieldLabel>
-                                <Input
-                                    id="winner-project"
-                                    {...register("projectName")}
-                                    placeholder="Project name"
-                                    aria-invalid={!!errors.projectName}
-                                />
-                                {errors.projectName && <FieldError errors={[errors.projectName]} />}
+                            <Field data-invalid={!!errors.submissionId}>
+                                <FieldLabel htmlFor="winner-submission">Submitted team project</FieldLabel>
+                                <Select
+                                    value={submissionId}
+                                    onValueChange={(value) =>
+                                        setValue("submissionId", value ?? "", {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        })
+                                    }
+                                >
+                                    <SelectTrigger id="winner-submission" aria-invalid={!!errors.submissionId}>
+                                        <SelectValue placeholder="Select a submitted project" />
+                                    </SelectTrigger>
+                                    <SelectContent alignItemWithTrigger={false}>
+                                        {props.submissions.map((submission) => {
+                                            const occupiedByOther =
+                                                submission.winnerId !== null && submission.winnerId !== winnerId;
+                                            const unavailable = submission.status !== "SUBMITTED" || occupiedByOther;
+                                            return (
+                                                <SelectItem
+                                                    key={submission.id}
+                                                    value={submission.id}
+                                                    disabled={unavailable}
+                                                >
+                                                    {submission.teamName} — {submission.projectName}
+                                                    {submission.status !== "SUBMITTED" ? " · Not submitted" : ""}
+                                                    {occupiedByOther ? " · Already selected" : ""}
+                                                </SelectItem>
+                                            );
+                                        })}
+                                    </SelectContent>
+                                </Select>
+                                {props.submissions.length === 0 ? (
+                                    <p className="text-sm leading-6 text-muted-foreground">
+                                        No team projects are available yet. A submission must be finalized first.
+                                    </p>
+                                ) : null}
+                                {errors.submissionId && <FieldError errors={[errors.submissionId]} />}
                             </Field>
                             <Field data-invalid={!!errors.summary}>
-                                <FieldLabel htmlFor="winner-summary">Project summary</FieldLabel>
+                                <FieldLabel htmlFor="winner-summary">
+                                    Winner summary override{" "}
+                                    <span className="font-normal text-muted-foreground">(optional)</span>
+                                </FieldLabel>
                                 <Textarea
                                     id="winner-summary"
                                     {...register("summary")}
                                     rows={5}
-                                    placeholder="What did the team build?"
+                                    placeholder="Optional text shown with the linked project"
                                     aria-invalid={!!errors.summary}
                                 />
                                 {errors.summary && <FieldError errors={[errors.summary]} />}
                             </Field>
                             <Field data-invalid={!!errors.imageUrl}>
                                 <FieldLabel>
-                                    Project image <span className="font-normal text-muted-foreground">(optional)</span>
+                                    Winner image override{" "}
+                                    <span className="font-normal text-muted-foreground">(optional)</span>
                                 </FieldLabel>
-                                {imageUrl && (
+                                {(imageUrl || selectedSubmission?.teamImageUrl) && (
                                     <div className="overflow-hidden border-2 border-border">
                                         <Image
-                                            src={imageUrl}
-                                            alt="Winner project preview"
+                                            src={imageUrl || selectedSubmission?.teamImageUrl || ""}
+                                            alt={`${selectedSubmission?.teamName ?? "Team"} project preview`}
                                             width={800}
                                             height={450}
                                             className="aspect-video w-full object-cover"
@@ -137,7 +164,7 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
                                     onUploadComplete={(url) =>
                                         setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
                                     }
-                                    label="Upload project image"
+                                    label="Upload winner image"
                                     uploadHint="JPG, PNG, or WEBP"
                                     inputId="winner-image-upload"
                                     variant="detailed"

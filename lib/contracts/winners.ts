@@ -7,16 +7,20 @@ export type WinnerStatus = z.infer<typeof WinnerStatusSchema>;
 export const WinnerPlacementSchema = z.enum(["FIRST_RUNNER_UP", "WINNER", "SECOND_RUNNER_UP"]);
 export type WinnerPlacement = z.infer<typeof WinnerPlacementSchema>;
 
-const WinnerTextSchema = (label: string, max: number) =>
-    z.string().trim().min(1, `${label} is required`).max(max, `${label} must be at most ${max} characters long`);
+export const WinnerShowPhaseSchema = z.enum(["IDLE", "OPEN", "REVEAL", "FINISHED"]);
+export type WinnerShowPhase = z.infer<typeof WinnerShowPhaseSchema>;
+
+export const WinnerShowPlacementSchema = z.object({ placement: WinnerPlacementSchema });
+export type WinnerShowPlacementInput = z.infer<typeof WinnerShowPlacementSchema>;
 
 const WinnerImageUrlSchema = z.url("Invalid image URL").optional().or(z.literal(""));
+const WinnerSummarySchema = z.string().trim().max(2_000, "Summary must be at most 2000 characters long").nullish();
+const WinnerSubmissionIdSchema = z.string().min(1, "A submitted team project is required");
 
 export const CreateWinnerInputSchema = z.object({
     placement: WinnerPlacementSchema,
-    teamName: WinnerTextSchema("Team name", 120),
-    projectName: WinnerTextSchema("Project name", 160),
-    summary: WinnerTextSchema("Summary", 2_000),
+    submissionId: WinnerSubmissionIdSchema,
+    summary: WinnerSummarySchema,
     imageUrl: WinnerImageUrlSchema,
 });
 
@@ -28,9 +32,8 @@ export type WinnerIdInput = z.infer<typeof winnerIdSchema>;
 
 export const updateWinnerSchema = winnerIdSchema.extend({
     placement: WinnerPlacementSchema.optional(),
-    teamName: WinnerTextSchema("Team name", 120).optional(),
-    projectName: WinnerTextSchema("Project name", 160).optional(),
-    summary: WinnerTextSchema("Summary", 2_000).optional(),
+    submissionId: WinnerSubmissionIdSchema.optional(),
+    summary: WinnerSummarySchema,
     imageUrl: WinnerImageUrlSchema,
 });
 
@@ -47,19 +50,52 @@ export type ListWinnerInput = z.infer<typeof ListWinnerSchema> & PageInput;
 export type WinnerDTO = {
     id: string;
     placement: WinnerPlacement;
+    submissionId: string;
+    teamId: string;
     teamName: string;
     projectName: string;
-    summary: string;
+    summary: string | null;
     imageUrl: string | null;
+    imageOverrideUrl: string | null;
     status: WinnerStatus;
+    stageReadyAt: string | null;
     publishedAt: string | null;
     createdById: string;
     createdAt: string;
     updatedAt: string;
 };
 
-export type PublicWinnerDTO = Omit<WinnerDTO, "createdById" | "status">;
+export type WinnerSubmissionOptionDTO = {
+    id: string;
+    teamName: string;
+    projectName: string;
+    teamImageUrl: string | null;
+    status: "DRAFT" | "SUBMITTED" | "REOPENED";
+    winnerId: string | null;
+};
+
+export type PublicWinnerDTO = Omit<
+    WinnerDTO,
+    "createdById" | "status" | "stageReadyAt" | "submissionId" | "teamId" | "imageOverrideUrl"
+>;
 export type PublicWinnersData = { revealAt: string | null; items: PublicWinnerDTO[] };
 export type WinnerActionResult = ActionResult<WinnerDTO>;
 export type WinnerListActionResult = ListActionResult<WinnerDTO>;
 export type PublicWinnerListActionResult = ActionResult<PublicWinnersData>;
+export type WinnerSubmissionOptionsActionResult = ActionResult<WinnerSubmissionOptionDTO[]>;
+
+export type WinnerShowDTO = {
+    id: string;
+    phase: WinnerShowPhase;
+    activePlacement: WinnerPlacement | null;
+    revision: number;
+    updatedAt: string;
+};
+
+export type WinnerShowEvent = Pick<WinnerShowDTO, "phase" | "activePlacement" | "revision">;
+export type WinnerChangedEvent = { placements: WinnerPlacement[] };
+export type WinnerShowRealtimeEvents = {
+    "winner-show": { changed: z.ZodType<WinnerShowEvent> };
+    winner: { changed: z.ZodType<WinnerChangedEvent> };
+};
+export type WinnerShowActionResult = ActionResult<WinnerShowDTO>;

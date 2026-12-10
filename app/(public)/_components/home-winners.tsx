@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import Image from "next/image";
 import type { PublicWinnerDTO, WinnerPlacement } from "@/lib/contracts/winners";
 import { listPublicWinners } from "@/lib/data/winners";
@@ -9,6 +10,11 @@ const placements: WinnerPlacement[] = ["FIRST_RUNNER_UP", "WINNER", "SECOND_RUNN
 function placementLabel(placement: WinnerPlacement, t: ReturnType<typeof getMessages>["home"]) {
     if (placement === "WINNER") return t.winner;
     return placement === "FIRST_RUNNER_UP" ? t.firstRunnerUp : t.secondRunnerUp;
+}
+
+function placementEmoji(placement: WinnerPlacement) {
+    if (placement === "WINNER") return "🏆";
+    return placement === "FIRST_RUNNER_UP" ? "🥈" : "🥉";
 }
 
 function formatRevealDate(value: string, locale: Locale) {
@@ -42,7 +48,10 @@ function WinnerCard({
         >
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                    <p className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                        <span aria-hidden="true" className="text-base leading-none">
+                            {placementEmoji(placement)}
+                        </span>
                         {placementLabel(placement, t)}
                     </p>
                     <p className={`mt-2 font-display text-6xl font-bold leading-none ${isWinner ? "lg:text-8xl" : ""}`}>
@@ -50,7 +59,7 @@ function WinnerCard({
                     </p>
                 </div>
                 <span className="font-display text-xs font-semibold uppercase tracking-widest opacity-60">
-                    KBU / 26
+                    KBU Hackathon / 2026
                 </span>
             </div>
 
@@ -81,7 +90,9 @@ function WinnerCard({
                     <p className="mt-1 font-display text-sm font-semibold opacity-75">
                         {t.projectBy} {winner.projectName}
                     </p>
-                    <p className="mt-4 line-clamp-4 text-sm leading-6 opacity-80">{winner.summary}</p>
+                    {winner.summary ? (
+                        <p className="mt-4 line-clamp-4 text-sm leading-6 opacity-80">{winner.summary}</p>
+                    ) : null}
                 </>
             ) : (
                 <div className="mt-auto border-t-2 border-border/15 pt-5 text-sm leading-6 text-muted-foreground">
@@ -106,6 +117,7 @@ export async function HomeWinners({ locale }: { locale: Locale }) {
 
     const revealAt = result.revealAt ? new Date(result.revealAt).getTime() : null;
     const revealed = revealAt === null || revealAt <= Date.now();
+    const showCelebration = revealed && result.items.length > 0;
 
     return (
         <section className="border-b-2 border-border bg-primary text-primary-foreground">
@@ -119,9 +131,14 @@ export async function HomeWinners({ locale }: { locale: Locale }) {
                             {t.winnersTitle}
                         </h2>
                     </div>
-                    <p className="max-w-sm text-base leading-7 text-primary-foreground/80 sm:text-right">
-                        {t.winnersIntro}
-                    </p>
+                    {showCelebration && (
+                        <div className="winner-celebration relative flex size-20 shrink-0 items-center justify-center self-start border-2 border-primary-foreground bg-accent text-accent-foreground sm:self-auto">
+                            <span className="absolute -top-2 left-1/2 h-1 w-3 -translate-x-1/2 -rotate-12 bg-accent" />
+                            <span className="absolute top-1 right-0 h-1 w-3 rotate-45 bg-accent" />
+                            <span className="absolute top-1 left-0 h-1 w-3 -rotate-45 bg-accent" />
+                            <Trophy className="size-10" strokeWidth={2.5} aria-hidden="true" />
+                        </div>
+                    )}
                 </div>
 
                 {!revealed ? (

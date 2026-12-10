@@ -11,10 +11,10 @@ The application uses Next.js App Router, TypeScript, Prisma 7 with PostgreSQL, B
 | Public | `/`, `/announcements`, `/announcements/[announcementId]`, `/resources`, `/resources/[id]`, `/cards/[token]`, `/kickoff` | Public event information, homepage winner showcase, shared participant cards, and the kickoff countdown stage |
 | Account | `/register`, `/login`, `/reset-password`, `/student-email/verify` | Registration, sign-in, password reset, and email verification |
 | Participant | `/team`, `/team/cards`, `/team/participant-guide`, `/team/submit`, `/team/settings`, `/team/notifications` | Approved team accounts |
-| Management | `/panel`, `/panel/announcements`, `/panel/winners`, `/panel/organizers`, `/panel/registrations`, `/panel/registrations/[id]`, `/panel/teams`, `/panel/teams/[teamId]`, `/panel/notifications`, `/panel/event`, `/panel/pitch-day`, `/panel/settings` | Organizers and administrators |
+| Management | `/panel`, `/panel/announcements`, `/panel/winners`, `/panel/winners/show`, `/panel/organizers`, `/panel/registrations`, `/panel/registrations/[id]`, `/panel/teams`, `/panel/teams/[teamId]`, `/panel/notifications`, `/panel/event`, `/panel/pitch-day`, `/panel/settings` | Organizers and administrators; winner stage readiness and homepage publication are controlled separately |
 | Administrator | `/admin`, `/admin/audits`, `/admin/kickoff`, `/admin/organizers`, `/admin/settings` | Administrators |
-| Stage | `/pitch-day`, `/pitch-day/spin` | Authenticated organizers and administrators; full-screen Pitch Day 2 team order and live draw |
-| API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff` | Authentication and supporting application endpoints |
+| Stage | `/pitch-day`, `/pitch-day/spin`, `/winner-stage/preview/[winnerId]`, `/winner-stage/first-runner-up`, `/winner-stage/winner`, `/winner-stage/second-runner-up` | Authenticated organizers and administrators; full-screen Pitch Day 2, winner previews, and winner reveal screens |
+| API | `/api/auth/[...all]`, `/api/password-reset/request`, `/api/announcements`, `/api/admin/users`, `/api/participant/member-card/[memberId]/download`, `/api/upload/proxy`, `/api/upload/delete`, `/api/kickoff`, `/api/realtime` | Authentication and supporting application endpoints; protected winner-stage SSE transport |
 
 The bilingual participant guide includes a suggested, adaptable five-minute pitch and two-minute Q&A outline. The Challenge Brief links directly to the `/kickoff` challenge reveal. Kickoff and Pitch Day are full-screen stage experiences; their detailed interaction behavior is kept in the implementation and tests.
 
@@ -25,6 +25,8 @@ Approved teams can save submission drafts without a presentation URL, but finali
 The participant sidebar shows the unread notification count after the workspace loads; it refreshes when notifications are read or the tab becomes visible again.
 
 Pitch order saves are serialized, eligibility is revalidated server-side, and saved stage reads exclude teams that are no longer eligible. See [Architecture](docs/architecture.md) for the persistence and rendering boundaries.
+
+Winner records link to submitted projects and their teams; optional winner summaries and images act as presentation overrides. Empty summaries remain hidden on public winner cards and protected reveal screens.
 
 ## Getting started
 

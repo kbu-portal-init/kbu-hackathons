@@ -127,7 +127,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
                             </div>
                             <figcaption className="mt-2.5 flex items-center justify-between gap-3 font-display text-xs font-semibold">
                                 <span>{t.home.slogan}</span>
-                                <span className="text-foreground/60">KBU / 2026</span>
+                                <span className="text-foreground/60">KBU Hackathon / 2026</span>
                             </figcaption>
                         </div>
                     </figure>
