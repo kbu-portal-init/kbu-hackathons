@@ -58,7 +58,7 @@ export function KickoffFloatingCta({ endsAt, initialNow, label, submissionDeadli
             href="/kickoff"
             className={cn(
                 buttonVariants({ variant: "brand", size: "icon" }),
-                "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-16 rounded-full p-0 sm:right-6 sm:bottom-6",
+                "kickoff-floating-cta fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-16 rounded-full p-0 sm:right-6 sm:bottom-6",
             )}
         >
             <span className="relative z-10 font-display text-xs font-bold">{label}</span>
