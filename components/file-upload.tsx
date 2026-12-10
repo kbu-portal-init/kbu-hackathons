@@ -26,6 +26,8 @@ type FileUploadProps = {
         | "organizer-profile-image"
         | "announcement-image"
         | "winner-image"
+        | "gallery-image"
+        | "team-gallery-image"
         | "member-profile-image"
         | "management-member-profile-image";
     accept?: string;

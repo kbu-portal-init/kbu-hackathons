@@ -48,6 +48,17 @@ async function getUploadOwner(key: string) {
             return "winners";
         }
 
+        if (key.startsWith("uploads/gallery/")) {
+            await requireOrganizerOrAdmin();
+            return "gallery";
+        }
+
+        const teamGalleryMatch = /^uploads\/([^/]+)\/gallery\//.exec(key);
+        if (teamGalleryMatch) {
+            const { team } = await requireApprovedTeam();
+            return team.id === teamGalleryMatch[1] ? team.id : null;
+        }
+
         return (await requireApprovedTeam()).team.id;
     } catch {
         return null;

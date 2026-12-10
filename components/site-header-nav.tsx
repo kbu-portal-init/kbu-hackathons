@@ -15,6 +15,7 @@ export function SiteHeaderNav({ locale, destination }: { locale: Locale; destina
         "/register": t.register,
         "/announcements": t.announcements,
         "/resources": t.resources,
+        "/gallery": t.gallery,
         "/kickoff": t.kickoff,
     };
     const signInActive = isActivePath(pathname, "/login");

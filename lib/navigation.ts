@@ -5,6 +5,7 @@ import {
     FileText,
     Gavel,
     IdCard,
+    Images,
     LayoutDashboard,
     MonitorPlay,
     Rocket,
@@ -19,6 +20,7 @@ export const publicLinks = [
     { href: "/register", label: "Register" },
     { href: "/announcements", label: "Announcements" },
     { href: "/resources", label: "Resources" },
+    { href: "/gallery", label: "Gallery" },
     { href: "/kickoff", label: "Kickoff" },
 ] as const;
 
@@ -27,6 +29,7 @@ export const participantDashboardLinks = [
     { href: "/team/cards", label: "Member cards", icon: IdCard },
     { href: "/team/notifications", label: "Notifications", icon: Bell },
     { href: "/team/participant-guide", label: "Participant Guide", icon: FileText },
+    { href: "/team/gallery", label: "Gallery", icon: Images },
     { href: "/team/submit", label: "Submit", icon: Upload },
     { href: "/team/settings", label: "Settings", icon: Settings },
 ] as const;
@@ -34,6 +37,7 @@ export const participantDashboardLinks = [
 export const managementDashboardLinks = [
     { href: "/panel", label: "Overview", icon: LayoutDashboard },
     { href: "/panel/announcements", label: "Announcements", icon: Bell },
+    { href: "/panel/gallery", label: "Gallery", icon: Images },
     { href: "/panel/winners", label: "Winners", icon: Trophy },
     { href: "/panel/winners/show", label: "Winner reveal", icon: MonitorPlay },
     { href: "/panel/notifications", label: "Notifications", icon: Bell },
@@ -54,6 +58,7 @@ export const adminDashboardLinks = [
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/admin/audits", label: "Audit logs", icon: ClipboardList },
     { href: "/admin/kickoff", label: "Kickoff", icon: Rocket },
+    { href: "/admin/gallery", label: "Gallery", icon: Images },
     { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
     { href: "/admin/organizers", label: "Organizers", icon: Users },
     { href: "/admin/settings", label: "Settings", icon: Settings },

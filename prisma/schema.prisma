@@ -68,6 +68,18 @@ enum SubmissionStatus {
   REOPENED
 }
 
+enum GallerySortBy {
+  CREATED_AT
+  UPDATED_AT
+}
+
+enum GalleryImageStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
 enum EducationProgram {
   THAI_PROGRAM
   INTERNATIONAL_PROGRAM
@@ -96,6 +108,17 @@ model EventSettings {
   updatedAt             DateTime @updatedAt @db.Timestamptz(3)
 
   @@map("event_settings")
+}
+
+// Migration must enforce id = 1.
+model GallerySettings {
+  id        Int           @id @default(1)
+  isEnabled Boolean       @default(false)
+  sortBy    GallerySortBy @default(CREATED_AT)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@map("gallery_settings")
 }
 
 // Migration must enforce id = 1. revealAt validity is enforced by the timestamptz
@@ -187,6 +210,7 @@ model Team {
   registration Registration?
   submission   Submission?
   pitchEntries PitchSessionEntry[]
+  galleryImages GalleryImage[]
   program      EducationProgram
   archivedAt   DateTime?        @db.Timestamptz(3)
   createdAt    DateTime         @default(now()) @db.Timestamptz(3)
@@ -326,6 +350,28 @@ model Submission {
   @@map("submission")
 }
 
+model GalleryImage {
+  id              String            @id @default(cuid())
+  teamId          String?
+  team            Team?             @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  imageUrl        String
+  imageKey        String
+  status          GalleryImageStatus @default(PENDING)
+  submittedById   String
+  submittedBy     User              @relation("GalleryImageSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  reviewedById    String?
+  reviewedBy      User?             @relation("GalleryImageReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?         @db.Timestamptz(3)
+  rejectionReason String?
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([teamId, status])
+  @@index([updatedAt])
+  @@map("gallery_image")
+}
+
 model AuditLog {
   id         String   @id @default(cuid())
   actorId    String?
@@ -368,6 +414,8 @@ model User {
   announcements         Announcement[]       @relation("AnnouncementCreator")
   winners               Winner[]             @relation("WinnerCreator")
   winnerShowUpdates     WinnerShowSession[]  @relation("WinnerShowUpdater")
+  gallerySubmissions    GalleryImage[]       @relation("GalleryImageSubmitter")
+  galleryReviews        GalleryImage[]       @relation("GalleryImageReviewer")
   reviews               RegistrationReview[]
   auditLogs             AuditLog[]
   receivedNotifications Notification[]       @relation("NotificationRecipient")
