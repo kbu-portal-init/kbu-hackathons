@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     deploymentId: process.env.NEXT_DEPLOYMENT_ID,
     outputFileTracingIncludes: {
         "/team/cards": ["./public/images/card-ref.jpg", "./public/fonts/Ethnocentric-Regular.otf"],
+        "/api/management/teams/[teamId]/submission/pdf": ["./public/fonts/IBMPlexSansThai-Regular.ttf"],
     },
     experimental: {
         staleTimes: {

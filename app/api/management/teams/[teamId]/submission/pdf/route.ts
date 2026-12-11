@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { format } from "date-fns";
 import { type NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
@@ -20,7 +22,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         ? `${format(new Date(event.startsAt), "PPP")} - ${format(new Date(event.endsAt), "PPP")}`
         : "2026";
     const imageUrl = team.teamImageUrl ?? team.imageUrl;
+    const submissionFont = await readFile(path.join(process.cwd(), "public/fonts/IBMPlexSansThai-Regular.ttf"));
     const document = new PDFDocument({ size: "A4", margin: 48, info: { Title: `${team.displayName} submission` } });
+    document.font(submissionFont);
     const chunks: Buffer[] = [];
 
     document.on("data", (chunk: Buffer) => chunks.push(chunk));
