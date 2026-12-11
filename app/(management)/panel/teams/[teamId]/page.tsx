@@ -11,7 +11,9 @@ import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { getTeamDetail } from "@/lib/data/teams";
 import { formatProgram } from "@/lib/util";
 import { TeamActions } from "../_components/team-actions";
+import { ExportSubmissionButton } from "./_components/export-submission-button";
 import { ReopenSubmissionButton } from "./_components/reopen-submission-button";
+import { TeamPhotoEditor } from "./_components/team-photo-editor";
 import { TeamRoster } from "./_components/team-roster";
 
 export default function PanelTeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
@@ -98,6 +100,13 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
 
             <TeamRoster teamId={team.id} members={team.members} />
 
+            <TeamPhotoEditor
+                teamId={team.id}
+                name={team.displayName}
+                imageUrl={team.teamImageUrl}
+                logoUrl={team.imageUrl}
+            />
+
             {team.reviews.length > 0 ? (
                 <div className="space-y-2">
                     <p className="text-xs font-medium text-muted-foreground">Review history</p>
@@ -128,11 +137,12 @@ async function TeamDetailContent({ teamId }: { teamId: string }) {
                                     {submission.status}
                                 </Badge>
                             </div>
-                            {submission.status === "SUBMITTED" ? (
-                                <div className="sm:shrink-0">
+                            <div className="flex flex-wrap gap-2 sm:shrink-0">
+                                <ExportSubmissionButton teamId={team.id} />
+                                {submission.status === "SUBMITTED" ? (
                                     <ReopenSubmissionButton submissionId={submission.id} />
-                                </div>
-                            ) : null}
+                                ) : null}
+                            </div>
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">

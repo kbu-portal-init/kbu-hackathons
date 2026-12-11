@@ -109,7 +109,7 @@ export async function listWinnerSubmissionOptions(): Promise<WinnerSubmissionOpt
             id: true,
             title: true,
             status: true,
-            team: { select: { displayName: true, imageUrl: true } },
+            team: { select: { displayName: true, imageUrl: true, teamImageUrl: true } },
             winner: { select: { id: true } },
         },
     });
@@ -118,7 +118,7 @@ export async function listWinnerSubmissionOptions(): Promise<WinnerSubmissionOpt
         id: submission.id,
         teamName: submission.team.displayName,
         projectName: submission.title,
-        teamImageUrl: submission.team.imageUrl,
+        teamImageUrl: submission.team.teamImageUrl ?? submission.team.imageUrl,
         status: submission.status,
         winnerId: submission.winner?.id ?? null,
     }));

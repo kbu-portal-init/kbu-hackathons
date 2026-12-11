@@ -58,11 +58,11 @@ export function WinnerManagement({ items, meta, submissions, initialStatus }: Pr
     const [editOpen, setEditOpen] = useState(false);
     const createForm = useForm<CreateWinnerFormInput, unknown, CreateWinnerInput>({
         resolver: zodResolver(CreateWinnerInputSchema) as never,
-        defaultValues: { placement: "WINNER", submissionId: "", summary: "", imageUrl: "" },
+        defaultValues: { placement: "WINNER", submissionId: "", summary: "" },
     });
     const editForm = useForm<UpdateWinnerInput>({
         resolver: zodResolver(updateWinnerSchema),
-        defaultValues: { winnerId: "", placement: "WINNER", submissionId: "", summary: "", imageUrl: "" },
+        defaultValues: { winnerId: "", placement: "WINNER", submissionId: "", summary: "" },
     });
 
     useEffect(() => {
@@ -116,7 +116,6 @@ export function WinnerManagement({ items, meta, submissions, initialStatus }: Pr
             placement: winner.placement,
             submissionId: winner.submissionId,
             summary: winner.summary ?? "",
-            imageUrl: winner.imageOverrideUrl ?? "",
         });
         setEditOpen(true);
     };

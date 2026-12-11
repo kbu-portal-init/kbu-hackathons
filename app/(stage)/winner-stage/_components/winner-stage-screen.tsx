@@ -1,11 +1,11 @@
 "use client";
 
-import { Maximize, Radio, Trophy } from "lucide-react";
-import Image from "next/image";
+import { Trophy } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { getWinnerShow as getWinnerShowAction } from "@/actions/management/winner-show";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
+import { TeamPhoto } from "@/components/team-photo";
 import type {
     PublicWinnerDTO,
     WinnerPlacement,
@@ -14,18 +14,10 @@ import type {
     WinnerShowPhase,
 } from "@/lib/contracts/winners";
 import { useWinnerShowRealtime } from "@/lib/realtime/winner-show-client";
-import { StageMusicToggle } from "../../_components/stage-music-toggle";
 import { placementDetails } from "./winner-stage-details";
 
-const WAITING_AUDIO = "/audio/nastelbom-victory-400621.mp3";
 const waitingHeadline = "WHO'S NEXT?";
-
-const phaseLabels: Record<WinnerShowPhase, string> = {
-    IDLE: "Stage ready",
-    OPEN: "The next reveal",
-    REVEAL: "Meet the team",
-    FINISHED: "Reveal complete",
-};
+const confettiPieces = Array.from({ length: 28 }, (_, index) => index);
 
 export const stagePathByPlacement: Record<WinnerPlacement, string> = {
     FIRST_RUNNER_UP: "/winner-stage/first-runner-up",
@@ -46,7 +38,6 @@ export function WinnerStageScreen({
     const [show, setShow] = useState(initialShow);
     const showRef = useRef(initialShow);
     const [celebrating, setCelebrating] = useState(initialShow.phase === "REVEAL");
-    const [footerVisible, setFooterVisible] = useState(true);
     const details = placementDetails[placement];
     const active = show.activePlacement === placement && show.phase !== "IDLE" && show.phase !== "FINISHED";
 
@@ -77,7 +68,7 @@ export function WinnerStageScreen({
         [placement, router],
     );
 
-    const { status } = useWinnerShowRealtime({
+    useWinnerShowRealtime({
         channels: ["winner-show-2026"],
         events: ["winner-show.changed", "winner.changed"],
         onData: ({ event, data }) => {
@@ -127,82 +118,99 @@ export function WinnerStageScreen({
 
     useEffect(() => {
         if (!celebrating) return;
-        const timer = window.setTimeout(() => setCelebrating(false), 2_400);
+        const timer = window.setTimeout(() => setCelebrating(false), 5_000);
         return () => window.clearTimeout(timer);
     }, [celebrating]);
 
-    useEffect(() => {
-        function handleKeyDown(event: KeyboardEvent) {
-            if (event.key !== "F8") return;
-            event.preventDefault();
-            setFooterVisible((visible) => !visible);
-        }
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, []);
-
     return (
-        <main className="relative flex min-h-dvh overflow-hidden bg-background text-foreground">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-primary" />
+        <main
+            data-winner-stage-theme="launchpad"
+            className="relative flex min-h-dvh overflow-hidden bg-background text-foreground"
+        >
+            <KickoffNetworkBackground />
+            {celebrating ? <WinnerConfetti /> : null}
             <div className="pointer-events-none absolute -right-32 -top-28 size-96 rotate-12 border-2 border-primary/15" />
             <div className="pointer-events-none absolute -bottom-44 -left-32 size-112 -rotate-12 border-2 border-primary/15" />
 
-            <header className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4 p-5 sm:p-8 lg:p-10">
-                <div className="flex min-w-0 flex-wrap items-center gap-3">
-                    <p className="shrink-0 font-display text-xs font-bold uppercase tracking-[0.28em] text-foreground/70">
-                        KBU Hackathon / 2026
-                    </p>
-                    <div className="inline-flex max-w-full items-center gap-2 border-2 border-primary bg-primary px-3 py-2 text-primary-foreground shadow-[4px_4px_0_var(--accent)] sm:px-4">
-                        <span aria-hidden="true" className="text-lg leading-none sm:text-xl">
-                            {details.emoji}
-                        </span>
-                        <span className="font-display text-[10px] font-black uppercase leading-none tracking-[0.14em] sm:text-xs">
-                            {details.label}
-                        </span>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2 border-2 border-foreground/25 bg-card px-3 py-2 font-display text-[10px] font-bold uppercase tracking-widest text-foreground">
-                    <Radio className={`size-3 ${status === "connected" ? "text-primary" : "text-muted-foreground"}`} />
-                    {status === "connected" ? "Live" : "Standby"}
-                </div>
-            </header>
-
-            <div className="relative z-1 mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col justify-center px-5 pb-28 pt-28 sm:px-10 sm:pb-32 lg:px-16">
+            <div className="relative z-1 mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col items-center justify-center gap-16 px-5 py-16 sm:px-10 lg:gap-20 lg:px-16">
+                <WinnerStageHeader details={details} />
                 {show.phase === "REVEAL" && active ? (
-                    <RevealContent winner={winner} details={details} celebrating={celebrating} />
+                    <RevealContent winner={winner} details={details} celebrating={celebrating} showDivider={false} />
                 ) : show.phase === "OPEN" && active ? (
                     <WaitingContent details={details} />
                 ) : (
                     <ReadyContent phase={show.phase} winner={winner} details={details} />
                 )}
             </div>
-
-            <footer
-                aria-hidden={!footerVisible}
-                className={`absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t-2 border-background/25 bg-foreground/95 px-5 py-4 backdrop-blur-sm transition-opacity sm:px-8 lg:px-10 ${footerVisible ? "opacity-100" : "pointer-events-none invisible opacity-0"}`}
-            >
-                <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-background/75">
-                    {phaseLabels[show.phase]}
-                    {active ? ` · ${details.label}` : ""}
-                </p>
-                <div className="flex items-center gap-2">
-                    <StageMusicToggle
-                        locale="en"
-                        volume={0.35}
-                        src={WAITING_AUDIO}
-                        showLabel
-                        keyboardShortcut="F7"
-                        className={buttonVariants({
-                            variant: "ghost",
-                            className:
-                                "border-background/40 bg-background/10 text-background hover:bg-accent hover:text-accent-foreground focus-visible:outline-background",
-                        })}
-                    />
-                    <FullscreenButton />
-                </div>
-            </footer>
         </main>
+    );
+}
+
+export function WinnerStagePreviewScreen({
+    placement,
+    winner,
+}: {
+    placement: WinnerPlacement;
+    winner: PublicWinnerDTO;
+}) {
+    const details = placementDetails[placement];
+
+    return (
+        <main
+            data-winner-stage-theme="launchpad"
+            className="relative flex min-h-dvh overflow-hidden bg-background text-foreground"
+        >
+            <KickoffNetworkBackground />
+            <div className="pointer-events-none absolute -right-32 -top-28 size-96 rotate-12 border-2 border-primary/15" />
+            <div className="pointer-events-none absolute -bottom-44 -left-32 size-112 -rotate-12 border-2 border-primary/15" />
+
+            <div className="relative z-1 mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col items-center justify-center gap-16 px-5 py-16 sm:px-10 lg:gap-20 lg:px-16">
+                <WinnerStageHeader details={details} />
+                <RevealContent winner={winner} details={details} celebrating={false} showDivider={false} />
+            </div>
+        </main>
+    );
+}
+
+function WinnerStageHeader({ details }: { details: (typeof placementDetails)[WinnerPlacement] }) {
+    return (
+        <header className="relative z-10 flex w-full items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-6 lg:gap-8">
+                <p className="flex min-h-11 shrink-0 items-center border-2 border-black bg-primary px-3 py-2 font-display text-xs font-black uppercase leading-none tracking-[0.24em] text-primary-foreground shadow-[4px_4px_0_#000] sm:px-4 lg:min-h-12 lg:px-5 lg:py-3 lg:text-base">
+                    Life at KBU Hackathon / 2026
+                </p>
+                <div className="inline-flex min-h-11 max-w-full items-center gap-2 border-2 border-black bg-primary px-3 py-2 text-primary-foreground shadow-[4px_4px_0_#000] sm:px-4 lg:min-h-12 lg:px-5 lg:py-3">
+                    <span aria-hidden="true" className="text-lg leading-none sm:text-xl">
+                        {details.emoji}
+                    </span>
+                    <span className="font-display text-[10px] font-black uppercase leading-none tracking-[0.12em] sm:text-xs lg:text-base">
+                        {details.label}
+                    </span>
+                </div>
+            </div>
+        </header>
+    );
+}
+
+function WinnerConfetti() {
+    return (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+            {confettiPieces.map((index) => (
+                <span
+                    className="winner-confetti-piece"
+                    key={index}
+                    style={
+                        {
+                            left: `${(index * 37) % 101}%`,
+                            animationDelay: `${(index * 137) % 400}ms`,
+                            animationDuration: `${4.1 + ((index * 19) % 5) / 10}s`,
+                            "--confetti-drift": `${((index * 29) % 61) - 30}vw`,
+                            "--confetti-spin": `${360 + ((index * 43) % 520)}deg`,
+                        } as CSSProperties
+                    }
+                />
+            ))}
+        </div>
     );
 }
 
@@ -245,47 +253,35 @@ function RevealContent({
     winner,
     details,
     celebrating,
+    showDivider = true,
 }: {
     winner: PublicWinnerDTO | null;
     details: (typeof placementDetails)[WinnerPlacement];
     celebrating: boolean;
+    showDivider?: boolean;
 }) {
     return (
         <section
-            className={`grid items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(20rem,0.7fr)] lg:gap-14 ${celebrating ? "stage-reveal-pop" : ""}`}
+            className={`grid w-full items-center gap-8 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(20rem,0.7fr)] lg:gap-14 ${celebrating ? "stage-reveal-pop winner-reveal-active" : ""}`}
         >
-            <div className="order-2 min-w-0 border-l-4 border-primary pl-5 sm:pl-7 lg:order-1">
-                <h1 className="wrap-break-word font-display text-[clamp(2.35rem,6.5vw,5.75rem)] font-bold uppercase leading-[0.88] tracking-[-0.055em]">
+            <div
+                className={`relative order-2 min-w-0 ${showDivider ? "pl-5 sm:pl-7" : "pl-0"} lg:order-1 ${celebrating || !showDivider ? "" : "border-l-4 border-primary"}`}
+            >
+                {showDivider ? <span className="winner-reveal-line" aria-hidden="true" /> : null}
+                <h1 className="winner-team-name-reveal wrap-break-word font-display text-[clamp(2.35rem,6.5vw,5.75rem)] font-bold uppercase leading-[0.88] tracking-[-0.055em]">
                     {winner?.teamName ?? "Team revealed"}
                 </h1>
-                <p className="mt-6 wrap-break-word font-display text-xl font-bold uppercase text-primary sm:text-3xl">
+                <p className="winner-project-reveal mt-6 wrap-break-word font-display text-xl font-bold uppercase text-primary sm:text-3xl">
                     {winner?.projectName ?? "A winning project"}
                 </p>
                 {winner?.summary ? (
-                    <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+                    <p className="winner-summary-reveal mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
                         {winner.summary}
                     </p>
                 ) : null}
             </div>
             <div className="order-1 lg:order-2">
-                {winner?.imageUrl ? (
-                    <div className="relative aspect-square overflow-hidden border-2 border-foreground/25 bg-card shadow-[14px_14px_0_color-mix(in_srgb,var(--primary)_55%,transparent)]">
-                        <Image
-                            src={winner.imageUrl}
-                            alt={`${winner.teamName} project`}
-                            fill
-                            unoptimized
-                            className="object-cover"
-                            priority
-                        />
-                    </div>
-                ) : (
-                    <div className="flex aspect-square items-center justify-center border-2 border-foreground bg-primary p-8 text-center shadow-[14px_14px_0_color-mix(in_srgb,var(--accent)_70%,transparent)]">
-                        <span className="text-[clamp(7rem,18vw,13rem)] leading-none" aria-hidden="true">
-                            {details.emoji}
-                        </span>
-                    </div>
-                )}
+                <RevealPhotoFrame winner={winner} emoji={details.emoji} celebrating={celebrating} />
             </div>
         </section>
     );
@@ -311,7 +307,7 @@ function ReadyContent({
                 Stage ready
             </h1>
             <p className="mt-7 text-lg leading-8 text-muted-foreground sm:text-xl">
-                Waiting for the controller to open the next reveal.
+                Waiting for the next announcement.
             </p>
         </section>
     );
@@ -325,10 +321,10 @@ function FinishedContent({
     details: (typeof placementDetails)[WinnerPlacement];
 }) {
     return (
-        <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(20rem,0.7fr)] lg:gap-14">
+        <section className="grid w-full items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(20rem,0.7fr)] lg:gap-14">
             <div className="min-w-0">
                 {winner ? (
-                    <div className="border-l-4 border-primary pl-4 sm:pl-6">
+                    <div>
                         <h2 className="wrap-break-word font-display text-[clamp(1.8rem,4vw,3.25rem)] font-bold uppercase leading-[0.92]">
                             {winner.teamName}
                         </h2>
@@ -339,45 +335,52 @@ function FinishedContent({
                 ) : null}
             </div>
             <div>
-                {winner?.imageUrl ? (
-                    <div className="relative aspect-square overflow-hidden border-2 border-foreground/25 bg-card shadow-[14px_14px_0_color-mix(in_srgb,var(--primary)_55%,transparent)]">
-                        <Image
-                            src={winner.imageUrl}
-                            alt={`${winner.teamName} project`}
-                            fill
-                            unoptimized
-                            className="object-cover"
-                            priority
-                        />
-                    </div>
-                ) : (
-                    <div className="flex aspect-square items-center justify-center border-2 border-foreground bg-primary p-8 text-center shadow-[14px_14px_0_color-mix(in_srgb,var(--accent)_70%,transparent)]">
-                        <span className="text-[clamp(7rem,18vw,13rem)] leading-none" aria-hidden="true">
-                            {details.emoji}
-                        </span>
-                    </div>
-                )}
+                <RevealPhotoFrame winner={winner} emoji={details.emoji} />
             </div>
         </section>
     );
 }
 
-function FullscreenButton() {
-    async function enterFullscreen() {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
-        else await document.exitFullscreen?.();
-    }
-
+function RevealPhotoFrame({
+    winner,
+    emoji,
+    celebrating = false,
+}: {
+    winner: PublicWinnerDTO | null;
+    emoji: string;
+    celebrating?: boolean;
+}) {
     return (
-        <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="border-2 border-background/40 bg-background/10 text-background hover:bg-accent hover:text-accent-foreground focus-visible:outline-background"
-            aria-label="Toggle fullscreen"
-            onClick={() => void enterFullscreen()}
-        >
-            <Maximize />
-        </Button>
+        <div className={`relative mx-auto w-full max-w-xl ${celebrating ? "winner-photo-reveal" : ""}`}>
+            <div
+                className="absolute inset-0 translate-x-2 translate-y-2 border-2 border-border bg-foreground"
+                aria-hidden="true"
+            />
+            <div className="relative border-2 border-border bg-background p-2.5">
+                <div className="relative aspect-video overflow-hidden bg-secondary">
+                    {winner?.imageUrl ? (
+                        <TeamPhoto
+                            imageUrl={winner.imageUrl}
+                            logoUrl={winner.teamLogoUrl}
+                            name={winner.teamName}
+                            placeholder={<RevealPhotoPlaceholder emoji={emoji} />}
+                            priority
+                        />
+                    ) : (
+                        <RevealPhotoPlaceholder emoji={emoji} />
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function RevealPhotoPlaceholder({ emoji }: { emoji: string }) {
+    return (
+        <div className="flex h-full items-center justify-center bg-primary p-8 text-center">
+            <span className="text-[clamp(7rem,18vw,13rem)] leading-none" aria-hidden="true">
+                {emoji}
+            </span>
+        </div>
     );
 }

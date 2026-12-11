@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { WinnerDTO, WinnerPlacement, WinnerShowDTO, WinnerShowEvent } from "@/lib/contracts/winners";
 import { useWinnerShowRealtime } from "@/lib/realtime/winner-show-client";
+import { isStageFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 
 const placements: Array<{ value: WinnerPlacement; label: string; emoji: string; slug: string }> = [
     { value: "FIRST_RUNNER_UP", label: "1st runner-up", emoji: "🥈", slug: "first-runner-up" },
@@ -34,6 +35,7 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
     const showRef = useRef(initialShow);
     const [pending, setPending] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [footerVisible, setFooterVisible] = useState(false);
     const winnerByPlacement = new Map(winners.map((winner) => [winner.placement, winner]));
     const applyShow = useCallback((next: WinnerShowDTO | WinnerShowEvent) => {
         const normalized: WinnerShowDTO = "id" in next ? next : { ...showRef.current, ...next };
@@ -76,6 +78,17 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
         applyShow(initialShow);
     }, [applyShow, initialShow]);
 
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (!isStageFooterShortcut(event)) return;
+            event.preventDefault();
+            setFooterVisible((visible) => !visible);
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
+
     async function run(
         key: string,
         action: () => Promise<{ ok: boolean; data?: WinnerShowDTO; error?: { message: string } }>,
@@ -94,7 +107,7 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
     }
 
     return (
-        <div className="space-y-6">
+        <div aria-keyshortcuts="F8" className="space-y-6">
             <section className="flex flex-col gap-4 border-2 border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div className="flex items-center gap-3">
                     <span
@@ -104,28 +117,12 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
                     </span>
                     <div>
                         <p className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                            Controller link
+                            Stage connection
                         </p>
                         <p className="mt-1 font-semibold">
                             {status === "connected" ? "Live stage connected" : "Using refresh fallback"}
                         </p>
                     </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        variant="outline"
-                        disabled={pending !== null}
-                        onClick={() => void run("reset", () => resetWinnerShow())}
-                    >
-                        <RotateCcw /> Reset
-                    </Button>
-                    <Button
-                        variant="outline"
-                        disabled={pending !== null}
-                        onClick={() => void run("finish", () => finishWinnerShow())}
-                    >
-                        Finish show
-                    </Button>
                 </div>
             </section>
 
@@ -201,6 +198,31 @@ export function WinnerShowController({ initialShow, winners }: { initialShow: Wi
                     );
                 })}
             </div>
+
+            <footer
+                hidden={!footerVisible}
+                className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-card/95 p-4 shadow-[0_-4px_0_#000] backdrop-blur sm:p-5"
+            >
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Stage actions</p>
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={pending !== null}
+                            onClick={() => void run("reset", () => resetWinnerShow())}
+                        >
+                            <RotateCcw /> Reset
+                        </Button>
+                        <Button
+                            variant="outline"
+                            disabled={pending !== null}
+                            onClick={() => void run("finish", () => finishWinnerShow())}
+                        >
+                            Finish show
+                        </Button>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 }

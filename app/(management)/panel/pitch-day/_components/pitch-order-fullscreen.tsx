@@ -2,10 +2,10 @@
 
 import { Maximize, Pause, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { StageMusicToggle } from "@/app/(stage)/_components/stage-music-toggle";
 import { TeamLogo } from "@/components/team-logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { PitchTeamDTO } from "@/lib/contracts/pitch-day";
+import { isStageFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 
 export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[]; disabled?: boolean }) {
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -14,11 +14,13 @@ export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[
     const [open, setOpen] = useState(false);
     const [paused, setPaused] = useState(false);
     const [overflowing, setOverflowing] = useState(false);
+    const [footerVisible, setFooterVisible] = useState(false);
 
     function show() {
         const dialog = dialogRef.current;
         if (!dialog) return;
         setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        setFooterVisible(false);
         setOpen(true);
         dialog.showModal();
         if (listRef.current) listRef.current.scrollTop = 0;
@@ -35,6 +37,7 @@ export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[
         }
         dialogRef.current?.close();
         setOpen(false);
+        setFooterVisible(false);
     }
 
     useEffect(() => {
@@ -55,10 +58,17 @@ export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[
         };
         document.addEventListener("fullscreenchange", onFullscreenChange);
         media.addEventListener("change", onMotionChange);
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (!isStageFooterShortcut(event)) return;
+            event.preventDefault();
+            setFooterVisible((visible) => !visible);
+        };
+        window.addEventListener("keydown", onKeyDown);
         return () => {
             document.body.style.overflow = previousOverflow;
             document.removeEventListener("fullscreenchange", onFullscreenChange);
             media.removeEventListener("change", onMotionChange);
+            window.removeEventListener("keydown", onKeyDown);
             enteredFullscreen.current = false;
         };
     }, [open]);
@@ -130,27 +140,6 @@ export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[
                             </h2>
                             <p className="mt-2 text-muted-foreground">{teams.length} teams · Pitch order</p>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {open ? (
-                                <StageMusicToggle
-                                    locale="en"
-                                    volume={0.2}
-                                    className={buttonVariants({ variant: "outline" })}
-                                />
-                            ) : null}
-                            {overflowing ? (
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setPaused((value) => !value)}
-                                    aria-pressed={paused}
-                                >
-                                    {paused ? <Play /> : <Pause />} {paused ? "Resume" : "Pause"}
-                                </Button>
-                            ) : null}
-                            <Button variant="outline" onClick={close}>
-                                <X /> Exit fullscreen
-                            </Button>
-                        </div>
                     </header>
                     <section
                         ref={listRef}
@@ -184,6 +173,25 @@ export function PitchOrderFullscreen({ teams, disabled }: { teams: PitchTeamDTO[
                             ))}
                         </ol>
                     </section>
+                    <footer
+                        hidden={!footerVisible}
+                        className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-border bg-card/95 px-6 py-4 backdrop-blur sm:px-12"
+                    >
+                        <div className="flex flex-wrap gap-2">
+                            {overflowing ? (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setPaused((value) => !value)}
+                                    aria-pressed={paused}
+                                >
+                                    {paused ? <Play /> : <Pause />} {paused ? "Resume" : "Pause"}
+                                </Button>
+                            ) : null}
+                            <Button variant="outline" onClick={close}>
+                                <X /> Exit fullscreen
+                            </Button>
+                        </div>
+                    </footer>
                 </div>
             </dialog>
         </>

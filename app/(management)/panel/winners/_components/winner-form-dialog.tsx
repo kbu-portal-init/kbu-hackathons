@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
-import { FileUpload } from "@/components/file-upload";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -20,7 +19,6 @@ type FormFields = {
     placement?: "FIRST_RUNNER_UP" | "WINNER" | "SECOND_RUNNER_UP";
     submissionId?: string;
     summary?: string | null;
-    imageUrl?: string;
 };
 type Props<TInput extends FormFields, TOutput extends FieldValues = TInput> = {
     open: boolean;
@@ -41,7 +39,6 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
     const { form } = props;
     const typedForm = form as unknown as UseFormReturn<FormFields>;
     const { register, watch, setValue, formState } = typedForm;
-    const imageUrl = watch("imageUrl");
     const placement = watch("placement") ?? "WINNER";
     const submissionId = watch("submissionId") ?? "";
     const winnerId = watch("winnerId");
@@ -140,15 +137,12 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
                                 />
                                 {errors.summary && <FieldError errors={[errors.summary]} />}
                             </Field>
-                            <Field data-invalid={!!errors.imageUrl}>
-                                <FieldLabel>
-                                    Winner image override{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FieldLabel>
-                                {(imageUrl || selectedSubmission?.teamImageUrl) && (
+                            <Field>
+                                <FieldLabel>Team photo</FieldLabel>
+                                {selectedSubmission?.teamImageUrl && (
                                     <div className="overflow-hidden border-2 border-border">
                                         <Image
-                                            src={imageUrl || selectedSubmission?.teamImageUrl || ""}
+                                            src={selectedSubmission.teamImageUrl}
                                             alt={`${selectedSubmission?.teamName ?? "Team"} project preview`}
                                             width={800}
                                             height={450}
@@ -157,33 +151,10 @@ export function WinnerFormDialog<TInput extends FormFields, TOutput extends Fiel
                                         />
                                     </div>
                                 )}
-                                <div className="space-y-3">
-                                    <FileUpload
-                                        category="winner-image"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        currentFile={imageUrl}
-                                        onUploadComplete={(url) =>
-                                            setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
-                                        }
-                                        label="Upload winner image"
-                                        uploadHint="JPG, PNG, or WEBP"
-                                        inputId="winner-image-upload"
-                                        variant="detailed"
-                                    />
-                                    {imageUrl ? (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() =>
-                                                setValue("imageUrl", "", { shouldDirty: true, shouldValidate: true })
-                                            }
-                                        >
-                                            Clear image override
-                                        </Button>
-                                    ) : null}
-                                </div>
-                                {errors.imageUrl && <FieldError errors={[errors.imageUrl]} />}
+                                <p className="text-sm text-muted-foreground">
+                                    Uses the team photo, then the team logo. Manage the photo from the team's details
+                                    page.
+                                </p>
                             </Field>
                         </FieldGroup>
                         <DialogFooter className="mt-6 -mx-6 border-t-2 border-border/15 px-6 pt-4">

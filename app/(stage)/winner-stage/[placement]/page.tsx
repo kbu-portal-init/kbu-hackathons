@@ -4,6 +4,7 @@ import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import type { WinnerPlacement } from "@/lib/contracts/winners";
 import { getWinnerShow } from "@/lib/data/winner-show";
 import { getStageReadyWinnerByPlacement } from "@/lib/data/winners";
+import { WinnerStageLoading } from "../_components/winner-stage-loading";
 import { WinnerStageScreen } from "../_components/winner-stage-screen";
 
 const placementBySlug: Record<string, WinnerPlacement> = {
@@ -14,13 +15,7 @@ const placementBySlug: Record<string, WinnerPlacement> = {
 
 export default function WinnerStagePage({ params }: { params: Promise<{ placement: string }> }) {
     return (
-        <Suspense
-            fallback={
-                <main className="flex min-h-dvh items-center justify-center bg-foreground p-8 text-background">
-                    <p className="font-display text-sm font-bold uppercase tracking-[0.25em]">Loading stage…</p>
-                </main>
-            }
-        >
+        <Suspense fallback={<WinnerStageLoading />}>
             {params.then(({ placement }) => (
                 <WinnerStageContent slug={placement} />
             ))}

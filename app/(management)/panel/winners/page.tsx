@@ -26,7 +26,7 @@ export default function PanelWinnersPage({ searchParams }: { searchParams: Promi
                                 className: "focus-visible:outline-solid",
                             })}
                         >
-                            Open reveal controller
+                            Open reveal
                         </Link>
                         <Suspense fallback={<WinnerPodiumLaunchSkeleton />}>
                             <WinnerPodiumLaunch />

@@ -3,21 +3,11 @@ import { Suspense } from "react";
 import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { getWinnerPreviewById } from "@/lib/data/winners";
 import { WinnerPreviewScreen } from "../../_components/winner-preview-screen";
+import { WinnerStageLoading } from "../../_components/winner-stage-loading";
 
 export default function WinnerPreviewPage({ params }: { params: Promise<{ winnerId: string }> }) {
     return (
-        <Suspense
-            fallback={
-                <main
-                    data-winner-preview=""
-                    className="flex min-h-dvh items-center justify-center bg-background p-8 text-foreground"
-                >
-                    <p role="status" className="font-display text-lg font-bold">
-                        Loading preview...
-                    </p>
-                </main>
-            }
-        >
+        <Suspense fallback={<WinnerStageLoading />}>
             {params.then(({ winnerId }) => (
                 <WinnerPreviewContent winnerId={winnerId} />
             ))}

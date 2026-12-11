@@ -5,14 +5,15 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getPitchDay } from "@/actions/management/pitch-day";
 import { TeamLogo } from "@/components/team-logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { PitchSessionDTO } from "@/lib/contracts/pitch-day";
-import { StageMusicToggle } from "../../_components/stage-music-toggle";
+import { isStageFooterShortcut } from "@/lib/utils/kickoff-footer-shortcut";
 
 export function PitchDayStage({ initialSession }: { initialSession: PitchSessionDTO }) {
     const [session, setSession] = useState(initialSession);
     const [current, setCurrent] = useState(0);
     const [details, setDetails] = useState(true);
+    const [footerVisible, setFooterVisible] = useState(false);
     const team = session.teams[current];
 
     useEffect(() => {
@@ -32,6 +33,16 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [session.teams.length]);
+
+    useEffect(() => {
+        const onFooterShortcut = (event: KeyboardEvent) => {
+            if (!isStageFooterShortcut(event)) return;
+            event.preventDefault();
+            setFooterVisible((value) => !value);
+        };
+        window.addEventListener("keydown", onFooterShortcut);
+        return () => window.removeEventListener("keydown", onFooterShortcut);
+    }, []);
 
     async function refresh() {
         const result = await getPitchDay();
@@ -55,7 +66,10 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
         );
 
     return (
-        <main className="min-h-dvh overflow-x-hidden bg-background p-5 text-foreground sm:p-8 lg:p-12">
+        <main
+            aria-keyshortcuts="F8"
+            className="min-h-dvh overflow-x-hidden bg-background p-5 text-foreground sm:p-8 lg:p-12"
+        >
             <div className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-375 flex-col gap-6 pb-28 sm:gap-8 sm:pb-32">
                 <section className="grid gap-6 lg:grid-cols-[minmax(17rem,0.32fr)_minmax(0,0.68fr)] lg:gap-10">
                     <aside className="border-b-2 border-border pb-6 lg:border-r-2 lg:border-b-0 lg:pr-8">
@@ -151,7 +165,10 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
                         </div>
                     </section>
                 </section>
-                <footer className="fixed inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border bg-background px-5 py-4 sm:px-8 lg:px-12">
+                <footer
+                    hidden={!footerVisible}
+                    className="fixed inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border bg-background px-5 py-4 sm:px-8 lg:px-12"
+                >
                     <Button
                         variant="outline"
                         onClick={() => setCurrent((value) => Math.max(0, value - 1))}
@@ -171,7 +188,6 @@ export function PitchDayStage({ initialSession }: { initialSession: PitchSession
                             />
                         ))}
                     </fieldset>
-                    <StageMusicToggle locale="en" volume={0.2} className={buttonVariants({ variant: "outline" })} />
                     <Button
                         variant="outline"
                         onClick={() => setCurrent((value) => Math.min(session.teams.length - 1, value + 1))}

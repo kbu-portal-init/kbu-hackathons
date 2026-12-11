@@ -4,7 +4,7 @@ import { Pause, Play, Volume2 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
-import { TeamLogo } from "@/components/team-logo";
+import { TeamPhoto } from "@/components/team-photo";
 import { Button } from "@/components/ui/button";
 import type { PresentationTeamDTO } from "@/lib/contracts/judges";
 
@@ -160,43 +160,68 @@ export function TeamPresentation({
                 </header>
             ) : null}
             <div className={`${management ? "p-6" : "flex flex-1 items-center p-8 sm:p-16"} w-full`}>
-                <div className="relative z-10 mx-auto w-full max-w-5xl">
+                <div className="relative z-10 mx-auto w-full max-w-7xl">
                     <div className="mb-10 flex items-center justify-between">
                         <p className="font-display text-sm">
                             {String(index + 1).padStart(2, "0")} / {String(teams.length).padStart(2, "0")}
                         </p>
                     </div>
                     <div key={`${team.id}-${motion}`} className={contentAnimation}>
-                        <div className="flex flex-row items-center gap-5 sm:gap-8">
-                            <TeamLogo imageUrl={team.imageUrl} name={team.name} size="large" />
-                            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-7xl">{team.name}</h1>
-                        </div>
-                        <div className="mt-10 grid gap-3 sm:grid-cols-2">
-                            {team.members.map((member) => (
+                        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
+                            <div className="relative order-1 w-full">
                                 <div
-                                    key={member.id}
-                                    className="flex items-center gap-3 border-2 border-border/30 bg-card/70 p-3 text-card-foreground"
-                                >
-                                    {member.imageUrl ? (
-                                        <Image
-                                            src={member.imageUrl}
-                                            alt=""
-                                            width={48}
-                                            height={48}
-                                            unoptimized
-                                            className="size-12 object-cover"
-                                        />
-                                    ) : (
-                                        <div className="flex size-12 items-center justify-center bg-secondary font-display text-lg text-secondary-foreground">
-                                            {member.name.charAt(0)}
-                                        </div>
-                                    )}
-                                    <div>
-                                        <p className="font-semibold">{member.name}</p>
-                                        <p className="text-sm text-muted-foreground">{member.role}</p>
-                                    </div>
+                                    className="absolute inset-0 translate-x-2 translate-y-2 border-2 border-black bg-black"
+                                    aria-hidden="true"
+                                />
+                                <div className="relative aspect-video overflow-hidden border-2 border-black bg-background p-2.5">
+                                    <TeamPhoto
+                                        imageUrl={team.teamImageUrl}
+                                        logoUrl={team.imageUrl}
+                                        name={team.name}
+                                        sizes="(min-width: 1024px) 60vw, 100vw"
+                                        priority={index === 0}
+                                        placeholder={
+                                            <div className="flex h-full items-center justify-center bg-primary p-8 text-center text-primary-foreground">
+                                                <span className="font-display text-5xl font-black uppercase leading-none sm:text-7xl">
+                                                    Team
+                                                </span>
+                                            </div>
+                                        }
+                                    />
                                 </div>
-                            ))}
+                            </div>
+                            <div className="order-2 min-w-0">
+                                <h1 className="text-pretty wrap-break-word font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                                    {team.name}
+                                </h1>
+                                <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                                    {team.members.map((member) => (
+                                        <div
+                                            key={member.id}
+                                            className="flex items-center gap-3 border-2 border-border/30 bg-card/70 p-3 text-card-foreground"
+                                        >
+                                            {member.imageUrl ? (
+                                                <Image
+                                                    src={member.imageUrl}
+                                                    alt=""
+                                                    width={48}
+                                                    height={48}
+                                                    unoptimized
+                                                    className="size-12 object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex size-12 items-center justify-center bg-secondary font-display text-lg text-secondary-foreground">
+                                                    {member.name.charAt(0)}
+                                                </div>
+                                            )}
+                                            <div>
+                                                <p className="font-semibold">{member.name}</p>
+                                                <p className="text-sm text-muted-foreground">{member.role}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

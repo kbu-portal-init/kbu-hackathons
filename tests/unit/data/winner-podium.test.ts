@@ -16,7 +16,6 @@ function winner(
         placement,
         submissionId: `submission-${placement}`,
         summary: null,
-        imageUrl: null,
         status: "PUBLISHED",
         stageReadyAt: new Date("2026-12-11T00:00:00.000Z"),
         publishedAt: null,
@@ -27,7 +26,11 @@ function winner(
             id: `submission-${placement}`,
             teamId: `team-${placement}`,
             title: `Project ${placement}`,
-            team: { displayName: `Team ${placement}`, imageUrl: "https://media.example.test/team.webp" },
+            team: {
+                displayName: `Team ${placement}`,
+                imageUrl: "https://media.example.test/team.webp",
+                teamImageUrl: null,
+            },
         },
         ...overrides,
     };
@@ -95,14 +98,16 @@ it("loads the complete podium in one read without requiring homepage publication
     assert.equal("submission" in podium.winners.WINNER, false);
 });
 
-it("uses a winner image override and otherwise the canonical team image", async () => {
-    records = [
-        winner("WINNER", { imageUrl: "https://media.example.test/winner.webp" }),
-        winner("FIRST_RUNNER_UP"),
-        winner("SECOND_RUNNER_UP"),
-    ];
+it("uses the team photo, falls back to the logo, and leaves missing images null", async () => {
+    const first = winner("WINNER");
+    first.submission.team.teamImageUrl = "https://media.example.test/photo.webp";
+    const third = winner("SECOND_RUNNER_UP");
+    third.submission.team.imageUrl = null;
+    records = [first, winner("FIRST_RUNNER_UP"), third];
     const podium = await getWinnerPodium();
-    assert.equal(podium.winners?.WINNER.imageUrl, "https://media.example.test/winner.webp");
+    assert.equal(podium.winners?.WINNER.imageUrl, "https://media.example.test/photo.webp");
+    assert.equal(podium.winners?.WINNER.teamLogoUrl, "https://media.example.test/team.webp");
+    assert.equal(podium.winners?.SECOND_RUNNER_UP.imageUrl, null);
     assert.equal(podium.winners?.FIRST_RUNNER_UP.imageUrl, "https://media.example.test/team.webp");
     records = records.filter((record) => record.placement !== "WINNER");
     assert.deepEqual(await getWinnerPodium(), { readyCount: 2, winners: null });
