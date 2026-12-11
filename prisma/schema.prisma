@@ -160,6 +160,8 @@ model Winner {
   submissionId String          @unique
   submission   Submission      @relation(fields: [submissionId], references: [id], onDelete: Restrict)
   summary      String?
+  // Retained for rollback compatibility; the current Prisma client must not use it.
+  imageUrl     String?         @ignore
   status       WinnerStatus    @default(DRAFT)
   stageReadyAt DateTime?       @db.Timestamptz(3)
   publishedAt  DateTime?       @db.Timestamptz(3)
