@@ -13,7 +13,6 @@ export type WinnerShowPhase = z.infer<typeof WinnerShowPhaseSchema>;
 export const WinnerShowPlacementSchema = z.object({ placement: WinnerPlacementSchema });
 export type WinnerShowPlacementInput = z.infer<typeof WinnerShowPlacementSchema>;
 
-const WinnerImageUrlSchema = z.url("Invalid image URL").optional().or(z.literal(""));
 const WinnerSummarySchema = z.string().trim().max(2_000, "Summary must be at most 2000 characters long").nullish();
 const WinnerSubmissionIdSchema = z.string().min(1, "A submitted team project is required");
 
@@ -21,7 +20,6 @@ export const CreateWinnerInputSchema = z.object({
     placement: WinnerPlacementSchema,
     submissionId: WinnerSubmissionIdSchema,
     summary: WinnerSummarySchema,
-    imageUrl: WinnerImageUrlSchema,
 });
 
 export type CreateWinnerInput = z.output<typeof CreateWinnerInputSchema>;
@@ -34,7 +32,6 @@ export const updateWinnerSchema = winnerIdSchema.extend({
     placement: WinnerPlacementSchema.optional(),
     submissionId: WinnerSubmissionIdSchema.optional(),
     summary: WinnerSummarySchema,
-    imageUrl: WinnerImageUrlSchema,
 });
 
 export type UpdateWinnerInput = z.infer<typeof updateWinnerSchema>;
@@ -56,7 +53,7 @@ export type WinnerDTO = {
     projectName: string;
     summary: string | null;
     imageUrl: string | null;
-    imageOverrideUrl: string | null;
+    teamLogoUrl: string | null;
     status: WinnerStatus;
     stageReadyAt: string | null;
     publishedAt: string | null;
@@ -74,10 +71,7 @@ export type WinnerSubmissionOptionDTO = {
     winnerId: string | null;
 };
 
-export type PublicWinnerDTO = Omit<
-    WinnerDTO,
-    "createdById" | "status" | "stageReadyAt" | "submissionId" | "teamId" | "imageOverrideUrl"
->;
+export type PublicWinnerDTO = Omit<WinnerDTO, "createdById" | "status" | "stageReadyAt" | "submissionId" | "teamId">;
 export type PublicWinnersData = { revealAt: string | null; revealed: boolean; items: PublicWinnerDTO[] };
 export type WinnerPodiumDTO = {
     readyCount: number;

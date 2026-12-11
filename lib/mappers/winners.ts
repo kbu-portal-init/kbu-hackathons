@@ -7,7 +7,7 @@ export const winnerWithSubmissionInclude = {
             id: true,
             teamId: true,
             title: true,
-            team: { select: { displayName: true, imageUrl: true } },
+            team: { select: { displayName: true, imageUrl: true, teamImageUrl: true } },
         },
     },
 } satisfies Prisma.WinnerInclude;
@@ -23,8 +23,8 @@ export function mapWinnerToDTO(winner: WinnerWithSubmission): WinnerDTO {
         teamName: winner.submission.team.displayName,
         projectName: winner.submission.title,
         summary: winner.summary,
-        imageUrl: winner.imageUrl ?? winner.submission.team.imageUrl,
-        imageOverrideUrl: winner.imageUrl,
+        imageUrl: winner.submission.team.teamImageUrl ?? winner.submission.team.imageUrl,
+        teamLogoUrl: winner.submission.team.imageUrl,
         status: winner.status as WinnerStatus,
         stageReadyAt: winner.stageReadyAt?.toISOString() ?? null,
         publishedAt: winner.publishedAt?.toISOString() ?? null,
@@ -41,7 +41,6 @@ export function mapWinnerToPublicDTO(winner: WinnerWithSubmission): PublicWinner
         stageReadyAt: _stageReadyAt,
         submissionId: _submissionId,
         teamId: _teamId,
-        imageOverrideUrl: _imageOverrideUrl,
         ...publicWinner
     } = mapWinnerToDTO(winner);
     return publicWinner;

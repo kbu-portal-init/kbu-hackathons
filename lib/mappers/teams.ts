@@ -45,6 +45,7 @@ export function toTeamListItem(record: TeamListRecord): TeamListItem {
 
 export function toTeamDetail(
     record: TeamListRecord & {
+        teamImageUrl: string | null;
         updatedAt: Date;
         registration: {
             status: string;
@@ -84,6 +85,7 @@ export function toTeamDetail(
     const base = toTeamListItem(record);
     return {
         ...base,
+        teamImageUrl: record.teamImageUrl,
         updatedAt: record.updatedAt.toISOString(),
         submittedAt: record.registration?.submittedAt?.toISOString() ?? null,
         applicationNotes: record.registration?.applicationNotes ?? null,

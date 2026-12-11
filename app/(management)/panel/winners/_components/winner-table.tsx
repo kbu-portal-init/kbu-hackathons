@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ConfirmActionAlertDialog } from "@/components/confirm-action-alert-dialog";
+import { TeamPhoto } from "@/components/team-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -73,11 +74,19 @@ export function WinnerTable({
                                 <TableCell>
                                     <div className="flex items-center gap-3">
                                         <div className="relative size-12 overflow-hidden border-2 border-border bg-muted">
-                                            <Image
-                                                src={item.imageUrl ?? "/images/kbu.webp"}
-                                                alt=""
-                                                fill
-                                                className="object-cover"
+                                            <TeamPhoto
+                                                imageUrl={item.imageUrl}
+                                                logoUrl={item.teamLogoUrl}
+                                                name={item.teamName}
+                                                placeholder={
+                                                    <Image
+                                                        src="/images/kbu.webp"
+                                                        alt=""
+                                                        fill
+                                                        sizes="48px"
+                                                        className="object-cover"
+                                                    />
+                                                }
                                                 sizes="48px"
                                             />
                                         </div>

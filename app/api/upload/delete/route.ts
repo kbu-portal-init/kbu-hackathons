@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin, requireApprovedTeam, requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import { deleteObjectSchema } from "@/lib/contracts/storage";
 import prisma from "@/lib/prisma";
+import { R2_PUBLIC_URL } from "@/lib/r2";
 import { deleteObject } from "@/lib/services/storage";
 import { verifyManagementUploadDeleteToken } from "@/lib/services/upload-delete-token";
 import { toFieldErrors } from "@/lib/validation/zod";
@@ -14,7 +15,7 @@ const deleteRequestSchema = deleteObjectSchema
         deleteToken: z.string().max(128).optional(),
     })
     .superRefine((data, context) => {
-        if (Boolean(data.teamId) !== Boolean(data.memberId)) {
+        if (data.teamId && !data.memberId && !data.key.startsWith("uploads/team-photos/")) {
             context.addIssue({
                 code: "custom",
                 message: "Team ID and member ID must be provided together",
@@ -46,6 +47,11 @@ async function getUploadOwner(key: string) {
         if (key.startsWith("uploads/winners/")) {
             await requireOrganizerOrAdmin();
             return "winners";
+        }
+
+        if (key.startsWith("uploads/team-photos/")) {
+            await requireOrganizerOrAdmin();
+            return "team-photos";
         }
 
         if (key.startsWith("uploads/gallery/")) {
@@ -100,7 +106,17 @@ export async function POST(request: NextRequest) {
 
     let owner: string | null;
 
-    if (teamId && memberId) {
+    if (teamId && !memberId) {
+        try {
+            await requireOrganizerOrAdmin();
+        } catch {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (!key.startsWith(`uploads/team-photos/${teamId}/`)) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        owner = "team-photos";
+    } else if (teamId && memberId) {
         owner = await getManagementMemberUploadOwner(teamId);
 
         if (!owner) {
@@ -119,6 +135,16 @@ export async function POST(request: NextRequest) {
 
         if (!owner) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+    }
+
+    if (key.startsWith("uploads/team-photos/") || key.startsWith("uploads/winners/")) {
+        const referenced = await prisma.team.findFirst({
+            where: { teamImageUrl: `${R2_PUBLIC_URL}/${key}` },
+            select: { id: true },
+        });
+        if (referenced) {
+            return NextResponse.json({ error: "This photo is still assigned to a team." }, { status: 409 });
         }
     }
 

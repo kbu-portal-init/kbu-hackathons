@@ -39,6 +39,7 @@ export type TeamListItem = {
 };
 
 export type TeamDetailDTO = TeamListItem & {
+    teamImageUrl: string | null;
     updatedAt: string;
     submittedAt: string | null;
     applicationNotes: string | null;
@@ -105,6 +106,12 @@ export const updateTeamSchema = z
     });
 
 export type UpdateTeamInput = z.infer<typeof updateTeamSchema>;
+
+export const updateTeamPhotoSchema = teamIdSchema.extend({
+    teamImageUrl: z.url("Invalid team photo URL").nullable(),
+});
+
+export type UpdateTeamPhotoInput = z.infer<typeof updateTeamPhotoSchema>;
 
 export type UpdateTeamData = {
     teamId: string;

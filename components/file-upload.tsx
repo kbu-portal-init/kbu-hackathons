@@ -25,7 +25,7 @@ type FileUploadProps = {
         | "admin-profile-image"
         | "organizer-profile-image"
         | "announcement-image"
-        | "winner-image"
+        | "team-photo"
         | "gallery-image"
         | "team-gallery-image"
         | "member-profile-image"
@@ -42,7 +42,7 @@ type FileUploadProps = {
     inputId?: string;
     uploadContext?: {
         teamId: string;
-        memberId: string;
+        memberId?: string;
     };
 };
 

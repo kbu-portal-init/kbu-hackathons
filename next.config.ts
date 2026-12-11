@@ -14,9 +14,11 @@ const r2Hostname = (() => {
 
 const nextConfig: NextConfig = {
     output: "standalone",
+    serverExternalPackages: ["pdfkit"],
     deploymentId: process.env.NEXT_DEPLOYMENT_ID,
     outputFileTracingIncludes: {
         "/team/cards": ["./public/images/card-ref.jpg", "./public/fonts/Ethnocentric-Regular.otf"],
+        "/api/management/teams/[teamId]/submission/pdf": ["./public/fonts/IBMPlexSansThai-Regular.ttf"],
     },
     experimental: {
         staleTimes: {

@@ -11,7 +11,6 @@ import type {
 import { mapWinnerShowToEvent } from "@/lib/mappers/winner-show";
 import { mapWinnerToDTO, winnerWithSubmissionInclude } from "@/lib/mappers/winners";
 import prisma from "@/lib/prisma";
-import { isOwnedR2PublicUrl } from "@/lib/r2";
 import { publishWinnerChangedEvent, publishWinnerShowEvent } from "@/lib/realtime/winner-show";
 import { resetWinnerShowForPlacement } from "@/lib/services/winner-show";
 
@@ -28,8 +27,6 @@ function winnerError(error: unknown, fallbackCode: string, fallbackMessage: stri
                 return { code: error.message, message: "Choose a submitted team project." };
             case "WINNER_SUBMISSION_TAKEN":
                 return { code: error.message, message: "That team project is already assigned to a winner." };
-            case "INVALID_WINNER_IMAGE":
-                return { code: error.message, message: "Invalid winner image." };
         }
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
             return { code: "WINNER_PLACEMENT_TAKEN", message: "That placement already has a winner." };
@@ -38,12 +35,6 @@ function winnerError(error: unknown, fallbackCode: string, fallbackMessage: stri
 
     console.error(`[winners] ${fallbackCode}`, error);
     return { code: fallbackCode, message: fallbackMessage };
-}
-
-function validateImage(imageUrl: string | undefined) {
-    if (imageUrl && !isOwnedR2PublicUrl(imageUrl, "uploads/winners")) {
-        throw new Error("INVALID_WINNER_IMAGE");
-    }
 }
 
 function uniquePlacements(placements: WinnerPlacement[]) {
@@ -72,7 +63,6 @@ function mapConstraintError(error: unknown) {
 
 export async function createWinner(input: CreateWinnerInput, actorId: string): Promise<WinnerActionResult> {
     try {
-        validateImage(input.imageUrl);
         const winner = await prisma.$transaction(async (tx) => {
             try {
                 await ensureEligibleSubmission(tx, input.submissionId);
@@ -81,7 +71,6 @@ export async function createWinner(input: CreateWinnerInput, actorId: string): P
                         placement: input.placement,
                         submissionId: input.submissionId,
                         summary: input.summary || null,
-                        imageUrl: input.imageUrl || null,
                         createdById: actorId,
                     },
                 });
@@ -108,7 +97,6 @@ export async function createWinner(input: CreateWinnerInput, actorId: string): P
 
 export async function updateWinner(input: UpdateWinnerInput, actorId: string): Promise<WinnerActionResult> {
     try {
-        validateImage(input.imageUrl);
         const result = await prisma.$transaction(async (tx) => {
             const current = await tx.winner.findUnique({ where: { id: input.winnerId } });
             if (!current) throw new Error("WINNER_NOT_FOUND");
@@ -122,7 +110,6 @@ export async function updateWinner(input: UpdateWinnerInput, actorId: string): P
                         ...(input.placement !== undefined ? { placement: input.placement } : {}),
                         ...(input.submissionId !== undefined ? { submissionId: input.submissionId } : {}),
                         ...(input.summary !== undefined ? { summary: input.summary || null } : {}),
-                        ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl || null } : {}),
                     },
                 });
                 await tx.auditLog.create({

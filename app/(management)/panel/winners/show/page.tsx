@@ -11,7 +11,7 @@ export default function WinnerShowControllerPage() {
         <main className="space-y-8">
             <DashboardPageHeader
                 eyebrow="Live stage"
-                title="Winner reveal controller"
+                title="Winner reveal"
                 description="Coordinate the projector and move each stage-ready placement from waiting to reveal to finished."
             />
             <Suspense fallback={<DashboardListSkeleton />}>

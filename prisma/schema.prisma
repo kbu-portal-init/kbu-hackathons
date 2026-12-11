@@ -160,7 +160,6 @@ model Winner {
   submissionId String          @unique
   submission   Submission      @relation(fields: [submissionId], references: [id], onDelete: Restrict)
   summary      String?
-  imageUrl     String?
   status       WinnerStatus    @default(DRAFT)
   stageReadyAt DateTime?       @db.Timestamptz(3)
   publishedAt  DateTime?       @db.Timestamptz(3)
@@ -204,6 +203,7 @@ model Team {
   loginName    String           @unique
   displayName  String
   imageUrl     String?
+  teamImageUrl String?
   userId       String?          @unique
   user         User?            @relation(fields: [userId], references: [id], onDelete: Restrict)
   members      TeamMember[]

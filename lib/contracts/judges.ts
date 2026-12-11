@@ -15,5 +15,6 @@ export type PresentationTeamDTO = {
     id: string;
     name: string;
     imageUrl: string | null;
+    teamImageUrl: string | null;
     members: { id: string; name: string; role: string; imageUrl: string | null }[];
 };
