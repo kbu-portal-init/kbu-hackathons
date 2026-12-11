@@ -1,4 +1,5 @@
 import { ArrowUpRight, BookOpen, ClipboardCheck, FileText, Presentation, Trophy } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { PosterPanel } from "@/components/poster-panel";
 import { buttonVariants } from "@/components/ui/button";
@@ -98,6 +99,29 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                         </h3>
                     </div>
                     <p className="mt-4 max-w-3xl text-sm font-medium text-foreground">{t.guide.pitch.lead}</p>
+                    <p className="mt-4 max-w-3xl border-l-4 border-primary pl-4 font-semibold text-foreground">
+                        {t.guide.pitch.laptopRule}
+                    </p>
+                    <figure className="mt-5">
+                        <Image
+                            src="/images/how-to-pitch.png"
+                            alt={t.guide.pitch.screenAlt}
+                            width={1720}
+                            height={948}
+                            sizes="(max-width: 768px) 100vw, 75vw"
+                            className="h-auto w-full border border-border"
+                        />
+                        <figcaption className="mt-2 text-sm leading-6 text-muted-foreground">
+                            {t.guide.pitch.screenCaption}
+                        </figcaption>
+                    </figure>
+                    <h4 className="mt-5 font-semibold text-foreground">{t.guide.pitch.flowTitle}</h4>
+                    <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm leading-6 text-foreground">
+                        {t.guide.pitch.flow.map((step) => (
+                            <li key={step}>{step}</li>
+                        ))}
+                    </ol>
+                    <p className="mt-4 max-w-3xl text-sm leading-6 text-foreground">{t.guide.pitch.timingNote}</p>
                     <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
                         {t.guide.pitch.recommendation}
                     </p>
@@ -115,6 +139,12 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                             </li>
                         ))}
                     </ol>
+                    <h4 className="mt-5 font-semibold text-foreground">{t.guide.pitch.preparationTitle}</h4>
+                    <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-sm leading-6 text-foreground">
+                        {t.guide.pitch.preparation.map((tip) => (
+                            <li key={tip}>{tip}</li>
+                        ))}
+                    </ul>
                     <section className="mt-5 border-t-2 border-border/15 pt-5">
                         <div className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
                             <span className="font-display text-sm font-bold text-primary">
@@ -168,6 +198,9 @@ export function ReferenceSections({ t }: { t: Messages["references"] }) {
                         ))}
                     </ul>
                     <p className="mt-4 text-sm leading-6 text-muted-foreground">{t.guide.submission.finalizeNote}</p>
+                    <p className="mt-2 text-sm font-medium leading-6 text-foreground">
+                        {t.guide.submission.deckDeadlineNote}
+                    </p>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{t.guide.submission.repositoryNote}</p>
                     <Link className={buttonVariants({ variant: "brand", className: "mt-5" })} href="/team/submit">
                         {t.guide.submission.cta}
