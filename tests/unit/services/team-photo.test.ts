@@ -41,7 +41,10 @@ before(async () => {
         },
         winner: { findMany: async () => (linkedWinner ? [{ placement: "WINNER" }] : []) },
     };
-    mockModule("@/lib/prisma", { default: { $transaction: async (fn: (client: typeof tx) => unknown) => fn(tx) } });
+    mockModule("@/lib/prisma", {
+        __esModule: true,
+        default: { $transaction: async (fn: (client: typeof tx) => unknown) => fn(tx) },
+    });
     ({ updateTeamPhoto } = await import("@/lib/services/team-photo"));
 });
 
