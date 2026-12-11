@@ -113,4 +113,6 @@ Before starting UI work, ask the user when antislop applies: during the work, or
 
 ## Public language support
 
+The participant pitch guide includes `/images/how-to-pitch.png` as a labeled demo screen and explains the required organizer-provided laptop, submitted deck-first flow, optional demo/video, and separate countdown. Its deadline notice is shared with the pitch deck field in `/team/submit` in English and Thai: deck changes after the deadline are not considered for judging. This is an event rule, not automatic snapshotting of external content. Other submission-form copy remains English.
+
 The public site supports English and Thai through the `kbu-locale` cookie and typed dictionaries in `lib/i18n`. English is the fallback. The switcher preserves the current URL and refreshes server-rendered pages. Interface copy is translated across the homepage, announcements, resources, registration, login, and reset-password flows. Database-authored announcement/resource content remains in its authored language. Authenticated workspaces are not fully bilingual; translated coverage is limited to shared shells, the participant guide (including an adaptable suggested five-minute pitch and two-minute Q&A outline), and the participant team overview where implemented.

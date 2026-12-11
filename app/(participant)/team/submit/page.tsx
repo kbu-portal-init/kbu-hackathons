@@ -3,6 +3,8 @@ import { DashboardFormSkeleton } from "@/components/dashboard-skeletons";
 import { requireApprovedTeam } from "@/lib/auth/guards";
 import { getEventSettings } from "@/lib/data/event-settings";
 import { getTeamSubmission } from "@/lib/data/submissions";
+import { getMessages } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 import { getSubmissionWindowState } from "@/lib/services/submission-window";
 import { SubmissionForm } from "./_components/submission-form";
 
@@ -27,7 +29,7 @@ export default async function TeamSubmitPage() {
 }
 
 async function SubmissionContent({ teamId }: { teamId: string }) {
-    const [submission, event] = await Promise.all([getTeamSubmission(teamId), getEventSettings()]);
+    const [submission, event, locale] = await Promise.all([getTeamSubmission(teamId), getEventSettings(), getLocale()]);
     const submissionOpen = getSubmissionWindowState(event, new Date()) === "OPEN";
 
     return (
@@ -44,7 +46,11 @@ async function SubmissionContent({ teamId }: { teamId: string }) {
                     )}
                 </p>
             )}
-            <SubmissionForm submission={submission} submissionOpen={submissionOpen} />
+            <SubmissionForm
+                submission={submission}
+                submissionOpen={submissionOpen}
+                deckDeadlineNote={getMessages(locale).references.guide.submission.deckDeadlineNote}
+            />
         </>
     );
 }
