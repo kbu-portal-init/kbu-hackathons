@@ -32,6 +32,7 @@ export default async function TeamSubmitPage() {
 async function SubmissionContent({ teamId }: { teamId: string }) {
     const [submission, event, locale] = await Promise.all([getTeamSubmission(teamId), getEventSettings(), getLocale()]);
     const submissionOpen = getSubmissionWindowState(event, new Date()) === "OPEN";
+    const canEdit = submissionOpen || submission?.status === "REOPENED";
 
     return (
         <>
@@ -43,7 +44,7 @@ async function SubmissionContent({ teamId }: { teamId: string }) {
             )}
             <SubmissionForm
                 submission={submission}
-                submissionOpen={submissionOpen}
+                canEdit={canEdit}
                 deckDeadlineNote={getMessages(locale).references.guide.submission.deckDeadlineNote}
             />
         </>

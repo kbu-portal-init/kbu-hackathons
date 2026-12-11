@@ -42,9 +42,10 @@ export async function saveTeamSubmission(
     finalize: boolean,
     actorId: string,
 ): Promise<ActionResult<SubmissionDTO>> {
-    const window = await checkWindow();
-    if (!window.ok) return { ok: false, error: { code: window.code, message: window.message } };
     const existing = await prisma.submission.findUnique({ where: { teamId } });
+    const window = await checkWindow();
+    if (!window.ok && existing?.status !== "REOPENED")
+        return { ok: false, error: { code: window.code, message: window.message } };
     if (existing?.status === "SUBMITTED" && !finalize)
         return {
             ok: false,

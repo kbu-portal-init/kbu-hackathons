@@ -37,11 +37,11 @@ function initialValues(submission: SubmissionDTO | null): FormValues {
 
 export function SubmissionForm({
     submission,
-    submissionOpen = true,
+    canEdit = true,
     deckDeadlineNote,
 }: {
     submission: SubmissionDTO | null;
-    submissionOpen?: boolean;
+    canEdit?: boolean;
     deckDeadlineNote: string;
 }) {
     const [values, setValues] = useState(() => initialValues(submission));
@@ -106,7 +106,7 @@ export function SubmissionForm({
                     organizer.
                 </div>
             )}
-            {!submissionOpen && (
+            {!canEdit && (
                 <div className="border-2 border-border bg-accent p-4 font-medium text-accent-foreground">
                     Submissions are not currently open.
                 </div>
@@ -158,7 +158,7 @@ export function SubmissionForm({
                                     id={`submission-${name}`}
                                     className="min-h-28"
                                     disabled={locked || isPending}
-                                    readOnly={!submissionOpen}
+                                    readOnly={!canEdit}
                                     maxLength={maxLength}
                                     value={values[name]}
                                     aria-invalid={fieldError ? true : undefined}
@@ -169,7 +169,7 @@ export function SubmissionForm({
                                 <Input
                                     id={`submission-${name}`}
                                     disabled={locked || isPending}
-                                    readOnly={!submissionOpen}
+                                    readOnly={!canEdit}
                                     maxLength={maxLength}
                                     type={type}
                                     value={values[name]}
@@ -201,12 +201,7 @@ export function SubmissionForm({
                     );
                 })}
                 <div className="flex flex-col gap-3 border-t-2 border-border/15 pt-5 sm:flex-row sm:justify-end">
-                    <Button
-                        variant="outline"
-                        className="px-5"
-                        disabled={locked || isPending || !submissionOpen}
-                        type="submit"
-                    >
+                    <Button variant="outline" className="px-5" disabled={locked || isPending || !canEdit} type="submit">
                         {isPending ? (
                             "Saving..."
                         ) : draftSaved ? (
@@ -223,7 +218,7 @@ export function SubmissionForm({
                             <Button
                                 variant="default"
                                 className="h-11 px-5 font-display text-sm font-semibold"
-                                disabled={locked || isPending || !submissionOpen}
+                                disabled={locked || isPending || !canEdit}
                             >
                                 {finalized ? (
                                     <span className="inline-flex items-center gap-2">
