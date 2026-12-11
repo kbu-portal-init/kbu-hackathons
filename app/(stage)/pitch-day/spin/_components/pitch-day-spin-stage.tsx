@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, MonitorPlay, RotateCw, Shuffle } from "lucide-react";
+import { ArrowLeft, RotateCw, Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { spinPitchDay } from "@/actions/management/pitch-day";
@@ -93,26 +93,15 @@ export function PitchDaySpinStage({
         setPhase("revealed");
     }
 
-    const teamCount = phase === "revealed" ? session.teams.length : drawTeams.length;
-
     return (
         <main className="min-h-dvh overflow-x-hidden bg-background px-4 py-6 text-foreground sm:px-8 sm:py-8">
             <div className="mx-auto flex min-h-[calc(100dvh-3rem)] max-w-7xl flex-col sm:min-h-[calc(100dvh-4rem)]">
-                <header className="flex items-start justify-between gap-6">
+                <header>
                     <div>
-                        <p className="font-display text-xs font-bold uppercase tracking-[0.28em] text-primary">
-                            Pitch Day 2 · Live draw
-                        </p>
-                        <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold uppercase leading-[0.9] sm:text-7xl">
+                        <h1 className="max-w-3xl font-display text-4xl font-bold uppercase leading-[0.9] sm:text-7xl">
                             {phase === "spinning" ? "Drawing the order" : "Who pitches first?"}
                         </h1>
                     </div>
-                    <p className="shrink-0 pt-1 text-right text-sm font-semibold text-muted-foreground">
-                        {teamCount} teams
-                        <span className="block text-xs font-normal">
-                            {phase === "revealed" ? "saved pitch order" : "eligible for the draw"}
-                        </span>
-                    </p>
                 </header>
 
                 <div className="flex flex-1 flex-col justify-center py-8 sm:py-10">
@@ -124,15 +113,10 @@ export function PitchDaySpinStage({
                     {phase === "error" ? <ErrorView message={error} onRetry={requestSpin} /> : null}
                 </div>
 
-                <footer className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm font-semibold">
+                <footer className="flex flex-wrap items-center gap-3 pt-4 text-sm font-semibold">
                     <Link href="/panel/pitch-day" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-                        <ArrowLeft /> Back to controls
+                        <ArrowLeft /> Back
                     </Link>
-                    {phase === "revealed" ? (
-                        <Link href="/pitch-day" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                            <MonitorPlay /> Open pitch stage
-                        </Link>
-                    ) : null}
                 </footer>
             </div>
             <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>

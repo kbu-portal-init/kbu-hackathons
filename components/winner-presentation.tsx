@@ -1,87 +1,106 @@
 import { cn } from "cn";
-import { Award, Trophy } from "lucide-react";
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import type { WinnerPlacement } from "@/lib/contracts/winners";
+import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
+import { TeamPhoto } from "@/components/team-photo";
+import type { PublicWinnerDTO } from "@/lib/contracts/winners";
 
 export function WinnerPresentationShell({
-    placement,
-    headerAside,
     children,
+    centered = false,
+    label,
 }: {
-    placement?: WinnerPlacement;
-    headerAside: ReactNode;
     children: ReactNode;
+    centered?: boolean;
+    label?: string;
 }) {
-    return (
-        <main
-            data-winner-preview={placement ?? ""}
-            className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
-        >
-            <div aria-hidden="true" className="pointer-events-none fixed inset-0">
-                <Image
-                    src="/images/kbu.webp"
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    loading="eager"
-                    className="object-cover object-[65%_center] lg:object-center"
-                />
-                <div className="absolute inset-0 bg-[image:var(--winner-preview-scrim)]" />
-            </div>
-            <header className="relative z-10 flex flex-wrap items-start justify-between gap-6 p-5 sm:p-8 lg:px-12 lg:py-10">
-                <p className="flex items-stretch gap-3 font-display font-bold uppercase sm:gap-4">
-                    <span className="flex flex-col justify-center text-2xl leading-[0.95] tracking-tight sm:text-3xl">
-                        <span>KBU</span>
-                        <span>Hackathon</span>
-                    </span>
-                    <span className="flex items-center bg-primary px-3 py-3 text-2xl leading-none tracking-tight text-primary-foreground sm:px-4 sm:text-3xl">
-                        2026
-                    </span>
-                </p>
-                {headerAside}
+    const content = (
+        <>
+            <header className="relative z-10 flex w-full shrink-0 items-center justify-center px-5 py-2 sm:px-8 lg:px-16">
+                <div className="flex flex-wrap items-center justify-center gap-4 lg:gap-6">
+                    <p className="flex min-h-11 items-center border-2 border-black bg-primary px-3 py-2 font-display text-xs font-black uppercase leading-none tracking-[0.24em] text-primary-foreground shadow-[4px_4px_0_#000] sm:px-4 lg:min-h-12 lg:px-5 lg:py-3 lg:text-base">
+                        Life at KBU Hackathon / 2026
+                    </p>
+                    {label ? (
+                        <p className="flex min-h-11 items-center border-2 border-black bg-primary px-3 py-2 font-display text-xs font-black uppercase leading-none tracking-[0.18em] text-primary-foreground shadow-[4px_4px_0_#000] sm:px-4 lg:min-h-12 lg:px-5 lg:py-3 lg:text-base">
+                            {label}
+                        </p>
+                    ) : null}
+                </div>
             </header>
             {children}
+        </>
+    );
+
+    return (
+        <main
+            data-winner-stage-theme="launchpad"
+            className={cn(
+                "relative isolate flex min-h-dvh flex-col bg-background text-foreground",
+                !centered && "lg:h-dvh",
+            )}
+        >
+            <div
+                aria-hidden="true"
+                className="winner-ambient kickoff-ambient pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+            />
+            <KickoffNetworkBackground />
+            {centered ? (
+                <div className="relative z-10 my-auto flex w-full shrink-0 flex-col gap-4 py-4 sm:gap-5">{content}</div>
+            ) : (
+                content
+            )}
         </main>
     );
 }
 
-export function WinnerAwardIcon({
-    placement,
-    className,
-    strokeWidth = 1.75,
-}: {
-    placement: WinnerPlacement;
-    className?: string;
-    strokeWidth?: number;
-}) {
-    const Icon = placement === "WINNER" ? Trophy : Award;
-    return <Icon className={className} strokeWidth={strokeWidth} aria-hidden="true" />;
+export function WinnerPresentationTitle({ plural = false }: { plural?: boolean }) {
+    return (
+        <h2 className="font-display text-[clamp(2rem,min(4.5vw,7dvh),4.5rem)] font-black uppercase leading-none tracking-tight">
+            {plural ? "Winning Teams" : "Winning Team"}
+        </h2>
+    );
 }
 
-export function WinnerPlacementBadge({
-    placement,
-    label,
+export function WinnerPlacementLabel({ label, emphasized = false }: { label: string; emphasized?: boolean }) {
+    return (
+        <div className="flex min-h-10 items-center justify-center">
+            <p
+                className={cn(
+                    "winner-placement-text font-display font-bold uppercase leading-tight text-primary",
+                    emphasized
+                        ? "text-[clamp(1.5rem,min(3vw,2.5rem),2.5rem)]"
+                        : "text-[clamp(1.125rem,min(2vw,3.5dvh),1.75rem)]",
+                )}
+            >
+                {label}
+            </p>
+        </div>
+    );
+}
+
+export function WinnerPresentationPhoto({
+    winner,
     className,
+    sizes,
 }: {
-    placement: WinnerPlacement;
-    label: string;
+    winner: PublicWinnerDTO;
     className?: string;
+    sizes: string;
 }) {
     return (
-        <Badge
-            data-winner-placement={placement}
-            variant="accent"
-            className={cn(
-                "h-auto max-w-full gap-3 rounded-none border-accent px-4 py-3 font-display text-base font-bold uppercase sm:px-5 sm:text-xl",
-                className,
-            )}
-        >
-            <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center sm:size-7">
-                <WinnerAwardIcon placement={placement} className="size-full" />
-            </span>
-            {label}
-        </Badge>
+        <div className={cn("relative aspect-video w-full shrink-0", className)}>
+            <TeamPhoto
+                imageUrl={winner.imageUrl}
+                logoUrl={winner.teamLogoUrl}
+                name={winner.teamName}
+                sizes={sizes}
+                priority
+                placeholder={
+                    <div className="flex h-full items-center justify-center bg-muted text-base text-muted-foreground">
+                        Photo not provided
+                    </div>
+                }
+            />
+        </div>
     );
 }

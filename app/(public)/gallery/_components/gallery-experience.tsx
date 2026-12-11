@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Download, Maximize2, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Maximize2, Pause, Play, X } from "lucide-react";
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
     type GalleryPublicImageDTO,
@@ -8,28 +8,6 @@ import {
     type PublicGalleryPageResult,
 } from "@/lib/contracts/gallery";
 import type { Messages } from "@/lib/i18n/messages";
-
-const themes = [
-    { id: "launch", label: "Launch", swatch: "bg-orange-500", audioSrc: "/audio/kickoff-beat.mp3" },
-    {
-        id: "midnight",
-        label: "Midnight",
-        swatch: "bg-cyan-400",
-        audioSrc: "/audio/orvien-electronic-corporate-612068.mp3",
-    },
-    {
-        id: "afterhours",
-        label: "Afterhours",
-        swatch: "bg-violet-400",
-        audioSrc: "/audio/atlasaudio-upbeat-corporate-636762.mp3",
-    },
-    {
-        id: "victory",
-        label: "Victory",
-        swatch: "bg-amber-300",
-        audioSrc: "/audio/331music-spirit-of-victory-595019.mp3",
-    },
-] as const;
 
 type GalleryExperienceProps = {
     images: GalleryPublicImageDTO[];
@@ -52,17 +30,13 @@ export function GalleryExperience({
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [loadError, setLoadError] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-    const [themeIndex, setThemeIndex] = useState(0);
-    const [audioOn, setAudioOn] = useState(false);
     const [autoScroll, setAutoScroll] = useState(false);
     const [footerVisible, setFooterVisible] = useState(false);
-    const audioRef = useRef<HTMLAudioElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const dialogRef = useRef<HTMLDivElement>(null);
     const previouslyFocusedRef = useRef<HTMLElement | null>(null);
     const dialogWasOpenRef = useRef(false);
     const loadMoreRef = useRef<HTMLDivElement>(null);
-    const theme = themes[themeIndex];
     const selectedImage = selectedIndex === null ? null : galleryImages[selectedIndex];
 
     function openImageLabel(index: number) {
@@ -174,14 +148,6 @@ export function GalleryExperience({
     }, [selectedIndex]);
 
     useEffect(() => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        audio.src = theme.audioSrc;
-        audio.load();
-        if (audioOn) void audio.play().catch(() => setAudioOn(false));
-    }, [audioOn, theme.audioSrc]);
-
-    useEffect(() => {
         if (!autoScroll || selectedIndex !== null) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             setAutoScroll(false);
@@ -209,6 +175,11 @@ export function GalleryExperience({
         animationFrame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(animationFrame);
     }, [autoScroll, hasMore, isLoadingMore, selectedIndex]);
+
+    useEffect(() => {
+        document.documentElement.classList.toggle("gallery-autoscroll", autoScroll);
+        return () => document.documentElement.classList.remove("gallery-autoscroll");
+    }, [autoScroll]);
 
     function openImage(index: number) {
         const activeElement = document.activeElement;
@@ -253,22 +224,23 @@ export function GalleryExperience({
 
     return (
         <div
-            data-gallery-theme={theme.id}
+            data-gallery-theme="launch"
             className="min-h-full bg-[var(--gallery-surface)] text-[var(--gallery-ink)] transition-colors duration-500"
             onWheel={() => autoScroll && setAutoScroll(false)}
             onTouchStart={() => autoScroll && setAutoScroll(false)}
         >
             <div aria-hidden={selectedImage ? true : undefined} inert={selectedImage ? true : undefined}>
                 <main className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-                    <header className="max-w-2xl border-l-4 border-[var(--gallery-accent)] pl-5 sm:pl-7">
-                        <p className="font-display text-sm font-semibold tracking-wide text-[var(--gallery-accent)]">
-                            KBU Hackathon 2026
-                        </p>
-                        <h1 className="mt-4 font-display text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.88] tracking-[-0.06em]">
-                            {copy.title}
-                        </h1>
-                        <p className="mt-6 max-w-md text-base leading-7 opacity-75 sm:text-lg">{copy.description}</p>
-                    </header>
+                    {!autoScroll ? (
+                        <header className="max-w-2xl">
+                            <h1 className="font-display text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.88] tracking-[-0.06em]">
+                                {copy.title}
+                            </h1>
+                            <p className="mt-6 max-w-md text-base leading-7 opacity-75 sm:text-lg">
+                                {copy.description}
+                            </p>
+                        </header>
+                    ) : null}
 
                     {!isEnabled || galleryImages.length === 0 ? (
                         <div className="mt-20 border-y border-[var(--gallery-ink)]/20 py-16 text-center">
@@ -276,13 +248,15 @@ export function GalleryExperience({
                         </div>
                     ) : (
                         <>
-                            <div className="mt-16 columns-1 gap-3 sm:columns-2 lg:columns-3">
+                            <div
+                                className={`${autoScroll ? "mt-0" : "mt-16"} columns-1 gap-3 sm:columns-2 lg:columns-3`}
+                            >
                                 {galleryImages.map((image, index) => {
                                     return (
                                         <button
                                             key={image.id}
                                             type="button"
-                                            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden bg-[var(--gallery-ink)] text-left align-top focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[var(--gallery-accent)]"
+                                            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[var(--gallery-ink)] text-left align-top focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[var(--gallery-accent)]"
                                             onClick={() => openImage(index)}
                                             aria-label={openImageLabel(index + 1)}
                                         >
@@ -291,7 +265,7 @@ export function GalleryExperience({
                                                 src={image.imageUrl}
                                                 alt={`Gallery artwork ${index + 1}`}
                                                 loading={index === 0 ? "eager" : "lazy"}
-                                                className="block h-auto w-full transition duration-700 ease-out group-hover:scale-[1.025]"
+                                                className="block h-auto w-full rounded-2xl border-2 border-[var(--gallery-ink)] transition duration-700 ease-out group-hover:scale-[1.025]"
                                             />
                                             <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-black/65 px-4 py-3 text-sm font-medium text-white transition-transform group-hover:translate-y-0 group-focus-visible:translate-y-0">
                                                 <span>{openImageLabel(index + 1)}</span>
@@ -319,62 +293,13 @@ export function GalleryExperience({
                     )}
                 </main>
 
-                <div
-                    className={`fixed left-5 z-40 flex items-center gap-2 sm:left-8 ${footerVisible ? "bottom-[5.5rem]" : "bottom-5"}`}
-                >
-                    <button
-                        type="button"
-                        aria-controls="gallery-controls"
-                        aria-pressed={footerVisible}
-                        onClick={() => setFooterVisible((visible) => !visible)}
-                        className="border border-[var(--gallery-ink)]/30 bg-[var(--gallery-surface)]/90 px-3 py-2 text-xs font-semibold shadow-sm backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gallery-accent)]"
-                    >
-                        {copy.operatorControls}
-                    </button>
-                    <span className="text-xs opacity-45">{copy.pressF8}</span>
-                </div>
-                {/* biome-ignore lint/a11y/useMediaCaption: Gallery tracks are background music without spoken content. */}
-                <audio ref={audioRef} loop preload="none" />
-
                 {footerVisible && (
                     <footer
                         id="gallery-controls"
                         className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--gallery-ink)]/20 bg-[var(--gallery-surface)]/95 px-4 py-3 text-[var(--gallery-ink)] shadow-[0_-10px_30px_rgba(0,0,0,0.12)] backdrop-blur sm:px-8"
                     >
-                        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="mr-1 text-xs font-semibold opacity-65">{copy.theme}</span>
-                                {themes.map((option, index) => (
-                                    <button
-                                        key={option.id}
-                                        type="button"
-                                        aria-pressed={themeIndex === index}
-                                        onClick={() => setThemeIndex(index)}
-                                        className={`inline-flex min-h-10 items-center gap-2 border border-[var(--gallery-ink)]/25 px-3 text-xs font-semibold transition-colors hover:bg-[var(--gallery-ink)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gallery-accent)] ${themeIndex === index ? "bg-[var(--gallery-ink)] text-[var(--gallery-surface)]" : ""}`}
-                                    >
-                                        <span className={`size-2.5 rounded-full ${option.swatch}`} aria-hidden="true" />
-                                        {option.label}
-                                    </button>
-                                ))}
-                            </div>
+                        <div className="mx-auto flex max-w-7xl justify-end gap-3">
                             <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    aria-pressed={audioOn}
-                                    onClick={() => {
-                                        const next = !audioOn;
-                                        setAudioOn(next);
-                                        if (!next) audioRef.current?.pause();
-                                    }}
-                                    className="inline-flex min-h-10 items-center gap-2 border border-[var(--gallery-ink)]/25 px-3 text-xs font-semibold hover:bg-[var(--gallery-ink)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gallery-accent)]"
-                                >
-                                    {audioOn ? (
-                                        <Volume2 className="size-4" aria-hidden="true" />
-                                    ) : (
-                                        <VolumeX className="size-4" aria-hidden="true" />
-                                    )}
-                                    {audioOn ? copy.audioOn : copy.audioOff}
-                                </button>
                                 <button
                                     type="button"
                                     aria-pressed={autoScroll}
@@ -408,7 +333,7 @@ export function GalleryExperience({
                         <img
                             src={selectedImage.imageUrl}
                             alt={`Gallery artwork ${selectedIndex + 1}`}
-                            className="max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] object-contain sm:max-h-[calc(100dvh-4rem)] sm:max-w-[calc(100vw-8rem)]"
+                            className="max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-2xl object-contain sm:max-h-[calc(100dvh-4rem)] sm:max-w-[calc(100vw-8rem)]"
                         />
                         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/70 p-3 text-white sm:bottom-4 sm:left-4 sm:right-4">
                             <span className="text-xs opacity-75">

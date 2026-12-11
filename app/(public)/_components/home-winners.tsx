@@ -1,10 +1,9 @@
 import { Trophy } from "lucide-react";
-import Image from "next/image";
+import { TeamPhoto } from "@/components/team-photo";
 import type { PublicWinnerDTO, WinnerPlacement } from "@/lib/contracts/winners";
 import { listPublicWinners } from "@/lib/data/winners";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { isOwnedR2PublicUrl } from "@/lib/r2";
 
 const placements: WinnerPlacement[] = ["FIRST_RUNNER_UP", "WINNER", "SECOND_RUNNER_UP"];
 
@@ -59,32 +58,26 @@ function WinnerCard({
                         {isWinner ? "01" : placement === "FIRST_RUNNER_UP" ? "02" : "03"}
                     </p>
                 </div>
-                <span className="font-display text-xs font-semibold uppercase tracking-widest opacity-60">
-                    KBU Hackathon / 2026
-                </span>
             </div>
 
             {winner ? (
                 <>
                     <div className="relative mt-6 aspect-[16/9] overflow-hidden border-2 border-border/40 bg-foreground/10">
-                        {winner.imageUrl ? (
-                            <Image
-                                src={winner.imageUrl}
-                                alt={`${winner.teamName} project image`}
-                                fill
-                                unoptimized={!isOwnedR2PublicUrl(winner.imageUrl, "uploads")}
-                                className="object-cover"
-                                sizes="(max-width: 1024px) 100vw, 33vw"
-                            />
-                        ) : (
-                            <div className="flex h-full items-end bg-foreground p-4 text-background">
-                                <span className="font-display text-4xl font-bold leading-none">
-                                    BUILD
-                                    <br />
-                                    SHOWCASE
-                                </span>
-                            </div>
-                        )}
+                        <TeamPhoto
+                            imageUrl={winner.imageUrl}
+                            logoUrl={winner.teamLogoUrl}
+                            name={winner.teamName}
+                            sizes="(max-width: 1024px) 100vw, 33vw"
+                            placeholder={
+                                <div className="flex h-full items-end bg-foreground p-4 text-background">
+                                    <span className="font-display text-4xl font-bold leading-none">
+                                        BUILD
+                                        <br />
+                                        SHOWCASE
+                                    </span>
+                                </div>
+                            }
+                        />
                     </div>
                     <h3 className="mt-5 font-display text-2xl font-bold leading-tight sm:text-3xl">
                         {winner.projectName}

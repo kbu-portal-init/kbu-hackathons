@@ -12,7 +12,7 @@ type UploadResult = {
 
 type UploadContext = {
     teamId: string;
-    memberId: string;
+    memberId?: string;
 };
 
 export function useUpload() {
@@ -29,7 +29,7 @@ export function useUpload() {
                 | "admin-profile-image"
                 | "organizer-profile-image"
                 | "announcement-image"
-                | "winner-image"
+                | "team-photo"
                 | "gallery-image"
                 | "team-gallery-image"
                 | "member-profile-image"
@@ -44,13 +44,13 @@ export function useUpload() {
                 formData.append("file", file);
                 formData.append("category", category);
 
-                if (category === "management-member-profile-image") {
-                    if (!context) {
+                if (category === "management-member-profile-image" || category === "team-photo") {
+                    if (!context || (category === "management-member-profile-image" && !context.memberId)) {
                         throw new Error("Team and member context is required for management uploads.");
                     }
 
                     formData.append("teamId", context.teamId);
-                    formData.append("memberId", context.memberId);
+                    if (context.memberId) formData.append("memberId", context.memberId);
                 }
 
                 const res = await fetch("/api/upload/proxy", {

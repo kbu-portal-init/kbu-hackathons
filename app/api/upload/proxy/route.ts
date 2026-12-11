@@ -17,7 +17,7 @@ const proxySchema = z.object({
         "admin-profile-image",
         "organizer-profile-image",
         "announcement-image",
-        "winner-image",
+        "team-photo",
         "gallery-image",
         "team-gallery-image",
         "member-profile-image",
@@ -31,7 +31,7 @@ const IMAGE_CATEGORIES = [
     "admin-profile-image",
     "organizer-profile-image",
     "announcement-image",
-    "winner-image",
+    "team-photo",
     "gallery-image",
     "team-gallery-image",
     "member-profile-image",
@@ -81,9 +81,11 @@ async function getUploadOwner(category: string, teamId?: string, memberId?: stri
             return "announcements";
         }
 
-        if (category === "winner-image") {
+        if (category === "team-photo") {
             await requireOrganizerOrAdmin();
-            return "winners";
+            if (!teamId) return null;
+            const team = await prisma.team.findUnique({ where: { id: teamId }, select: { id: true } });
+            return team ? `team-photos/${team.id}` : null;
         }
 
         if (category === "gallery-image") {

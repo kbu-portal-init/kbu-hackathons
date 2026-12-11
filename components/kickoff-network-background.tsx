@@ -35,7 +35,7 @@ function makePoints(width: number, height: number): Point[] {
     });
 }
 
-export function KickoffNetworkBackground() {
+export function KickoffNetworkBackground({ animated = true }: { animated?: boolean }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -55,7 +55,9 @@ export function KickoffNetworkBackground() {
         let lastFrame = 0;
         let packetClock = 0;
         let colors = { link: "", node: "", halo: "", hot: "", packet: "" };
-        const themeElement = canvas.closest<HTMLElement>("[data-kickoff-theme]") ?? document.documentElement;
+        const themeElement =
+            canvas.closest<HTMLElement>("[data-kickoff-theme], [data-winner-preview], [data-winner-stage-theme]") ??
+            document.documentElement;
 
         function readColors() {
             const theme = getComputedStyle(themeElement);
@@ -162,7 +164,7 @@ export function KickoffNetworkBackground() {
         }
 
         function start() {
-            if (document.hidden || motionPreference.matches || frameId !== 0) return;
+            if (!animated || document.hidden || motionPreference.matches || frameId !== 0) return;
             frameId = window.requestAnimationFrame(frame);
         }
 
@@ -196,7 +198,7 @@ export function KickoffNetworkBackground() {
         start();
         const themeObserver = new MutationObserver(() => {
             readColors();
-            if (motionPreference.matches) draw(0);
+            if (!animated || motionPreference.matches) draw(0);
         });
         themeObserver.observe(themeElement, { attributes: true, attributeFilter: ["class", "data-kickoff-theme"] });
         window.addEventListener("resize", resize);
@@ -210,7 +212,7 @@ export function KickoffNetworkBackground() {
             document.removeEventListener("visibilitychange", onVisibilityChange);
             motionPreference.removeEventListener("change", onMotionChange);
         };
-    }, []);
+    }, [animated]);
 
     return (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">

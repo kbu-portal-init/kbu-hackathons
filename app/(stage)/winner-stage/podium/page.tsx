@@ -8,7 +8,7 @@ export default async function WinnerPodiumPage() {
     await requireOrganizerOrAdmin();
 
     return (
-        <WinnerPresentationShell headerAside={<h1 className="font-display text-3xl font-bold sm:text-4xl">Winners</h1>}>
+        <WinnerPresentationShell centered>
             <Suspense fallback={<WinnerPodiumSkeleton />}>
                 <WinnerPodiumContent />
             </Suspense>
