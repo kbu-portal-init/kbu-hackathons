@@ -526,23 +526,46 @@ export const messages = {
                 pitch: {
                     title: "Pitching your prototype",
                     lead: "Use the published judging criteria to shape a clear story, and adapt this outline to your project.",
+                    laptopRule:
+                        "You must present using the laptop provided by the organizers. You will not use your own laptop for pitching.",
+                    screenAlt: "Example pitch screen showing a demo team's project details and submitted links",
+                    screenCaption:
+                        "Example pitch screen with demo data. Your team's submitted details and links will appear here.",
+                    flowTitle: "On your turn",
+                    flow: [
+                        "Your team's project screen will appear with your team, project details, and submitted links.",
+                        "Open the Presentation link first. Use your submitted pitch deck to guide your presentation.",
+                        "Switch to the Demo link to show the main user journey. Use your submitted Demo video when helpful, or as a backup if the live demo fails.",
+                        "Return to the deck for your closing takeaway. You do not need to open every submitted link.",
+                    ],
+                    timingNote:
+                        "A separate countdown timer will be available during your pitch. Aim to finish within five minutes, including video playback and switching tabs. A small overrun may be allowed at the moderator's discretion; finish promptly when asked. Q&A follows separately.",
+                    preparationTitle: "Before you pitch",
+                    preparation: [
+                        "Test your deck and video links in a private browser window. Viewing must not require access approval.",
+                        "Make sure your demo works without files or software installed on your own laptop. Prepare a demo account if login is required.",
+                        "Rehearse the complete deck and demo flow within five minutes.",
+                    ],
                     timeLabel: "Time (min:sec)",
                     recommendation: "Suggested format. Adjust the timing and order to fit your project.",
                     sections: [
                         {
                             time: "0:00–0:45",
                             title: "Problem and target users",
-                            description: "Name the problem, who experiences it, and why it matters.",
+                            description:
+                                "Briefly introduce your team, then name the problem, who experiences it, and why it matters.",
                         },
                         {
                             time: "0:45–1:30",
                             title: "Proposed solution and its usefulness",
-                            description: "Show how your approach helps those users and why it is useful.",
+                            description:
+                                "Use your pitch deck to show how your approach helps those users and why it is useful.",
                         },
                         {
                             time: "1:30–3:15",
                             title: "Prototype walkthrough or demonstration",
-                            description: "Demonstrate the main flow and the quality of what your team built.",
+                            description:
+                                "Open your submitted demo link and show the main flow, or play a short demo video.",
                         },
                         {
                             time: "3:15–4:15",
@@ -583,6 +606,8 @@ export const messages = {
                     ],
                     finalizeNote:
                         "Finalized submissions are locked. Ask the organizers if your team needs a submission reopened.",
+                    deckDeadlineNote:
+                        "Submit your final pitch deck before the submission deadline. Changes made to the deck after the deadline will not be considered for judging, even if the submitted link stays the same.",
                     repositoryNote:
                         "The repository must stay public during the event. Submitted code may be retained for reference, and if a prototype is feasible, the university may continue developing it afterward.",
                     cta: "Open submission workspace",
@@ -1206,23 +1231,41 @@ export const messages = {
                 pitch: {
                     title: "แนวทางการนำเสนอผลงาน",
                     lead: "ใช้เกณฑ์การตัดสินที่ประกาศไว้ช่วยเรียบเรียงเรื่องราวให้ชัดเจน และปรับแนวทางนี้ให้เหมาะกับโครงงานของทีม",
+                    laptopRule: "ต้องนำเสนอด้วยแล็ปท็อปที่ผู้จัดงานเตรียมไว้ให้เท่านั้น ไม่ใช้แล็ปท็อปส่วนตัวในการนำเสนอ",
+                    screenAlt: "ตัวอย่างหน้าจอนำเสนอ แสดงรายละเอียดโครงงานและลิงก์ที่ส่งไว้ของทีมตัวอย่าง",
+                    screenCaption: "ตัวอย่างหน้าจอนำเสนอโดยใช้ข้อมูลสาธิต รายละเอียดและลิงก์ที่ทีมส่งไว้จะแสดงในหน้านี้",
+                    flowTitle: "เมื่อถึงคิวของทีม",
+                    flow: [
+                        "หน้าจอจะแสดงข้อมูลทีม รายละเอียดโครงงาน และลิงก์ที่ส่งไว้",
+                        "เปิดลิงก์ Presentation ก่อน ใช้ Pitch deck ที่ส่งไว้เป็นสื่อหลักในการนำเสนอ",
+                        "สลับไปที่ลิงก์ Demo เพื่อสาธิตขั้นตอนการใช้งานหลัก ใช้ลิงก์ Demo video ประกอบเมื่อเหมาะสม หรือเป็นแผนสำรองหากสาธิตสดไม่ได้",
+                        "กลับมาที่สไลด์เพื่อสรุปประเด็นสำคัญ ไม่จำเป็นต้องเปิดทุกลิงก์ที่ส่งไว้",
+                    ],
+                    timingNote:
+                        "มีนาฬิกานับถอยหลังแยกสำหรับการนำเสนอ ตั้งเป้าให้จบภายใน 5 นาที รวมเวลาเล่นวิดีโอและสลับแท็บ ผู้ดำเนินรายการอาจอนุญาตให้เกินเวลาได้เล็กน้อยตามความเหมาะสม โปรดสรุปให้จบเมื่อได้รับสัญญาณ ช่วงถามตอบจะแยกต่างหากหลังนำเสนอ",
+                    preparationTitle: "เตรียมตัวก่อนนำเสนอ",
+                    preparation: [
+                        "ทดสอบลิงก์สไลด์และวิดีโอในหน้าต่างไม่ระบุตัวตน ต้องเปิดดูได้โดยไม่ต้องขออนุมัติสิทธิ์",
+                        "ตรวจสอบว่าเดโมทำงานได้โดยไม่ต้องใช้ไฟล์หรือซอฟต์แวร์ที่ติดตั้งบนแล็ปท็อปส่วนตัว หากต้องเข้าสู่ระบบ ให้เตรียมบัญชีสำหรับสาธิต",
+                        "ซ้อมการนำเสนอทั้งสไลด์และเดโมให้จบภายใน 5 นาที",
+                    ],
                     timeLabel: "เวลา (นาที:วินาที)",
                     recommendation: "รูปแบบที่แนะนำ ปรับเวลาและลำดับให้เหมาะกับโครงงานของทีมได้",
                     sections: [
                         {
                             time: "0:00–0:45",
                             title: "ปัญหาและกลุ่มผู้ใช้งานเป้าหมาย",
-                            description: "อธิบายปัญหา ใครได้รับผลกระทบ และเหตุใดจึงสำคัญ",
+                            description: "แนะนำทีมสั้น ๆ แล้วอธิบายปัญหา ใครได้รับผลกระทบ และเหตุใดจึงสำคัญ",
                         },
                         {
                             time: "0:45–1:30",
                             title: "แนวทางแก้ไขและประโยชน์",
-                            description: "แสดงให้เห็นว่าแนวทางนี้ช่วยผู้ใช้งานอย่างไรและมีประโยชน์อย่างไร",
+                            description: "ใช้ Pitch deck แสดงให้เห็นว่าแนวทางนี้ช่วยผู้ใช้งานอย่างไรและมีประโยชน์อย่างไร",
                         },
                         {
                             time: "1:30–3:15",
                             title: "แนะนำหรือสาธิตต้นแบบ",
-                            description: "สาธิตขั้นตอนการใช้งานหลักและสิ่งที่ทีมสร้างขึ้น",
+                            description: "เปิดลิงก์เดโมที่ส่งไว้เพื่อสาธิตขั้นตอนการใช้งานหลัก หรือเล่นวิดีโอสาธิตสั้น ๆ",
                         },
                         {
                             time: "3:15–4:15",
@@ -1261,6 +1304,8 @@ export const messages = {
                         "ลิงก์สาธิตและวิดีโอสาธิต (ไม่บังคับ)",
                     ],
                     finalizeNote: "เมื่อยืนยันการส่งแล้วจะไม่สามารถแก้ไขได้ หากทีมต้องการให้เปิดการส่งอีกครั้ง โปรดติดต่อผู้จัดงาน",
+                    deckDeadlineNote:
+                        "ส่ง Pitch deck ฉบับสุดท้ายก่อนหมดเขตส่งผลงาน การแก้ไขเนื้อหาในสไลด์หลังหมดเขตจะไม่นำมาพิจารณาในการตัดสิน แม้จะใช้ลิงก์เดิมที่ส่งไว้ก็ตาม",
                     repositoryNote:
                         "ที่เก็บโค้ดต้องเป็นสาธารณะตลอดช่วงกิจกรรม โค้ดที่ส่งอาจถูกเก็บไว้เพื่ออ้างอิง และหากต้นแบบมีความเป็นไปได้ มหาวิทยาลัยอาจพัฒนาต่อหลังกิจกรรม",
                     cta: "เปิดพื้นที่ส่งผลงาน",

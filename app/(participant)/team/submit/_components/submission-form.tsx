@@ -38,9 +38,11 @@ function initialValues(submission: SubmissionDTO | null): FormValues {
 export function SubmissionForm({
     submission,
     submissionOpen = true,
+    deckDeadlineNote,
 }: {
     submission: SubmissionDTO | null;
     submissionOpen?: boolean;
+    deckDeadlineNote: string;
 }) {
     const [values, setValues] = useState(() => initialValues(submission));
     const [error, setError] = useState("");
@@ -182,6 +184,7 @@ export function SubmissionForm({
                                     id={`submission-${name}-description`}
                                 >
                                     {presentationUrlHelperText}
+                                    <span className="mt-2 block font-medium text-foreground">{deckDeadlineNote}</span>
                                 </p>
                             )}
                             {fieldError && (
