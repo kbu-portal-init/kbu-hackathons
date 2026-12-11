@@ -6,6 +6,7 @@ import { getTeamSubmission } from "@/lib/data/submissions";
 import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { getSubmissionWindowState } from "@/lib/services/submission-window";
+import { formatDateTimeForDisplay } from "@/lib/utils/date-format";
 import { SubmissionForm } from "./_components/submission-form";
 
 export default async function TeamSubmitPage() {
@@ -36,14 +37,8 @@ async function SubmissionContent({ teamId }: { teamId: string }) {
         <>
             {event && (
                 <p className="mt-4 border-2 border-border bg-accent p-4 text-sm font-medium text-accent-foreground">
-                    Submission window:{" "}
-                    {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-                        new Date(event.submissionOpensAt),
-                    )}{" "}
-                    to{" "}
-                    {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-                        new Date(event.submissionDeadline),
-                    )}
+                    Submission window: {formatDateTimeForDisplay(event.submissionOpensAt)} to{" "}
+                    {formatDateTimeForDisplay(event.submissionDeadline)}
                 </p>
             )}
             <SubmissionForm
