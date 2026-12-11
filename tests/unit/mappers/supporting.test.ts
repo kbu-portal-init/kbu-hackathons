@@ -14,6 +14,7 @@ function listRecord() {
         displayName: "Build Team",
         loginName: "build-team",
         imageUrl: null,
+        teamImageUrl: null,
         program: "THAI_PROGRAM" as const,
         createdAt: date,
         user: { banned: true, banReason: "spam", banExpires: activeBan },

@@ -40,6 +40,8 @@ Migration `20261210160000_add_gallery` adds the singleton `gallery_settings` tab
 
 Migration `20261210170000_make_gallery_image_key_unique` adds a unique index for `GalleryImage.imageKey`, making gallery finalization idempotent under concurrent requests.
 
+Migration `20261211060000_move_winner_images_to_teams` adds nullable `Team.teamImageUrl`, copies existing winner image overrides to the linked team, and removes the winner image column. Organizers and administrators manage this field through the team detail surface; public winner and reveal reads resolve team photo, team logo, then a UI placeholder.
+
 ### One-off student verification expiry update
 
 The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.

@@ -11,6 +11,7 @@ let deleteResult: { ok: true; data: { ok: true } } | { ok: false; error: { messa
 };
 let deletedOwner: string | undefined;
 let uploadedKey: string | undefined;
+let photoReferenced = false;
 
 const serverOnlyPath = require.resolve("server-only");
 require.cache[serverOnlyPath] = { exports: {} } as NodeJS.Module;
@@ -52,6 +53,7 @@ mock("@/lib/prisma", {
     __esModule: true,
     default: {
         team: {
+            findFirst: async () => (photoReferenced ? { id: "team-1" } : null),
             findUnique: async ({ where }: { where: { id: string } }) =>
                 teamRecord?.id === where.id ? { id: teamRecord.id } : null,
         },
@@ -86,12 +88,13 @@ beforeEach(() => {
     access = "none";
     deletedOwner = undefined;
     uploadedKey = undefined;
+    photoReferenced = false;
     deleteResult = { ok: true, data: { ok: true } };
     memberRecord = { id: "member-1", teamId: "team-1" };
     teamRecord = { id: "team-1" };
 });
 
-function uploadRequest(file?: File, category?: string, context?: { teamId: string; memberId: string }) {
+function uploadRequest(file?: File, category?: string, context?: { teamId: string; memberId?: string }) {
     const body = new FormData();
 
     if (file) body.set("file", file);
@@ -99,7 +102,7 @@ function uploadRequest(file?: File, category?: string, context?: { teamId: strin
 
     if (context) {
         body.set("teamId", context.teamId);
-        body.set("memberId", context.memberId);
+        if (context.memberId) body.set("memberId", context.memberId);
     }
 
     return new Request("https://example.test/api/upload/proxy", {
@@ -120,6 +123,37 @@ function tinyPng(): Uint8Array<ArrayBuffer> {
 }
 
 describe("upload API routes", () => {
+    it("restricts team photos to staff and checks the target team", async () => {
+        const png = new File([tinyPng()], "team.png", { type: "image/png" });
+        for (const role of ["none", "team", "staff", "admin"] as const) {
+            access = role;
+            const response = await uploadPost(uploadRequest(png, "team-photo", { teamId: "team-1" }) as never);
+            assert.equal(response.status, role === "staff" || role === "admin" ? 200 : 401);
+        }
+        assert.match(uploadedKey ?? "", /^uploads\/team-photos\/team-1\/.+\.webp$/);
+        assert.equal((await uploadPost(uploadRequest(png, "team-photo", { teamId: "missing" }) as never)).status, 401);
+        assert.equal((await uploadPost(uploadRequest(png, "team-photo") as never)).status, 401);
+        assert.equal((await uploadPost(uploadRequest(png, "winner-image") as never)).status, 400);
+    });
+
+    it("denies participant photo deletion and protects assigned photos including migrated URLs", async () => {
+        for (const prefix of ["team-photos/team-1", "winners"]) {
+            const request = () =>
+                new Request("https://example.test/api/upload/delete", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key: `uploads/${prefix}/photo.webp` }),
+                });
+            access = "team";
+            assert.equal((await deletePost(request() as never)).status, 401);
+            access = "staff";
+            photoReferenced = true;
+            assert.equal((await deletePost(request() as never)).status, 409);
+            photoReferenced = false;
+            assert.equal((await deletePost(request() as never)).status, 200);
+        }
+    });
+
     it("rejects missing and unknown upload fields", async () => {
         let response = await uploadPost(uploadRequest() as never);
         assert.equal(response.status, 400);

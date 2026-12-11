@@ -1,4 +1,4 @@
-﻿# KBU Hackathon 2026 contributor guide
+# KBU Hackathon 2026 contributor guide
 
 KBU Hackathon 2026 is a Next.js App Router application for a single KBU hackathon event. It provides public event information and the foundation for team, organizer, and administrator panels.
 
@@ -14,10 +14,13 @@ lib/: auth/ contracts/ data/ services/ mappers/
 - Prefer Server Components. Add `"use client"` only when a component needs browser state, events, effects, forms, mutations, or a client-only library. Keep page files server-rendered where possible.
 - The participant dashboard sidebar loads its notification unread count lazily after mount; do not move this count into the team layout's initial server render. Refresh it after notification reads and when the document becomes visible.
 - Stage and live-draw interaction details belong with the implementation and tests; document only their security, persistence, and rendering constraints here.
-- Winner previews and the combined `/winner-stage/podium` use a shared, fixed campus projection palette. The podium is organizer/admin-only, reads all three stage-ready placements independently of homepage publication and the reveal session, and exposes no partial team results. Its launch button on `/panel/winners` checks readiness independently of table filters; site themes and live reveal screens remain independent.
+- Winner previews and the combined `/winner-stage/podium` follow `public/images/winning.png` with a fixed warm paper palette, LaunchPad�s animated network background (static for reduced motion), dark event heading, uppercase ceremony title, orange placements, and photos cropped to fill their frames. Previews show a project plaque above the photo and team caption below; podium columns put names above photos. Desktop podium order is 1st runner-up, Winner, 2nd runner-up; mobile shows the Winner first. The podium is organizer/admin-only, reads all three stage-ready placements independently of homepage publication and the reveal session, and exposes no partial team results. Its launch button on `/panel/winners` checks readiness independently of table filters; site themes and live reveal screens remain independent.
 - The `/kickoff` projection stage has four route-local visual/audio presets. The selected preset is stored in the `kbu-kickoff-theme-v1` cookie, applies only inside the kickoff shell, and pairs each preset with a local MP3 asset. Its operator footer is hidden until F8 reveals it. `/first-ever` uses the same hidden-until-F8 footer and exposes mutually exclusive kickoff and victory music controls.
-- The `/gallery` public presentation uses four route-scoped visual/audio presets, a hidden-until-F8 operator footer, automatic cursor pagination near the bottom, optional top-to-bottom auto-scroll, and a calm editorial natural-height masonry wall. The public viewer is image-only and offers fullscreen navigation and download; reduced-motion users do not auto-scroll. Gallery uploads optimize in the browser, upload directly to R2 in batches under short-lived presigned URLs, and finalize through an authenticated server-side object check; other upload categories keep the proxy flow.
+- The `/gallery` public presentation uses a fixed Launch palette, a hidden-until-F8 operator footer, automatic cursor pagination near the bottom, optional top-to-bottom auto-scroll, and a calm editorial natural-height masonry wall with rounded image cards. The public viewer is image-only and offers fullscreen navigation and download; reduced-motion users do not auto-scroll. Gallery uploads optimize in the browser, upload directly to R2 in batches under short-lived presigned URLs, and finalize through an authenticated server-side object check; other upload categories keep the proxy flow.
+- Gallery F8 controls are keyboard-only; when auto-scroll is enabled, the gallery header and shared public navigation hide to keep the presentation focused on the image wall.
 - The spin page loads eligible draw teams separately from the saved session so first-time draws work without seeding an order. The presentation stage continues to use only saved entries.
+- `/pitch-day/spin` keeps the live draw surface focused on the animation and exposes only a `Back` link in its footer.
+- The `/panel/pitch-day` fullscreen order view keeps pause/resume and exit-fullscreen controls in an operator footer hidden by default and toggled with F8.
 - Pitch order writes acquire a transaction-scoped advisory lock before discovering the oldest session (creation-time/id order), preserving existing session IDs. First creation uses `pitch-day-2`. Reorders validate saved eligible membership and append newly eligible teams; saved reads filter out ineligible entries. Failed management saves restore the saved list.
 - Google Analytics is optional and enabled by `NEXT_PUBLIC_GA_ID`; production builds receive it from the matching GitHub Actions repository variable.
 - Full details: [`docs/architecture.md`](docs/architecture.md).
@@ -32,7 +35,9 @@ lib/: auth/ contracts/ data/ services/ mappers/
 - Never run the development seed against production.
 - `pnpm db:seed:pitch-demo` adds or updates 20 isolated Pitch Day demo fixtures (four members and one final submission each). It requires an explicit `PITCH_DEMO_DEV_TARGET` match, rejects production, and leaves existing teams and pitch order intact; see `docs/database.md`.
 - Production admin accounts are provisioned manually with `pnpm admin:provision` from the released migration image; they are not created by deployment or the production seed.
-- Winner records are managed by both organizers and administrators at `/panel/winners`. Each winner links to a submitted `Submission`, which links to the canonical `Team`; team and project names are not copied into winner records. Optional winner summary and image fields are nullable presentation overrides. `Winner.status` plus `stageReadyAt` gate the protected reveal, while `publishedAt` independently controls homepage visibility. The homepage showcase is additionally gated by optional `EventSettings.winnerRevealAt` and fixed placement order; archived winners can be unarchived to return to stage-ready state without becoming public; the public showcase has no presentation URL or manual display-order field. Winner changes publish a typed realtime refresh event; archiving the active placement resets the singleton `WinnerShowSession` to `IDLE`, with polling fallback when realtime is unavailable. The reveal flow has only waiting, reveal, finished, and idle states; there is no photo phase. The supplied MP3 is waiting music only and there is no stinger.
+- Winner records are managed by both organizers and administrators at `/panel/winners`. Each winner links to a submitted `Submission`, which links to the canonical `Team`; team and project names are not copied into winner records. Optional winner summaries are nullable presentation overrides. Organizer/admin-managed `Team.teamImageUrl` is the canonical winner photo, followed by the existing team logo and a UI placeholder. `Winner.status` plus `stageReadyAt` gate the protected reveal, while `publishedAt` independently controls homepage visibility. The homepage showcase is additionally gated by optional `EventSettings.winnerRevealAt` and fixed placement order; archived winners can be unarchived to return to stage-ready state without becoming public; the public showcase has no presentation URL or manual display-order field. Winner changes publish a typed realtime refresh event; archiving the active placement resets the singleton `WinnerShowSession` to `IDLE`, with polling fallback when realtime is unavailable. The reveal flow has only waiting, reveal, finished, and idle states; there is no photo phase. The supplied MP3 is waiting music only and there is no stinger.
+- Organizer/admin team detail pages expose a downloadable PDF export at `/api/management/teams/[teamId]/submission/pdf`; its header uses the configured event title and dates.
+- The `/panel/winners/show` live sequence keeps `Reset` and `Finish show` in a footer hidden by default and toggled with F8.
 
 ## Authentication summary
 
@@ -40,7 +45,7 @@ Better Auth is configured in `lib/auth/config.ts` with the Prisma adapter, email
 
 ## Backend boundaries summary
 
-Keep dependencies flowing inward: `lib/contracts` → `lib/data` → `lib/services` → `lib/mappers` → `actions` → UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Team submission drafts may omit `presentationUrl`, but finalization requires a syntactically valid URL; sharing permissions are not checked. Details: [`docs/architecture.md`](docs/architecture.md).
+Keep dependencies flowing inward: `lib/contracts` ? `lib/data` ? `lib/services` ? `lib/mappers` ? `actions` ? UI. Prisma models, Better Auth responses, sessions, and exceptions must not cross into pages or client components; date values at the UI boundary are ISO strings. Shared responses use `ActionResult<T>`, `ListActionResult<T>`, `ListResult<T>`, and `PaginationMeta`; validation failures use a generic message plus `fieldErrors`; lists use offset pagination (`page`, `pageSize`, `total`, `hasNextPage`) and never expose Prisma pagination objects. Team submission drafts may omit `presentationUrl`, but finalization requires a syntactically valid URL; sharing permissions are not checked. Details: [`docs/architecture.md`](docs/architecture.md).
 
 ## Styling
 
@@ -69,7 +74,7 @@ Pull requests targeting `dev` also use the separate `Vercel Preview` workflow, w
 
 - Create or claim the GitHub issue first; assign yourself and comment `Working on this`.
 - Branch from `dev` as `<type>/<short-description>` (lowercase kebab case, e.g. `feat/team-settings`); open the PR into `dev`, never directly into `main`.
-- Release `dev` → `main` through a separate pull request. Squash-and-merge feature PRs into `dev`; use a merge commit for `dev` → `main` so `dev` stays an ancestor of `main`.
+- Release `dev` ? `main` through a separate pull request. Squash-and-merge feature PRs into `dev`; use a merge commit for `dev` ? `main` so `dev` stays an ancestor of `main`.
 - Link issues with `Closes #<issue-number>` and run the quality checks before handing off. Details, workflows, and the PR body template: [`docs/git-workflow.md`](docs/git-workflow.md).
 
 When using GitHub CLI, distinguish between tool availability, authentication, and authorization. If a command fails, report the exact failure before concluding what is unavailable. For example, `gh` may be installed and available while its stored GitHub token is invalid or lacks permission; describe that as an authentication or permission failure, not as an unavailable CLI.
@@ -95,13 +100,13 @@ Agents should only need to read the detailed document relevant to their task.
 
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes � APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev` � verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
-**Reminder: feature-based architecture is NOT currently adopted. Do not reorganize the codebase into `features/` — keep the current `app/ actions/ components/ hooks/ lib/ prisma/ tests/ docs/` structure.**
+**Reminder: feature-based architecture is NOT currently adopted. Do not reorganize the codebase into `features/` � keep the current `app/ actions/ components/ hooks/ lib/ prisma/ tests/ docs/` structure.**
 
 <!-- antislop:start -->
 ## antislop

@@ -28,6 +28,7 @@ export async function listPresentationTeams(): Promise<PresentationTeamDTO[]> {
             id: true,
             displayName: true,
             imageUrl: true,
+            teamImageUrl: true,
             members: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true, imageUrl: true } },
         },
     });
@@ -39,6 +40,7 @@ export async function listPresentationTeams(): Promise<PresentationTeamDTO[]> {
         id: team.id,
         name: team.displayName,
         imageUrl: team.imageUrl,
+        teamImageUrl: team.teamImageUrl,
         members: team.members.map((member) => ({
             ...member,
             role: member.role

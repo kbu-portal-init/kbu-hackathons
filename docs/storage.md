@@ -17,12 +17,14 @@ If a browser closes during upload, an object can remain under `uploads/gallery/p
 - Team categories (`image`, `submission`, `member-profile-image`) require an approved team session and use `uploads/<team-id>/`.
 - Team gallery images require an approved team session and use `uploads/<team-id>/gallery/pending/` during upload, then remain under `uploads/<team-id>/gallery/`.
 - `event-image` requires an organizer/admin session and uses `uploads/events/`.
+- `team-photo` requires an organizer/admin session and an existing target team ID, and uses `uploads/team-photos/<team-id>/`.
 - `admin-profile-image` requires an admin session and uses `uploads/admins/<admin-id>/`.
 - Official gallery images require an organizer/admin session and use `uploads/gallery/pending/` during upload, then remain under `uploads/gallery/`.
 
 ## Security rules
 
 - Services must enforce key ownership and never trust a client-provided URL or key outside the authorized prefix.
+- Team-photo uploads and cleanup are staff-only. The team-photo mutation accepts only URLs under the target team's `uploads/team-photos/<team-id>/` prefix; participant sessions cannot create, replace, or delete them.
 - The presign route chooses the owner and key prefix from the authenticated category; the client cannot choose a team or official-gallery prefix. The finalize route checks the exact pending prefix, object metadata, and object size before a database record is created.
 - Management member-image upload cancellation uses a one-hour signed token bound to the exact team, member, and object key. The token remains valid for cleanup if the member record is deleted after upload.
 - Event image URLs are saved separately through event settings; storage deletion does not update database URL arrays.
