@@ -1,4 +1,5 @@
 import {
+    Award,
     Bell,
     CalendarDays,
     ClipboardList,
@@ -21,6 +22,7 @@ export const publicLinks = [
     { href: "/announcements", label: "Announcements" },
     { href: "/resources", label: "Resources" },
     { href: "/gallery", label: "Gallery" },
+    { href: "/credits", label: "Credits" },
     { href: "/kickoff", label: "Kickoff" },
 ] as const;
 
@@ -54,6 +56,7 @@ export const managementDashboardLinks = [
     },
     { href: "/panel/teams", label: "All Teams", icon: Users },
     { href: "/panel/meet-the-judges", label: "Meet the Judges", icon: Gavel },
+    { href: "/panel/credits", label: "Credits", icon: Award },
     { href: "/panel/meet-the-teams", label: "Meet the Teams", icon: Users },
     { href: "/panel/pitch-day", label: "Pitch Day", icon: Rocket },
     { href: "/panel/event", label: "Event", icon: CalendarDays },

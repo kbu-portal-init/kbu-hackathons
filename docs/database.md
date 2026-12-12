@@ -42,6 +42,8 @@ Migration `20261210170000_make_gallery_image_key_unique` adds a unique index for
 
 Migration `20261211060000_move_winner_images_to_teams` adds nullable `Team.teamImageUrl` and copies existing winner image overrides to the linked team. Migration `20261212090000_retain_winner_image_rollback_column` restores the legacy `Winner.imageUrl` column and copied values for the application rollback window; the field is marked `@ignore`, so the current Prisma client cannot read or write it. Organizers and administrators manage the team image through the team detail surface; public winner and reveal reads resolve team photo, team logo, then a UI placeholder. Remove the retained column only in a later release after the previous application can no longer be rolled back.
 
+Migration `20261212120000_add_hackathon_credits` adds `credit_category` and `credit_member` tables. Credit members store an optional role/title, and their `sortOrder` is updated by the organizer/admin credits panel. Imports use deterministic IDs and bulk replacement transactions so approved team members and judges can be synchronized into dedicated categories without one transaction query per member; member images are not part of the credits model.
+
 ### One-off student verification expiry update
 
 The script at `scripts/extend-student-email-verifications.sql` extends unverified legacy links created with the one-day expiry to seven days from their original issuance time. Verified records are untouched; links issued more than seven days ago remain expired. New links also use a seven-day expiry.
