@@ -19,13 +19,11 @@ function isInteractiveTarget(target: EventTarget | null) {
 
 export function CreditsPageContent({ categories }: { categories: CreditCategoryDTO[] }) {
     const [paused, setPaused] = useState(false);
-    const [reducedMotion, setReducedMotion] = useState(false);
 
     // Honor prefers-reduced-motion: start paused and keep it paused
     useEffect(() => {
         const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
         const update = () => {
-            setReducedMotion(preference.matches);
             if (preference.matches) setPaused(true);
         };
         update();
@@ -129,7 +127,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                     <div className="h-[55dvh]" aria-hidden />
 
                     <p className="font-display text-xs font-semibold tracking-[0.22em] text-primary">
-                        HACKATHON CREDITS
+                        A SPECIAL THANK YOU
                     </p>
                     <section
                         className="mt-16 border-y-2 border-primary/30 py-10 sm:py-14"
@@ -186,19 +184,6 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                     <div className="h-[45dvh]" aria-hidden />
                 </div>
             </div>
-
-            <footer className="sticky bottom-0 z-20 flex items-center justify-between gap-3 bg-primary px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-primary-foreground sm:px-12">
-                <span className="font-display text-sm">
-                    {reducedMotion ? "Reduced motion on" : paused ? "Paused" : "Rolling"}
-                </span>
-                <button
-                    type="button"
-                    className="font-display text-sm font-semibold underline-offset-4 hover:underline"
-                    onClick={() => setPaused((value) => !value)}
-                >
-                    {paused ? "Resume" : "Pause"}
-                </button>
-            </footer>
         </main>
     );
 }
