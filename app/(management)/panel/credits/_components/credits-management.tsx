@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import {
     deleteCreditCategory,
     deleteCreditMember,
+    importJudgesToCredits,
     importParticipantTeamMembers,
     saveCreditCategory,
     saveCreditMember,
@@ -153,6 +154,19 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
         });
     }
 
+    function importJudges() {
+        if (!window.confirm("Import judges into the 'Judges' category? This will replace members in that category."))
+            return;
+        startTransition(async () => {
+            const result = await importJudgesToCredits();
+            if (!result.ok) {
+                setError(result.error.message);
+                return;
+            }
+            window.location.reload();
+        });
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap gap-3">
@@ -161,6 +175,9 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                 </Button>
                 <Button variant="outline" disabled={pending} onClick={importParticipants}>
                     Import team members
+                </Button>
+                <Button variant="outline" disabled={pending} onClick={importJudges}>
+                    Import judges
                 </Button>
                 <Button
                     nativeButton={false}

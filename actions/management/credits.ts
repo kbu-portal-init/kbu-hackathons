@@ -159,3 +159,40 @@ export async function importParticipantTeamMembers(): Promise<ActionResult<{ mem
     revalidateCredits();
     return { ok: true, data: { members: count } };
 }
+
+const JUDGE_CATEGORY_ID = "credit-category-judges";
+const JUDGE_CATEGORY_NAME = "Judges";
+
+export async function importJudgesToCredits(): Promise<ActionResult<{ members: number }>> {
+    await requireOrganizerOrAdmin();
+
+    const judges = await prisma.judge.findMany({
+        select: { id: true, name: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+
+    const count = await prisma.$transaction(async (tx) => {
+        const category = await tx.creditCategory.upsert({
+            where: { id: JUDGE_CATEGORY_ID },
+            create: { id: JUDGE_CATEGORY_ID, name: JUDGE_CATEGORY_NAME, sortOrder: 1 },
+            update: { name: JUDGE_CATEGORY_NAME },
+        });
+
+        const keepIds: string[] = [];
+        for (const [index, judge] of judges.entries()) {
+            const id = `credit-judge-${judge.id}`;
+            keepIds.push(id);
+            await tx.creditMember.upsert({
+                where: { id },
+                create: { id, categoryId: category.id, name: judge.name, sortOrder: index },
+                update: { categoryId: category.id, name: judge.name, sortOrder: index },
+            });
+        }
+
+        await tx.creditMember.deleteMany({ where: { categoryId: category.id, id: { notIn: keepIds } } });
+        return tx.creditMember.count({ where: { categoryId: category.id } });
+    });
+
+    revalidateCredits();
+    return { ok: true, data: { members: count } };
+}
