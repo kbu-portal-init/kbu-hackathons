@@ -1,12 +1,13 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import {
     deleteCreditCategory,
     deleteCreditMember,
     importJudgesToCredits,
     importParticipantTeamMembers,
+    reorderCreditMembers,
     saveCreditCategory,
     saveCreditMember,
 } from "@/actions/management/credits";
@@ -15,10 +16,10 @@ import { Input } from "@/components/ui/input";
 import type { CreditCategoryDTO, CreditMemberDTO } from "@/lib/contracts/credits";
 
 type CategoryForm = { name: string };
-type MemberForm = { name: string };
+type MemberForm = { name: string; role: string };
 
 const emptyCategory: CategoryForm = { name: "" };
-const emptyMember: MemberForm = { name: "" };
+const emptyMember: MemberForm = { name: "", role: "" };
 
 export function CreditsManagement({ categories: initial }: { categories: CreditCategoryDTO[] }) {
     const [categories, setCategories] = useState(initial);
@@ -55,7 +56,7 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
     function openEditMember(member: CreditMemberDTO) {
         setMemberCategoryId(member.categoryId);
         setEditingMember(member);
-        setMemberForm({ name: member.name });
+        setMemberForm({ name: member.name, role: member.role ?? "" });
         setError("");
     }
 
@@ -118,6 +119,38 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
         });
     }
 
+    function moveMember(categoryId: string, memberId: string, direction: -1 | 1) {
+        const category = categories.find((item) => item.id === categoryId);
+        if (!category) return;
+        const currentIndex = category.members.findIndex((member) => member.id === memberId);
+        const nextIndex = currentIndex + direction;
+        if (currentIndex < 0 || nextIndex < 0 || nextIndex >= category.members.length) return;
+
+        const memberIds = category.members.map((member) => member.id);
+        [memberIds[currentIndex], memberIds[nextIndex]] = [memberIds[nextIndex], memberIds[currentIndex]];
+        const previousCategories = categories;
+        const optimisticMembers = memberIds.flatMap((id, sortOrder) => {
+            const member = category.members.find((item) => item.id === id);
+            return member ? [{ ...member, sortOrder }] : [];
+        });
+
+        setCategories((items) =>
+            items.map((item) => (item.id === categoryId ? { ...item, members: optimisticMembers } : item)),
+        );
+        startTransition(async () => {
+            const result = await reorderCreditMembers({ categoryId, memberIds });
+            if (!result.ok) {
+                setCategories(previousCategories);
+                setError(result.error.message);
+                return;
+            }
+            setCategories((items) =>
+                items.map((item) => (item.id === categoryId ? { ...item, members: result.data } : item)),
+            );
+            setError("");
+        });
+    }
+
     function removeMember(categoryId: string, id: string) {
         if (!window.confirm("Delete this member?")) return;
         startTransition(async () => {
@@ -170,7 +203,7 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap gap-3">
-                <Button onClick={openNewCategory}>
+                <Button disabled={pending} onClick={openNewCategory}>
                     <Plus /> Add category
                 </Button>
                 <Button variant="outline" disabled={pending} onClick={importParticipants}>
@@ -215,7 +248,12 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                         <Button type="submit" disabled={pending}>
                             {pending ? "Saving..." : "Save category"}
                         </Button>
-                        <Button type="button" variant="outline" onClick={() => setShowCategoryForm(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={pending}
+                            onClick={() => setShowCategoryForm(false)}
+                        >
                             Cancel
                         </Button>
                     </div>
@@ -236,10 +274,20 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                <Button size="sm" variant="outline" onClick={() => openNewMember(category.id)}>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={pending}
+                                    onClick={() => openNewMember(category.id)}
+                                >
                                     <Plus /> Add member
                                 </Button>
-                                <Button size="sm" variant="outline" onClick={() => openEditCategory(category)}>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={pending}
+                                    onClick={() => openEditCategory(category)}
+                                >
                                     <Pencil /> Edit
                                 </Button>
                                 <Button
@@ -269,7 +317,13 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                                         aria-label="Member name"
                                         placeholder="Name"
                                         value={memberForm.name}
-                                        onChange={(event) => setMemberForm({ name: event.target.value })}
+                                        onChange={(event) => setMemberForm({ ...memberForm, name: event.target.value })}
+                                    />
+                                    <Input
+                                        aria-label="Role or title"
+                                        placeholder="Role or title (optional)"
+                                        value={memberForm.role}
+                                        onChange={(event) => setMemberForm({ ...memberForm, role: event.target.value })}
                                     />
                                 </div>
                                 <div className="mt-4 flex gap-2">
@@ -279,6 +333,7 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                                     <Button
                                         type="button"
                                         variant="outline"
+                                        disabled={pending}
                                         onClick={() => {
                                             setMemberCategoryId(null);
                                             setEditingMember(null);
@@ -292,11 +347,41 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                         ) : null}
 
                         <div className="mt-4 grid gap-3 md:grid-cols-2">
-                            {category.members.map((member) => (
+                            {category.members.map((member, index) => (
                                 <article key={member.id} className="border-2 border-border/15 bg-background p-4">
-                                    <p className="font-display text-lg font-bold text-foreground">{member.name}</p>
-                                    <div className="mt-3 flex gap-2">
-                                        <Button size="sm" variant="outline" onClick={() => openEditMember(member)}>
+                                    <div className="min-w-0">
+                                        <p className="font-display text-lg font-bold text-foreground">{member.name}</p>
+                                        {member.role ? (
+                                            <p className="text-sm text-muted-foreground">{member.role}</p>
+                                        ) : null}
+                                    </div>
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                        <Button
+                                            size="icon-xs"
+                                            variant="outline"
+                                            disabled={pending || index === 0}
+                                            aria-label={`Move ${member.name} up`}
+                                            title="Move up"
+                                            onClick={() => moveMember(category.id, member.id, -1)}
+                                        >
+                                            <ArrowUp />
+                                        </Button>
+                                        <Button
+                                            size="icon-xs"
+                                            variant="outline"
+                                            disabled={pending || index === category.members.length - 1}
+                                            aria-label={`Move ${member.name} down`}
+                                            title="Move down"
+                                            onClick={() => moveMember(category.id, member.id, 1)}
+                                        >
+                                            <ArrowDown />
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={pending}
+                                            onClick={() => openEditMember(member)}
+                                        >
                                             <Pencil /> Edit
                                         </Button>
                                         <Button

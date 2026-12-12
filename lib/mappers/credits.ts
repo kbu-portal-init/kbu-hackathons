@@ -4,6 +4,7 @@ type CreditMemberRecord = {
     id: string;
     categoryId: string;
     name: string;
+    role: string | null;
     sortOrder: number;
 };
 
@@ -19,6 +20,7 @@ export function toCreditMemberDTO(member: CreditMemberRecord): CreditMemberDTO {
         id: member.id,
         categoryId: member.categoryId,
         name: member.name,
+        role: member.role,
         sortOrder: member.sortOrder,
     };
 }

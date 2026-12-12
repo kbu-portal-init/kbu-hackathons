@@ -7,6 +7,10 @@ import type { CreditCategoryDTO } from "@/lib/contracts/credits";
 const SPEED_PX_PER_SEC = 45; // credits roll speed
 const HOLD_AT_END_MS = 5000; // wait at the bottom before restarting
 const HOLD_AT_START_MS = 2500; // wait at the top before rolling again
+const FEATURED_CREDIT = {
+    role: "Vice President",
+    name: "Dr Suwat Suwandee",
+};
 
 function isInteractiveTarget(target: EventTarget | null) {
     if (!(target instanceof HTMLElement)) return false;
@@ -64,6 +68,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
         // so adding ~0.7px per frame to it would never move the page.
         let position = window.scrollY;
         let holdUntil = 0;
+        let restartTimer: number | undefined;
 
         const tick = (time: number) => {
             if (!last) last = time;
@@ -88,7 +93,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                     // Reached the end: hold, then restart from the top
                     holdUntil = time + HOLD_AT_END_MS;
                     position = 0;
-                    window.setTimeout(() => {
+                    restartTimer = window.setTimeout(() => {
                         window.scrollTo({ top: 0, behavior: "instant" });
                         holdUntil = performance.now() + HOLD_AT_START_MS;
                     }, HOLD_AT_END_MS);
@@ -104,6 +109,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
         frame = window.requestAnimationFrame(tick);
         return () => {
             window.cancelAnimationFrame(frame);
+            if (restartTimer !== undefined) window.clearTimeout(restartTimer);
             root.style.scrollBehavior = previousBehavior;
         };
     }, [paused]);
@@ -125,12 +131,20 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                     <p className="font-display text-xs font-semibold tracking-[0.22em] text-primary">
                         HACKATHON CREDITS
                     </p>
-                    <h1 className="mt-4 font-display text-5xl font-bold tracking-tight text-foreground sm:text-7xl">
-                        Thank You
-                    </h1>
-                    <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                        To everyone who made KBU Hackathon 2026 possible.
-                    </p>
+                    <section
+                        className="mt-16 border-y-2 border-primary/30 py-10 sm:py-14"
+                        aria-labelledby="featured-credit"
+                    >
+                        <h1
+                            id="featured-credit"
+                            className="mt-4 font-display text-5xl font-bold leading-[0.95] tracking-tight text-foreground sm:text-7xl"
+                        >
+                            {FEATURED_CREDIT.role}
+                        </h1>
+                        <p className="mt-5 text-xl font-semibold text-muted-foreground sm:text-2xl">
+                            {FEATURED_CREDIT.name}
+                        </p>
+                    </section>
 
                     <div className="mt-24 w-full space-y-24">
                         {categories.length === 0 ? (
@@ -146,12 +160,16 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                                             <p className="text-sm text-muted-foreground">—</p>
                                         ) : (
                                             category.members.map((member) => (
-                                                <p
-                                                    key={member.id}
-                                                    className="font-display text-2xl font-bold leading-tight text-foreground sm:text-4xl"
-                                                >
-                                                    {member.name}
-                                                </p>
+                                                <div key={member.id} className="flex flex-col items-center">
+                                                    <p className="font-display text-2xl font-bold leading-tight text-foreground sm:text-4xl">
+                                                        {member.name}
+                                                    </p>
+                                                    {member.role ? (
+                                                        <p className="mt-2 text-base text-muted-foreground sm:text-lg">
+                                                            {member.role}
+                                                        </p>
+                                                    ) : null}
+                                                </div>
                                             ))
                                         )}
                                     </div>

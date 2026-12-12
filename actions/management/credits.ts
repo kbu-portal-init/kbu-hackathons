@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { CreditMember, Prisma } from "@/generated/prisma/client";
 import { requireOrganizerOrAdmin } from "@/lib/auth/guards";
 import type { ActionResult } from "@/lib/contracts/common";
 import {
     type CreditCategoryDTO,
     type CreditMemberDTO,
     creditCategorySchema,
+    creditMemberOrderSchema,
     creditMemberSchema,
 } from "@/lib/contracts/credits";
 import { ErrorCodes } from "@/lib/contracts/errors";
@@ -33,25 +35,36 @@ export async function saveCreditCategory(input: unknown, id?: string): Promise<A
         };
 
     const data = { name: parsed.data.name };
-    const category = id
-        ? await prisma.creditCategory.update({
-              where: { id },
-              data,
-              include: { members: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] } },
-          })
-        : await prisma.creditCategory.create({
-              data: {
-                  ...data,
-                  sortOrder:
-                      ((
-                          await prisma.creditCategory.findFirst({
-                              orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
-                              select: { sortOrder: true },
-                          })
-                      )?.sortOrder ?? -1) + 1,
-              },
-              include: { members: true },
-          });
+    let category: Prisma.CreditCategoryGetPayload<{ include: { members: true } }>;
+    try {
+        category = id
+            ? await prisma.creditCategory.update({
+                  where: { id },
+                  data,
+                  include: { members: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] } },
+              })
+            : await prisma.creditCategory.create({
+                  data: {
+                      ...data,
+                      sortOrder:
+                          ((
+                              await prisma.creditCategory.findFirst({
+                                  orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
+                                  select: { sortOrder: true },
+                              })
+                          )?.sortOrder ?? -1) + 1,
+                  },
+                  include: { members: true },
+              });
+    } catch {
+        return {
+            ok: false,
+            error: {
+                code: id ? ErrorCodes.UPDATE_FAILED : ErrorCodes.CREATE_FAILED,
+                message: id ? "Unable to update this category." : "Unable to create this category.",
+            },
+        };
+    }
 
     revalidateCredits();
     return { ok: true, data: toCreditCategoryDTO(category) };
@@ -84,26 +97,83 @@ export async function saveCreditMember(input: unknown, id?: string): Promise<Act
     const data = {
         categoryId: parsed.data.categoryId,
         name: parsed.data.name,
+        role: parsed.data.role || null,
     };
 
-    const member = id
-        ? await prisma.creditMember.update({ where: { id }, data })
-        : await prisma.creditMember.create({
-              data: {
-                  ...data,
-                  sortOrder:
-                      ((
-                          await prisma.creditMember.findFirst({
-                              where: { categoryId: data.categoryId },
-                              orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
-                              select: { sortOrder: true },
-                          })
-                      )?.sortOrder ?? -1) + 1,
-              },
-          });
+    let member: CreditMember;
+    try {
+        member = id
+            ? await prisma.creditMember.update({ where: { id }, data })
+            : await prisma.creditMember.create({
+                  data: {
+                      ...data,
+                      sortOrder:
+                          ((
+                              await prisma.creditMember.findFirst({
+                                  where: { categoryId: data.categoryId },
+                                  orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
+                                  select: { sortOrder: true },
+                              })
+                          )?.sortOrder ?? -1) + 1,
+                  },
+              });
+    } catch {
+        return {
+            ok: false,
+            error: {
+                code: id ? ErrorCodes.UPDATE_FAILED : ErrorCodes.CREATE_FAILED,
+                message: id ? "Unable to update this member." : "Unable to create this member.",
+            },
+        };
+    }
 
     revalidateCredits();
     return { ok: true, data: toCreditMemberDTO(member) };
+}
+
+export async function reorderCreditMembers(input: unknown): Promise<ActionResult<CreditMemberDTO[]>> {
+    await requireOrganizerOrAdmin();
+    const parsed = creditMemberOrderSchema.safeParse(input);
+    if (!parsed.success)
+        return {
+            ok: false,
+            error: {
+                code: ErrorCodes.VALIDATION_ERROR,
+                message: "Check the member order",
+                fieldErrors: toFieldErrors(parsed.error),
+            },
+        };
+
+    const { categoryId, memberIds } = parsed.data;
+    const existingMembers = await prisma.creditMember.findMany({
+        where: { categoryId },
+        select: { id: true },
+    });
+    const existingIds = new Set(existingMembers.map((member) => member.id));
+    const requestedIds = new Set(memberIds);
+    if (
+        existingIds.size !== memberIds.length ||
+        requestedIds.size !== memberIds.length ||
+        [...requestedIds].some((id) => !existingIds.has(id))
+    ) {
+        return {
+            ok: false,
+            error: { code: ErrorCodes.VALIDATION_ERROR, message: "The member list is out of date." },
+        };
+    }
+
+    const members = await prisma.$transaction(async (tx) => {
+        for (const [sortOrder, id] of memberIds.entries()) {
+            await tx.creditMember.update({ where: { id }, data: { sortOrder } });
+        }
+        return tx.creditMember.findMany({
+            where: { categoryId },
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        });
+    });
+
+    revalidateCredits();
+    return { ok: true, data: members.map(toCreditMemberDTO) };
 }
 
 export async function deleteCreditMember(id: string): Promise<ActionResult<null>> {
@@ -130,7 +200,7 @@ export async function importParticipantTeamMembers(): Promise<ActionResult<{ mem
                 registration: { status: "APPROVED" },
             },
         },
-        select: { id: true, name: true },
+        select: { id: true, name: true, role: true },
         orderBy: [{ team: { createdAt: "asc" } }, { createdAt: "asc" }],
     });
 
@@ -147,8 +217,19 @@ export async function importParticipantTeamMembers(): Promise<ActionResult<{ mem
             keepIds.push(id);
             await tx.creditMember.upsert({
                 where: { id },
-                create: { id, categoryId: category.id, name: member.name, sortOrder: index },
-                update: { categoryId: category.id, name: member.name, sortOrder: index },
+                create: {
+                    id,
+                    categoryId: category.id,
+                    name: member.name,
+                    role: member.role === "OTHER" ? null : member.role.replaceAll("_", " "),
+                    sortOrder: index,
+                },
+                update: {
+                    categoryId: category.id,
+                    name: member.name,
+                    role: member.role === "OTHER" ? null : member.role.replaceAll("_", " "),
+                    sortOrder: index,
+                },
             });
         }
 
@@ -167,7 +248,7 @@ export async function importJudgesToCredits(): Promise<ActionResult<{ members: n
     await requireOrganizerOrAdmin();
 
     const judges = await prisma.judge.findMany({
-        select: { id: true, name: true },
+        select: { id: true, name: true, position: true },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     });
 
@@ -184,8 +265,19 @@ export async function importJudgesToCredits(): Promise<ActionResult<{ members: n
             keepIds.push(id);
             await tx.creditMember.upsert({
                 where: { id },
-                create: { id, categoryId: category.id, name: judge.name, sortOrder: index },
-                update: { categoryId: category.id, name: judge.name, sortOrder: index },
+                create: {
+                    id,
+                    categoryId: category.id,
+                    name: judge.name,
+                    role: judge.position,
+                    sortOrder: index,
+                },
+                update: {
+                    categoryId: category.id,
+                    name: judge.name,
+                    role: judge.position,
+                    sortOrder: index,
+                },
             });
         }
 
