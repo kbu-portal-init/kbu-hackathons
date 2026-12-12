@@ -37,24 +37,9 @@ export function WinnerStageScreen({
     const router = useRouter();
     const [show, setShow] = useState(initialShow);
     const showRef = useRef(initialShow);
-    const revealStingerRef = useRef<HTMLAudioElement>(null);
     const [celebrating, setCelebrating] = useState(initialShow.phase === "REVEAL");
-    const [audioBlocked, setAudioBlocked] = useState(false);
     const details = placementDetails[placement];
     const active = show.activePlacement === placement && show.phase !== "IDLE" && show.phase !== "FINISHED";
-
-    const playRevealStinger = useCallback(async () => {
-        const audio = revealStingerRef.current;
-        if (!audio) return;
-
-        audio.currentTime = 0;
-        try {
-            await audio.play();
-            setAudioBlocked(false);
-        } catch {
-            setAudioBlocked(true);
-        }
-    }, []);
 
     const applyShow = useCallback(
         (next: WinnerShowDTO | WinnerShowEvent) => {
@@ -133,29 +118,17 @@ export function WinnerStageScreen({
 
     useEffect(() => {
         if (!celebrating) return;
-        void playRevealStinger();
         const timer = window.setTimeout(() => setCelebrating(false), 5_000);
         return () => window.clearTimeout(timer);
-    }, [celebrating, playRevealStinger]);
+    }, [celebrating]);
 
     return (
         <main
             data-winner-stage-theme="launchpad"
             className="relative flex min-h-dvh overflow-hidden bg-background text-foreground"
         >
-            {/* biome-ignore lint/a11y/useMediaCaption: decorative reveal stinger, no speech content */}
-            <audio ref={revealStingerRef} src="/audio/winner-reveal-stinger.wav" preload="auto" />
             <KickoffNetworkBackground />
             {celebrating ? <WinnerConfetti /> : null}
-            {audioBlocked ? (
-                <button
-                    type="button"
-                    onClick={() => void playRevealStinger()}
-                    className="fixed bottom-5 left-1/2 z-20 -translate-x-1/2 border-2 border-black bg-primary px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-[4px_4px_0_#000]"
-                >
-                    Enable reveal sound
-                </button>
-            ) : null}
             <div className="pointer-events-none absolute -right-32 -top-28 size-96 rotate-12 border-2 border-primary/15" />
             <div className="pointer-events-none absolute -bottom-44 -left-32 size-112 -rotate-12 border-2 border-primary/15" />
 
