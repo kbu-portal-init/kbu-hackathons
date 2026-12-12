@@ -235,6 +235,33 @@ model Judge {
   @@map("judge")
 }
 
+model CreditCategory {
+  id        String         @id @default(cuid())
+  name      String
+  sortOrder Int            @default(0)
+  members   CreditMember[]
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([sortOrder])
+  @@map("credit_category")
+}
+
+model CreditMember {
+  id         String         @id @default(cuid())
+  categoryId String
+  category   CreditCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name       String
+  role       String?
+  imageUrl   String?
+  sortOrder  Int            @default(0)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([categoryId, sortOrder])
+  @@map("credit_member")
+}
+
 model PitchSession {
   id          String              @id @default(cuid())
   name        String              @default("Pitch Day 2")
