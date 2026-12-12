@@ -203,6 +203,12 @@ export async function importParticipantTeamMembers(): Promise<ActionResult<{ mem
         select: { id: true, name: true, role: true },
         orderBy: [{ team: { createdAt: "asc" } }, { createdAt: "asc" }],
     });
+    const importedMembers = teamMembers.map((member, sortOrder) => ({
+        id: `credit-participant-${member.id}`,
+        name: member.name,
+        role: member.role === "OTHER" ? null : member.role.replaceAll("_", " "),
+        sortOrder,
+    }));
 
     const count = await prisma.$transaction(async (tx) => {
         const category = await tx.creditCategory.upsert({
@@ -211,30 +217,13 @@ export async function importParticipantTeamMembers(): Promise<ActionResult<{ mem
             update: { name: PARTICIPANT_CATEGORY_NAME },
         });
 
-        const keepIds: string[] = [];
-        for (const [index, member] of teamMembers.entries()) {
-            const id = `credit-participant-${member.id}`;
-            keepIds.push(id);
-            await tx.creditMember.upsert({
-                where: { id },
-                create: {
-                    id,
-                    categoryId: category.id,
-                    name: member.name,
-                    role: member.role === "OTHER" ? null : member.role.replaceAll("_", " "),
-                    sortOrder: index,
-                },
-                update: {
-                    categoryId: category.id,
-                    name: member.name,
-                    role: member.role === "OTHER" ? null : member.role.replaceAll("_", " "),
-                    sortOrder: index,
-                },
+        await tx.creditMember.deleteMany({ where: { categoryId: category.id } });
+        if (importedMembers.length > 0) {
+            await tx.creditMember.createMany({
+                data: importedMembers.map((member) => ({ ...member, categoryId: category.id })),
             });
         }
-
-        await tx.creditMember.deleteMany({ where: { categoryId: category.id, id: { notIn: keepIds } } });
-        return tx.creditMember.count({ where: { categoryId: category.id } });
+        return importedMembers.length;
     });
 
     revalidateCredits();
@@ -251,6 +240,12 @@ export async function importJudgesToCredits(): Promise<ActionResult<{ members: n
         select: { id: true, name: true, position: true },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     });
+    const importedJudges = judges.map((judge, sortOrder) => ({
+        id: `credit-judge-${judge.id}`,
+        name: judge.name,
+        role: judge.position,
+        sortOrder,
+    }));
 
     const count = await prisma.$transaction(async (tx) => {
         const category = await tx.creditCategory.upsert({
@@ -259,30 +254,13 @@ export async function importJudgesToCredits(): Promise<ActionResult<{ members: n
             update: { name: JUDGE_CATEGORY_NAME },
         });
 
-        const keepIds: string[] = [];
-        for (const [index, judge] of judges.entries()) {
-            const id = `credit-judge-${judge.id}`;
-            keepIds.push(id);
-            await tx.creditMember.upsert({
-                where: { id },
-                create: {
-                    id,
-                    categoryId: category.id,
-                    name: judge.name,
-                    role: judge.position,
-                    sortOrder: index,
-                },
-                update: {
-                    categoryId: category.id,
-                    name: judge.name,
-                    role: judge.position,
-                    sortOrder: index,
-                },
+        await tx.creditMember.deleteMany({ where: { categoryId: category.id } });
+        if (importedJudges.length > 0) {
+            await tx.creditMember.createMany({
+                data: importedJudges.map((judge) => ({ ...judge, categoryId: category.id })),
             });
         }
-
-        await tx.creditMember.deleteMany({ where: { categoryId: category.id, id: { notIn: keepIds } } });
-        return tx.creditMember.count({ where: { categoryId: category.id } });
+        return importedJudges.length;
     });
 
     revalidateCredits();
