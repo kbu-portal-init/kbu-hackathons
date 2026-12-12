@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { KickoffNetworkBackground } from "@/components/kickoff-network-background";
 import type { CreditCategoryDTO } from "@/lib/contracts/credits";
+
+const SPEED_PX_PER_SEC = 45; // credits roll speed
+const HOLD_AT_END_MS = 5000; // wait at the bottom before restarting
+const HOLD_AT_START_MS = 2500; // wait at the top before rolling again
 
 function isInteractiveTarget(target: EventTarget | null) {
     if (!(target instanceof HTMLElement)) return false;
@@ -10,18 +14,22 @@ function isInteractiveTarget(target: EventTarget | null) {
 }
 
 export function CreditsPageContent({ categories }: { categories: CreditCategoryDTO[] }) {
-    const scrollRef = useRef<HTMLDivElement | null>(null);
     const [paused, setPaused] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
 
+    // Honor prefers-reduced-motion: start paused and keep it paused
     useEffect(() => {
         const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const update = () => setReducedMotion(preference.matches);
+        const update = () => {
+            setReducedMotion(preference.matches);
+            if (preference.matches) setPaused(true);
+        };
         update();
         preference.addEventListener("change", update);
         return () => preference.removeEventListener("change", update);
     }, []);
 
+    // Space bar toggles pause/resume
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
             if (
@@ -41,41 +49,79 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
         return () => window.removeEventListener("keydown", onKey);
     }, []);
 
+    // Movie-credits auto scroll
     useEffect(() => {
-        if (paused || reducedMotion) return;
-        const el = scrollRef.current;
-        if (!el) return;
+        if (paused) return;
+
+        const root = document.documentElement;
+        const previousBehavior = root.style.scrollBehavior;
+        // Smooth scrolling in global CSS would fight every per-frame scrollTo call
+        root.style.scrollBehavior = "auto";
 
         let frame = 0;
         let last = 0;
-        const speed = 28; // px per second
+        // Keep the position as a float: window.scrollY is rounded by the browser,
+        // so adding ~0.7px per frame to it would never move the page.
+        let position = window.scrollY;
+        let holdUntil = 0;
 
         const tick = (time: number) => {
             if (!last) last = time;
-            const delta = (time - last) / 1000;
+            const delta = Math.min((time - last) / 1000, 0.1); // avoid jumps after tab sleep
             last = time;
-            const maxScroll = el.scrollHeight - el.clientHeight;
-            if (maxScroll > 0) {
-                const next = el.scrollTop + delta * speed;
-                el.scrollTop = next >= maxScroll - 1 ? 0 : next;
+
+            if (holdUntil && time < holdUntil) {
+                frame = window.requestAnimationFrame(tick);
+                return;
             }
+            holdUntil = 0;
+
+            const maxScroll = root.scrollHeight - window.innerHeight;
+
+            // Resync if the user scrolled manually (wheel, touch, scrollbar)
+            if (Math.abs(window.scrollY - position) > 2) {
+                position = window.scrollY;
+            }
+
+            if (maxScroll > 0) {
+                if (position >= maxScroll - 1) {
+                    // Reached the end: hold, then restart from the top
+                    holdUntil = time + HOLD_AT_END_MS;
+                    position = 0;
+                    window.setTimeout(() => {
+                        window.scrollTo({ top: 0, behavior: "instant" });
+                        holdUntil = performance.now() + HOLD_AT_START_MS;
+                    }, HOLD_AT_END_MS);
+                } else {
+                    position = Math.min(position + delta * SPEED_PX_PER_SEC, maxScroll);
+                    window.scrollTo({ top: position, behavior: "instant" });
+                }
+            }
+
             frame = window.requestAnimationFrame(tick);
         };
 
         frame = window.requestAnimationFrame(tick);
-        return () => window.cancelAnimationFrame(frame);
-    }, [paused, reducedMotion]);
+        return () => {
+            window.cancelAnimationFrame(frame);
+            root.style.scrollBehavior = previousBehavior;
+        };
+    }, [paused]);
 
     return (
-        <main className="relative flex min-h-dvh flex-col bg-background text-foreground">
+        <main className="relative min-h-dvh bg-background text-foreground">
             <KickoffNetworkBackground />
+
             <header className="sticky top-0 z-20 flex h-18 items-center justify-between bg-primary px-6 text-primary-foreground sm:px-12">
                 <span className="font-display text-lg font-bold">KBU HACKATHON 2026</span>
                 <span className="font-display text-sm font-semibold tracking-[0.14em]">CREDITS</span>
             </header>
 
-            <div ref={scrollRef} className="relative z-10 flex-1 overflow-y-auto px-6 py-16 sm:px-12">
-                <div className="mx-auto flex min-h-full max-w-4xl flex-col items-center justify-start text-center">
+            <div className="relative z-10 px-6 sm:px-12">
+                <div className="mx-auto flex max-w-4xl flex-col items-center justify-start text-center">
+                    {/* Opening spacer: credits start below the fold and roll up like a film */}
+                    <div className="h-[55dvh]" aria-hidden />
+
                     <p className="font-display text-xs font-semibold tracking-[0.22em] text-primary">
                         HACKATHON CREDITS
                     </p>
@@ -86,7 +132,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                         To everyone who made KBU Hackathon 2026 possible.
                     </p>
 
-                    <div className="mt-16 w-full space-y-16 pb-24">
+                    <div className="mt-24 w-full space-y-24">
                         {categories.length === 0 ? (
                             <p className="text-muted-foreground">Credits will be announced soon.</p>
                         ) : (
@@ -95,7 +141,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                                     <h2 className="font-display text-sm font-semibold tracking-[0.2em] text-primary">
                                         {category.name.toUpperCase()}
                                     </h2>
-                                    <div className="mt-6 space-y-5">
+                                    <div className="mt-8 space-y-6">
                                         {category.members.length === 0 ? (
                                             <p className="text-sm text-muted-foreground">—</p>
                                         ) : (
@@ -114,15 +160,18 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                         )}
                     </div>
 
-                    <p className="pb-16 font-display text-sm font-semibold tracking-[0.18em] text-muted-foreground">
+                    <p className="mt-32 font-display text-sm font-semibold tracking-[0.18em] text-muted-foreground">
                         KBU HACKATHON 2026
                     </p>
+
+                    {/* Closing spacer: lets the last line roll fully off screen */}
+                    <div className="h-[45dvh]" aria-hidden />
                 </div>
             </div>
 
             <footer className="sticky bottom-0 z-20 flex items-center justify-between gap-3 bg-primary px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-primary-foreground sm:px-12">
                 <span className="font-display text-sm">
-                    {reducedMotion ? "Reduced motion" : paused ? "Paused" : "Rolling"}
+                    {reducedMotion ? "Reduced motion on" : paused ? "Paused" : "Rolling"}
                 </span>
                 <button
                     type="button"

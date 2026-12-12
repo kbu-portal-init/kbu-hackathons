@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import {
     deleteCreditCategory,
     deleteCreditMember,
+    importParticipantTeamMembers,
     saveCreditCategory,
     saveCreditMember,
 } from "@/actions/management/credits";
@@ -135,11 +136,31 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
         });
     }
 
+    function importParticipants() {
+        if (
+            !window.confirm(
+                "Import approved team members into the 'Participant Team Members' category? This will replace members in that category.",
+            )
+        )
+            return;
+        startTransition(async () => {
+            const result = await importParticipantTeamMembers();
+            if (!result.ok) {
+                setError(result.error.message);
+                return;
+            }
+            window.location.reload();
+        });
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap gap-3">
                 <Button onClick={openNewCategory}>
                     <Plus /> Add category
+                </Button>
+                <Button variant="outline" disabled={pending} onClick={importParticipants}>
+                    Import team members
                 </Button>
                 <Button
                     nativeButton={false}
