@@ -7,37 +7,27 @@ const categories = [
     {
         id: "credit-category-special-person",
         name: "Special Person",
-        members: [
-            { name: "Special Guest Name", role: "Guest of Honor" },
-        ],
+        members: [{ name: "Special Guest Name", role: "Guest of Honor" }],
     },
     {
         id: "credit-category-judges",
         name: "Judges",
-        members: [
-            { name: "Judge Name", role: "Judge" },
-        ],
+        members: [{ name: "Judge Name", role: "Judge" }],
     },
     {
         id: "credit-category-org-it-staff",
         name: "Org IT Staff (Us)",
-        members: [
-            { name: "IT Staff Name", role: "Developer" },
-        ],
+        members: [{ name: "IT Staff Name", role: "Developer" }],
     },
     {
         id: "credit-category-organizers-staff",
         name: "Organizers & Staff",
-        members: [
-            { name: "Organizer Name", role: "Organizer" },
-        ],
+        members: [{ name: "Organizer Name", role: "Organizer" }],
     },
     {
         id: "credit-category-participant-team-members",
         name: "Participant Team Members",
-        members: [
-            { name: "Participant Name", role: "Team Member" },
-        ],
+        members: [{ name: "Participant Name", role: "Team Member" }],
     },
 ] as const;
 
