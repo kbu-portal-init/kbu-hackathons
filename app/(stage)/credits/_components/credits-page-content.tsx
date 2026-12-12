@@ -139,7 +139,7 @@ export function CreditsPageContent({ categories }: { categories: CreditCategoryD
                         >
                             {FEATURED_CREDIT.role}
                         </h1>
-                        <p className="mt-5 text-xl font-semibold text-muted-foreground sm:text-2xl">
+                        <p className="mt-5 font-display text-5xl font-bold leading-[0.95] tracking-tight text-muted-foreground sm:text-7xl">
                             {FEATURED_CREDIT.name}
                         </p>
                     </section>
