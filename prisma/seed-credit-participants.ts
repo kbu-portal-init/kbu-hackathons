@@ -1,17 +1,10 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { PrismaClient, type TeamMemberRole } from "@/generated/prisma/client";
+import { PrismaClient } from "@/generated/prisma/client";
 
 const CATEGORY_ID = "credit-category-participant-team-members";
 const CATEGORY_NAME = "Participant Team Members";
-
-function formatRole(role: TeamMemberRole): string {
-    return role
-        .replaceAll("_", " ")
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 async function main() {
     if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
@@ -37,7 +30,7 @@ async function main() {
                     registration: { status: "APPROVED" },
                 },
             },
-            select: { id: true, name: true, role: true },
+            select: { id: true, name: true },
             orderBy: [{ team: { createdAt: "asc" } }, { createdAt: "asc" }],
         });
 
@@ -58,13 +51,11 @@ async function main() {
                         id,
                         categoryId: category.id,
                         name: member.name,
-                        role: formatRole(member.role),
                         sortOrder: index,
                     },
                     update: {
                         categoryId: category.id,
                         name: member.name,
-                        role: formatRole(member.role),
                         sortOrder: index,
                     },
                 });

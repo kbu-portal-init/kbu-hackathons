@@ -84,8 +84,6 @@ export async function saveCreditMember(input: unknown, id?: string): Promise<Act
     const data = {
         categoryId: parsed.data.categoryId,
         name: parsed.data.name,
-        role: parsed.data.role || null,
-        imageUrl: parsed.data.imageUrl || null,
     };
 
     const member = id

@@ -13,10 +13,10 @@ import { Input } from "@/components/ui/input";
 import type { CreditCategoryDTO, CreditMemberDTO } from "@/lib/contracts/credits";
 
 type CategoryForm = { name: string };
-type MemberForm = { name: string; role: string };
+type MemberForm = { name: string };
 
 const emptyCategory: CategoryForm = { name: "" };
-const emptyMember: MemberForm = { name: "", role: "" };
+const emptyMember: MemberForm = { name: "" };
 
 export function CreditsManagement({ categories: initial }: { categories: CreditCategoryDTO[] }) {
     const [categories, setCategories] = useState(initial);
@@ -53,7 +53,7 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
     function openEditMember(member: CreditMemberDTO) {
         setMemberCategoryId(member.categoryId);
         setEditingMember(member);
-        setMemberForm({ name: member.name, role: member.role ?? "" });
+        setMemberForm({ name: member.name });
         setError("");
     }
 
@@ -226,18 +226,12 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                                 <p className="mb-3 font-display text-sm font-semibold text-foreground">
                                     {editingMember ? "Edit member" : "New member"}
                                 </p>
-                                <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="grid gap-3">
                                     <Input
                                         aria-label="Member name"
                                         placeholder="Name"
                                         value={memberForm.name}
-                                        onChange={(event) => setMemberForm({ ...memberForm, name: event.target.value })}
-                                    />
-                                    <Input
-                                        aria-label="Member role"
-                                        placeholder="Role / title (optional)"
-                                        value={memberForm.role}
-                                        onChange={(event) => setMemberForm({ ...memberForm, role: event.target.value })}
+                                        onChange={(event) => setMemberForm({ name: event.target.value })}
                                     />
                                 </div>
                                 <div className="mt-4 flex gap-2">
@@ -263,9 +257,6 @@ export function CreditsManagement({ categories: initial }: { categories: CreditC
                             {category.members.map((member) => (
                                 <article key={member.id} className="border-2 border-border/15 bg-background p-4">
                                     <p className="font-display text-lg font-bold text-foreground">{member.name}</p>
-                                    {member.role ? (
-                                        <p className="mt-1 text-sm text-muted-foreground">{member.role}</p>
-                                    ) : null}
                                     <div className="mt-3 flex gap-2">
                                         <Button size="sm" variant="outline" onClick={() => openEditMember(member)}>
                                             <Pencil /> Edit

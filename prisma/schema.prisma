@@ -252,8 +252,6 @@ model CreditMember {
   categoryId String
   category   CreditCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   name       String
-  role       String?
-  imageUrl   String?
   sortOrder  Int            @default(0)
   createdAt  DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
