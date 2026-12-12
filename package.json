@@ -23,6 +23,7 @@
         "db:seed": "tsx prisma/seed.ts",
         "db:seed:pitch-demo": "tsx prisma/seed-pitch-demo.ts",
         "db:seed:credits": "tsx prisma/seed-credits.ts",
+        "db:seed:credit-participants": "tsx prisma/seed-credit-participants.ts",
         "admin:provision": "tsx scripts/provision.ts",
         "db:start": "docker compose -f docker-compose.local.yml up -d postgres",
         "db:watch": "docker compose -f docker-compose.local.yml up postgres",
