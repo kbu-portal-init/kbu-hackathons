@@ -10,7 +10,15 @@ export const metadata: Metadata = {
 
 export default function CreditsPage() {
     return (
-        <Suspense fallback={<div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">Loading credits...</div>}>
+        <Suspense
+            fallback={
+                <main className="flex min-h-dvh items-center justify-center bg-background text-foreground">
+                    <p className="font-display text-sm font-semibold tracking-[0.14em] text-muted-foreground">
+                        Loading credits...
+                    </p>
+                </main>
+            }
+        >
             <CreditsContent />
         </Suspense>
     );
